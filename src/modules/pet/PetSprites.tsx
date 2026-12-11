@@ -86,7 +86,7 @@ export const PetSprite: React.FC<PetSpriteProps> = ({
           <rect x="10" y="13" width="2" height="1" fill="#E09F3E" />
           <rect x="5" y="15" width="7" height="1" fill="#D9531E" />
           <rect x="15" y="14" width="2" height="2" fill="#2F3642" />
-        </g>
+        </svg>
       );
     }
     const legShift = pose === 'walkA' ? 1 : pose === 'walkB' ? -1 : 0;
