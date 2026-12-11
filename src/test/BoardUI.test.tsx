@@ -107,5 +107,12 @@ describe('Tactical Pixel HUD UI Integration', () => {
 
     await user.click(screen.getByRole('button', { name: 'Olive Bunker' }));
     expect(useBoardStore.getState().settings.boardTheme).toBe('olive-bunker');
+
+    // Switch font preset inside Settings Modal
+    await user.click(screen.getByRole('button', { name: /Sleek Developer Terminal/i }));
+    expect(useBoardStore.getState().settings.fontPreset).toBe('sleek-terminal');
+    expect(screen.getByTestId('digital-board-root').className).toContain(
+      'font-preset-sleek-terminal'
+    );
   });
 });

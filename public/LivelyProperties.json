@@ -11,6 +11,16 @@
       "Stealth Obsidian"
     ]
   },
+  "fontPreset": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Gaya Font / Tactical Font Preset",
+    "items": [
+      "Tactical Cyber HUD",
+      "Modern Readable Pixel",
+      "Sleek Developer Terminal"
+    ]
+  },
   "userName": {
     "type": "textbox",
     "value": "Sahabat",

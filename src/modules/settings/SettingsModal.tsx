@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { BoardThemeId, DecorationStyle, StickyNoteColor } from '@/types';
+import type {
+  BoardThemeId,
+  DecorationStyle,
+  FontPresetId,
+  StickyNoteColor,
+} from '@/types';
 import { useBoardStore, type BoardBackupPayload } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { NOTE_COLORS, NOTE_COLOR_KEYS } from '@/utils/colors';
@@ -22,6 +27,12 @@ const BOARD_THEMES: { id: BoardThemeId; swatch: string }[] = [
   { id: 'steel-command', swatch: '#2B4C7E' },
   { id: 'amber-crt', swatch: '#822700' },
   { id: 'stealth-obsidian', swatch: '#0A0C0E' },
+];
+
+const FONT_PRESETS: { id: FontPresetId; sampleFont: string }[] = [
+  { id: 'tactical-cyber', sampleFont: '"Chakra Petch", sans-serif' },
+  { id: 'modern-pixel', sampleFont: '"Pixelify Sans", monospace' },
+  { id: 'sleek-terminal', sampleFont: '"Oxanium", sans-serif' },
 ];
 
 type SettingsTab = 'appearance' | 'widgets' | 'backup' | 'integrations';
@@ -142,10 +153,10 @@ export const SettingsModal: React.FC = () => {
               <PixelPaletteIcon className="w-4 h-4 text-[#121417]" />
             </div>
             <div>
-              <h2 className="font-headline text-[12px] text-[#E2E6EC]">
+              <h2 className="font-headline text-[15px] text-[#E2E6EC]">
                 {t.settings.title}
               </h2>
-              <p className="font-body text-[17px] text-[#9BA3B0] leading-none mt-1">
+              <p className="font-body text-[13px] text-[#9BA3B0] leading-tight mt-0.5">
                 {t.settings.subtitle}
               </p>
             </div>
@@ -221,6 +232,41 @@ export const SettingsModal: React.FC = () => {
                 </div>
               </section>
 
+              {/* Tactical Font Preset Selector */}
+              <section>
+                <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
+                  {t.settings.fontPreset}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {FONT_PRESETS.map((preset) => {
+                    const active = (settings.fontPreset ?? 'tactical-cyber') === preset.id;
+                    const info = t.settings.fontPresets[preset.id];
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => updateSettings({ fontPreset: preset.id })}
+                        className={`p-2.5 border-2 text-left flex flex-col gap-1 ${
+                          active
+                            ? 'border-[#D9531E] bg-[#1E2229] pixel-shadow-sm'
+                            : 'border-black bg-[#181B20] hover:bg-[#1E2229]'
+                        }`}
+                      >
+                        <span
+                          style={{ fontFamily: preset.sampleFont }}
+                          className="text-[14px] font-bold text-[#E2E6EC] leading-tight"
+                        >
+                          {info.name}
+                        </span>
+                        <span className="font-body text-[11.5px] text-[#9BA3B0] leading-snug">
+                          {info.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
               {/* HUD Overlay Pattern */}
               <section>
                 <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
@@ -261,7 +307,7 @@ export const SettingsModal: React.FC = () => {
                     value={settings.userName}
                     maxLength={24}
                     onChange={(e) => updateSettings({ userName: e.target.value })}
-                    className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+                    className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
                   />
                 </div>
                 <div>
@@ -273,7 +319,7 @@ export const SettingsModal: React.FC = () => {
                     value={settings.weatherCity}
                     maxLength={40}
                     onChange={(e) => updateSettings({ weatherCity: e.target.value })}
-                    className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+                    className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
                   />
                 </div>
                 <div>
@@ -530,8 +576,8 @@ export const SettingsModal: React.FC = () => {
 
           {activeTab === 'integrations' && (
             <section className="space-y-4">
-              <div className="flex items-start gap-2 p-3 bg-[#822700] border-2 border-black font-body text-[18px] text-[#FFDBCF]">
-                <PixelShieldIcon className="w-4 h-4 shrink-0 mt-1 text-[#E09F3E]" />
+              <div className="flex items-start gap-2 p-3 bg-[#822700] border-2 border-black font-body text-[13px] text-[#FFDBCF] leading-relaxed">
+                <PixelShieldIcon className="w-4 h-4 shrink-0 mt-0.5 text-[#E09F3E]" />
                 <p>{t.settings.integrationSecurityNote}</p>
               </div>
 
@@ -545,7 +591,7 @@ export const SettingsModal: React.FC = () => {
                     placeholder="1234567890-abc.apps.googleusercontent.com"
                     value={googleClientDraft}
                     onChange={(e) => setGoogleClientDraft(e.target.value)}
-                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
                   />
                 </div>
                 <div>
@@ -557,7 +603,7 @@ export const SettingsModal: React.FC = () => {
                     placeholder="octocat"
                     value={githubDraft}
                     onChange={(e) => setGithubDraft(e.target.value)}
-                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
                   />
                 </div>
                 <div>
@@ -569,7 +615,7 @@ export const SettingsModal: React.FC = () => {
                     placeholder="http://localhost:4820"
                     value={companionDraft}
                     onChange={(e) => setCompanionDraft(e.target.value)}
-                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
                   />
                 </div>
                 <button

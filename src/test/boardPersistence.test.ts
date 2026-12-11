@@ -204,6 +204,7 @@ describe('Board Store & IndexedDB Persistence', () => {
     const cleanup = registerLivelyBridge();
 
     applyLivelyProperty('boardTheme', 2);
+    applyLivelyProperty('fontPreset', 1);
     applyLivelyProperty('userName', 'Mustofa');
     applyLivelyProperty('weatherCity', 'Bandung');
     applyLivelyProperty('boardLocked', true);
@@ -211,6 +212,7 @@ describe('Board Store & IndexedDB Persistence', () => {
 
     const settings = useBoardStore.getState().settings;
     expect(settings.boardTheme).toBe('steel-command');
+    expect(settings.fontPreset).toBe('modern-pixel');
     expect(settings.userName).toBe('Mustofa');
     expect(settings.weatherCity).toBe('Bandung');
     expect(settings.boardLocked).toBe(true);

@@ -1,4 +1,4 @@
-import type { BoardThemeId, Language } from '@/types';
+import type { BoardThemeId, FontPresetId, Language } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 
 const BOARD_THEME_ORDER: BoardThemeId[] = [
@@ -7,6 +7,12 @@ const BOARD_THEME_ORDER: BoardThemeId[] = [
   'steel-command',
   'amber-crt',
   'stealth-obsidian',
+];
+
+const FONT_PRESET_ORDER: FontPresetId[] = [
+  'tactical-cyber',
+  'modern-pixel',
+  'sleek-terminal',
 ];
 
 const LANGUAGE_ORDER: Language[] = ['id', 'en'];
@@ -29,6 +35,14 @@ export function applyLivelyProperty(name: string, val: unknown): void {
           boardTheme: theme,
           darkMode: true,
         });
+      }
+      break;
+    }
+    case 'fontPreset': {
+      const index = typeof val === 'number' ? val : Number(val);
+      const preset = FONT_PRESET_ORDER[index];
+      if (preset) {
+        store.updateSettings({ fontPreset: preset });
       }
       break;
     }
