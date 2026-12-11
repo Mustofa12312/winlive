@@ -4,6 +4,7 @@ import type {
   CalendarEvent,
   KanbanCard,
   KanbanColumnId,
+  PetSettings,
   StickerKind,
   StickyNote,
   TapeStyle,
@@ -69,6 +70,7 @@ interface BoardState {
   weather: WeatherSnapshot | null;
   activeReminderAlerts: ActiveReminderAlert[];
   dismissedAlertIds: string[];
+  petFeedbackToken: { id: string; text: string } | null;
   selectedDate: string;
   settings: ThemeSettings;
   isSettingsOpen: boolean;
@@ -138,6 +140,9 @@ interface BoardState {
 
   // Settings & Backup
   updateSettings: (patch: Partial<ThemeSettings>) => void;
+  updatePet: (patch: Partial<PetSettings>) => void;
+  grantPetXp: (amount: number, reasonText?: string) => void;
+  clearPetFeedback: () => void;
   restoreSampleData: () => Promise<void>;
   exportBackup: () => BoardBackupPayload;
   importBackup: (payload: BoardBackupPayload) => Promise<void>;
@@ -167,6 +172,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   weather: null,
   activeReminderAlerts: [],
   dismissedAlertIds: [],
+  petFeedbackToken: null,
   selectedDate: getTodayISO(),
   settings: DEFAULT_THEME_SETTINGS,
   isSettingsOpen: false,
@@ -613,10 +619,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   toggleTodoStatus: (id) => {
     const now = new Date().toISOString();
+    let rewarded = false;
     set((state) => {
       const updated = state.todos.map((item) => {
         if (item.id !== id) return item;
         const nextStatus = item.status === 'completed' ? 'pending' : 'completed';
+        if (nextStatus === 'completed') rewarded = true;
         const next: TodoItem = {
           ...item,
           status: nextStatus,
@@ -627,6 +635,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       });
       return { todos: updated };
     });
+    if (rewarded) {
+      get().grantPetXp(15);
+    }
   },
 
   reorderTodos: (activeId, overId) => {
@@ -718,10 +729,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   moveKanbanCard: (id, targetColumn) => {
     const now = new Date().toISOString();
+    let rewarded = false;
     set((state) => {
       const targetCount = state.kanbanCards.filter((c) => c.column === targetColumn).length;
       const updated = state.kanbanCards.map((c) => {
         if (c.id !== id) return c;
+        if (c.column !== 'done' && targetColumn === 'done') rewarded = true;
         const next: KanbanCard = {
           ...c,
           column: targetColumn,
@@ -733,6 +746,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       });
       return { kanbanCards: updated };
     });
+    if (rewarded) {
+      get().grantPetXp(15);
+    }
   },
 
   deleteKanbanCard: (id) => {
@@ -842,6 +858,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         integrations: patch.integrations
           ? { ...state.settings.integrations, ...patch.integrations }
           : state.settings.integrations,
+        pet: patch.pet
+          ? { ...state.settings.pet, ...patch.pet }
+          : state.settings.pet,
         id: 'default',
       };
       void db.settings.put(next);
@@ -849,6 +868,51 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       return { settings: next };
     });
   },
+
+  updatePet: (patch) => {
+    set((state) => {
+      const nextPet: PetSettings = {
+        ...DEFAULT_THEME_SETTINGS.pet,
+        ...(state.settings.pet ?? {}),
+        ...patch,
+      };
+      const next: ThemeSettings = {
+        ...state.settings,
+        pet: nextPet,
+        id: 'default',
+      };
+      void db.settings.put(next);
+      cacheThemeToLocalStorage(next);
+      return { settings: next };
+    });
+  },
+
+  grantPetXp: (amount, reasonText) => {
+    const state = get();
+    const pet = state.settings.pet ?? DEFAULT_THEME_SETTINGS.pet;
+    if (!pet.enabled) return;
+
+    let xp = pet.xp + amount;
+    let level = pet.level;
+    while (xp >= 100) {
+      xp -= 100;
+      level += 1;
+    }
+
+    const label =
+      reasonText ??
+      (state.settings.language === 'en' ? `+${amount} Mission XP!` : `+${amount} XP Misi!`);
+
+    state.updatePet({ xp, level });
+    set({
+      petFeedbackToken: {
+        id: createId('xp'),
+        text: level > pet.level ? `LEVEL UP -> LVL ${level}!` : label,
+      },
+    });
+  },
+
+  clearPetFeedback: () => set({ petFeedbackToken: null }),
 
   restoreSampleData: async () => {
     const { viewport, settings } = get();

@@ -109,6 +109,21 @@ export type DecorationStyle = 'full' | 'minimal' | 'none';
 
 export type FontPresetId = 'tactical-cyber' | 'modern-pixel' | 'sleek-terminal';
 
+export type PetType = 'dog' | 'drone' | 'cat' | 'mech';
+
+export type PetMode = 'roam' | 'stay' | 'sleep';
+
+export interface PetSettings {
+  enabled: boolean;
+  type: PetType;
+  name: string;
+  x: number;
+  y: number;
+  xp: number;
+  level: number;
+  mode: PetMode;
+}
+
 export interface QuickShortcut {
   id: string;
   label: string;
@@ -220,4 +235,5 @@ export interface ThemeSettings {
   weatherEnabled: boolean;
   shortcuts: QuickShortcut[];
   integrations: IntegrationConfig;
+  pet: PetSettings;
 }

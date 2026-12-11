@@ -72,6 +72,16 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
     githubUsername: '',
     companionUrl: 'http://localhost:4820',
   },
+  pet: {
+    enabled: true,
+    type: 'dog',
+    name: 'REX-01',
+    x: 160,
+    y: 0,
+    xp: 25,
+    level: 1,
+    mode: 'roam',
+  },
 };
 
 export function createSampleStickers(
@@ -735,6 +745,10 @@ export async function initializeDatabase(
     integrations: {
       ...DEFAULT_THEME_SETTINGS.integrations,
       ...(existingSettings.integrations ?? {}),
+    },
+    pet: {
+      ...DEFAULT_THEME_SETTINGS.pet,
+      ...(existingSettings.pet ?? {}),
     },
   };
   cacheThemeToLocalStorage(normalizedSettings);

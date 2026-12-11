@@ -3,6 +3,8 @@ import type {
   FontPresetId,
   KanbanColumnId,
   Language,
+  PetMode,
+  PetType,
   StickerKind,
   StickyNoteColor,
   TapeStyle,
@@ -231,6 +233,22 @@ export interface TranslationDictionary {
     connectDemo: string;
     disconnect: string;
     close: string;
+  };
+  pet: {
+    sectionTitle: string;
+    enabled: string;
+    petName: string;
+    petType: string;
+    petMode: string;
+    types: Record<PetType, string>;
+    modes: Record<PetMode, string>;
+    dockLabel: string;
+    levelLabel: string;
+    xpGainToast: string;
+    quotesActive: string;
+    quotesAllDone: string;
+    quotesNight: string;
+    quotesIdle: string[];
   };
 }
 
@@ -543,6 +561,36 @@ export const translations: Record<Language, TranslationDictionary> = {
       disconnect: 'Putuskan',
       close: 'Tutup',
     },
+    pet: {
+      sectionTitle: 'Desktop Companion (Tactical Pet)',
+      enabled: 'Aktifkan Tactical Pet di Desktop',
+      petName: 'Callsign Pet',
+      petType: 'Pilih Unit Companion',
+      petMode: 'Mode Perilaku',
+      types: {
+        dog: 'K-9 Cyber Dog',
+        drone: 'Recon Drone',
+        cat: 'Shadow Cat',
+        mech: 'Mini Mech Bot',
+      },
+      modes: {
+        roam: 'Patroli',
+        stay: 'Diam',
+        sleep: 'Istirahat',
+      },
+      dockLabel: 'Pet',
+      levelLabel: 'LVL',
+      xpGainToast: '+15 XP Misi!',
+      quotesActive: 'Komandan, masih ada {n} misi aktif!',
+      quotesAllDone: 'Semua misi hari ini tuntas! GGWP!',
+      quotesNight: 'Sudah larut malam, jaga stamina ya.',
+      quotesIdle: [
+        'Sistem HUD 100% optimal!',
+        'Siap mengawal layar desktop!',
+        'Jangan lupa cek jadwal fokus!',
+        'Kopi atau air putih dulu, Komandan.',
+      ],
+    },
   },
   en: {
     appName: 'Tactical Pixel HUD',
@@ -825,6 +873,36 @@ export const translations: Record<Language, TranslationDictionary> = {
       connectDemo: 'Save Configuration',
       disconnect: 'Disconnect',
       close: 'Close',
+    },
+    pet: {
+      sectionTitle: 'Desktop Companion (Tactical Pet)',
+      enabled: 'Enable Tactical Pet on Desktop',
+      petName: 'Pet Callsign',
+      petType: 'Select Companion Unit',
+      petMode: 'Behavior Mode',
+      types: {
+        dog: 'K-9 Cyber Dog',
+        drone: 'Recon Drone',
+        cat: 'Shadow Cat',
+        mech: 'Mini Mech Bot',
+      },
+      modes: {
+        roam: 'Patrol',
+        stay: 'Hold',
+        sleep: 'Sleep',
+      },
+      dockLabel: 'Pet',
+      levelLabel: 'LVL',
+      xpGainToast: '+15 Mission XP!',
+      quotesActive: 'Commander, {n} active missions left!',
+      quotesAllDone: 'All missions cleared today! GGWP!',
+      quotesNight: 'Getting late—remember to rest up.',
+      quotesIdle: [
+        'HUD telemetry 100% optimal!',
+        'Guarding the command deck!',
+        'Check your focus schedule!',
+        'Stay hydrated, Commander.',
+      ],
     },
   },
 };
