@@ -20,12 +20,16 @@ export type StickyNoteColor =
   | 'lavender';
 
 export type TapeStyle =
+  | 'dither-orange'
+  | 'dither-blue'
+  | 'dither-olive'
+  | 'dither-steel'
+  | 'pin'
+  | 'none'
   | 'washi-pink'
   | 'washi-blue'
   | 'washi-mint'
-  | 'washi-yellow'
-  | 'pin'
-  | 'none';
+  | 'washi-yellow';
 
 export interface StickyNote {
   id: string;
@@ -90,6 +94,11 @@ export interface WidgetConfig {
 }
 
 export type BoardThemeId =
+  | 'tactical-charcoal'
+  | 'olive-bunker'
+  | 'steel-command'
+  | 'amber-crt'
+  | 'stealth-obsidian'
   | 'cream-cork'
   | 'pastel-scrapbook'
   | 'notebook-grid'
@@ -107,7 +116,19 @@ export interface QuickShortcut {
   kind?: 'web' | 'protocol';
 }
 
-export type StickerKind = 'cloud' | 'matcha' | 'flower' | 'star' | 'cat' | 'heart';
+export type StickerKind =
+  | 'tank'
+  | 'coffee'
+  | 'radar'
+  | 'shield'
+  | 'sword'
+  | 'medal'
+  | 'cloud'
+  | 'matcha'
+  | 'flower'
+  | 'star'
+  | 'cat'
+  | 'heart';
 
 export interface BoardSticker {
   id: string;
@@ -181,7 +202,7 @@ export interface ThemeSettings {
   boardTheme: BoardThemeId;
   darkMode: boolean;
   defaultNoteColor: StickyNoteColor;
-  widgetOpacity: number; // 65 - 100
+  widgetOpacity: number; // 75 - 100
   showDecorations: boolean;
   decorationStyle: DecorationStyle;
   userName: string;

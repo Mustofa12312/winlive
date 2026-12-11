@@ -1,47 +1,42 @@
-@import "@fontsource/nunito/400.css";
-@import "@fontsource/nunito/600.css";
-@import "@fontsource/nunito/700.css";
-@import "@fontsource/nunito/800.css";
-@import "@fontsource/fredoka/500.css";
-@import "@fontsource/fredoka/600.css";
-@import "@fontsource/caveat/500.css";
-@import "@fontsource/caveat/700.css";
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/silkscreen/400.css";
+@import "@fontsource/silkscreen/700.css";
+@import "@fontsource/vt323/400.css";
 @import "tailwindcss";
 
 :root {
-  --cdb-cream: #FFF8EC;
-  --cdb-pink: #F6DDE9;
-  --cdb-green: #E4EFD9;
-  --cdb-blue: #DFE9FA;
-  --cdb-yellow: #F8EDC9;
-  --cdb-lavender: #EAE3FA;
-  --cdb-brown: #806B57;
-  --cdb-brown-dark: #5C4A39;
-  --cdb-brown-muted: #9B8570;
-  --cdb-white: #FFFFFF;
-  --cdb-border: rgba(128, 107, 87, 0.22);
-  --cdb-shadow: 0 10px 28px -8px rgba(92, 74, 57, 0.16), 0 4px 10px -4px rgba(92, 74, 57, 0.08);
-  --cdb-note-shadow: 0 12px 24px -8px rgba(92, 74, 57, 0.22), 0 3px 8px -2px rgba(92, 74, 57, 0.1);
-}
-
-.dark-board {
-  --cdb-cream: #2B231E;
-  --cdb-pink: #523945;
-  --cdb-green: #384637;
-  --cdb-blue: #364357;
-  --cdb-yellow: #524831;
-  --cdb-lavender: #443B57;
-  --cdb-brown: #E8D9C5;
-  --cdb-brown-dark: #FFF6EA;
-  --cdb-brown-muted: #BCA893;
-  --cdb-white: #362C26;
-  --cdb-border: rgba(232, 217, 197, 0.18);
-  --cdb-shadow: 0 14px 32px -8px rgba(0, 0, 0, 0.45), 0 4px 12px -4px rgba(0, 0, 0, 0.3);
-  --cdb-note-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.5);
+  --tph-bg: #121417;
+  --tph-surface: #181B20;
+  --tph-surface-lowest: #121417;
+  --tph-surface-low: #1E2229;
+  --tph-surface-container: #252A33;
+  --tph-surface-high: #2F3642;
+  --tph-surface-highest: #3A4250;
+  --tph-on-surface: #E2E6EC;
+  --tph-on-surface-variant: #9BA3B0;
+  --tph-outline: #4E5766;
+  --tph-outline-variant: #323844;
+  --tph-burnt-orange: #D9531E;
+  --tph-on-burnt-orange: #121417;
+  --tph-primary-container: #822700;
+  --tph-on-primary-container: #FFDBCF;
+  --tph-olive-drab: #4A5D23;
+  --tph-on-olive-drab: #F2F7E6;
+  --tph-secondary-container: #2D3A14;
+  --tph-on-secondary-container: #D4ECA2;
+  --tph-steel-blue: #2B4C7E;
+  --tph-on-steel-blue: #EEF4FF;
+  --tph-tertiary-container: #1B3154;
+  --tph-on-tertiary-container: #D6E3FF;
+  --tph-warning: #E09F3E;
+  --tph-success: #6E9B3B;
+  --tph-error: #E04F44;
+  --tph-black: #000000;
 }
 
 * {
   box-sizing: border-box;
+  border-radius: 0px !important;
 }
 
 html,
@@ -52,193 +47,207 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-family: "Nunito", "Segoe UI Rounded", system-ui, -apple-system, sans-serif;
-  color: var(--cdb-brown-dark);
-  background-color: var(--cdb-cream);
+  font-family: "VT323", "Silkscreen", monospace;
+  color: var(--tph-on-surface);
+  background-color: var(--tph-bg);
   user-select: none;
-  -webkit-font-smoothing: antialiased;
-}
-
-.font-display {
-  font-family: "Fredoka", "Nunito", system-ui, sans-serif;
-}
-
-.font-handwriting {
-  font-family: "Caveat", "Comic Neue", cursive, sans-serif;
+  -webkit-font-smoothing: none;
 }
 
 input,
 textarea,
+select,
 [contenteditable="true"] {
   user-select: text;
 }
 
-/* Light Board Background Themes */
-.board-theme-cream-cork {
-  background-color: #FFF8EC;
-  background-image:
-    radial-gradient(circle at 18% 22%, rgba(246, 221, 233, 0.45) 0%, transparent 38%),
-    radial-gradient(circle at 82% 18%, rgba(223, 233, 250, 0.48) 0%, transparent 36%),
-    radial-gradient(circle at 75% 84%, rgba(228, 239, 217, 0.42) 0%, transparent 40%),
-    radial-gradient(rgba(128, 107, 87, 0.14) 1px, transparent 1px),
-    radial-gradient(rgba(196, 164, 126, 0.14) 1.2px, transparent 1.2px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px, 37px 37px;
-  background-position: 0 0, 0 0, 0 0, 0 0, 11px 13px;
+svg.pixel-icon {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
 }
 
-.board-theme-pastel-scrapbook {
-  background-color: #FFF4F7;
-  background-image:
-    radial-gradient(circle at 20% 20%, rgba(248, 237, 201, 0.55) 0%, transparent 40%),
-    radial-gradient(circle at 85% 75%, rgba(223, 233, 250, 0.5) 0%, transparent 42%),
-    radial-gradient(rgba(196, 134, 162, 0.16) 1.5px, transparent 1.5px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
+/* Three-tier Pixel Typography Hierarchy */
+.font-display,
+.font-headline {
+  font-family: "Press Start 2P", monospace;
 }
 
-.board-theme-notebook-grid {
-  background-color: #FFFDF7;
-  background-image:
-    linear-gradient(to right, rgba(128, 107, 87, 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(128, 107, 87, 0.085) 1px, transparent 1px),
-    linear-gradient(to right, rgba(128, 107, 87, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(128, 107, 87, 0.14) 1px, transparent 1px);
-  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+.font-title,
+.font-label {
+  font-family: "Silkscreen", monospace;
 }
 
-.board-theme-matcha-desk {
-  background-color: #F4F8EE;
-  background-image:
-    radial-gradient(circle at 12% 80%, rgba(248, 237, 201, 0.55) 0%, transparent 38%),
-    radial-gradient(circle at 86% 24%, rgba(228, 239, 217, 0.7) 0%, transparent 42%),
-    radial-gradient(rgba(104, 132, 92, 0.14) 1.3px, transparent 1.3px);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
+.font-body {
+  font-family: "VT323", monospace;
 }
 
+/* Tactical Pixel HUD Board Background Themes (all crisp dark mode) */
+.board-theme-tactical-charcoal,
+.board-theme-cream-cork,
 .board-theme-cozy-night {
-  background-color: #261F1B;
+  background-color: #121417;
   background-image:
-    radial-gradient(circle at 16% 22%, rgba(114, 78, 95, 0.28) 0%, transparent 40%),
-    radial-gradient(circle at 84% 25%, rgba(72, 92, 122, 0.25) 0%, transparent 38%),
-    radial-gradient(circle at 55% 88%, rgba(84, 105, 76, 0.22) 0%, transparent 40%),
-    radial-gradient(rgba(248, 237, 201, 0.09) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
+    linear-gradient(to right, rgba(78, 87, 102, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(78, 87, 102, 0.14) 1px, transparent 1px),
+    radial-gradient(rgba(217, 83, 30, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 48px 48px;
+  background-position: 0 0, 0 0, 12px 12px;
 }
 
-/* Dark Mode Overrides for EVERY Board Theme */
-.dark-board.board-theme-cream-cork {
-  background-color: #2B221C;
+.board-theme-olive-bunker,
+.board-theme-matcha-desk {
+  background-color: #111510;
   background-image:
-    radial-gradient(circle at 18% 22%, rgba(128, 86, 105, 0.22) 0%, transparent 38%),
-    radial-gradient(circle at 82% 18%, rgba(76, 102, 136, 0.22) 0%, transparent 36%),
-    radial-gradient(rgba(232, 217, 197, 0.08) 1px, transparent 1px),
-    radial-gradient(rgba(196, 164, 126, 0.07) 1.2px, transparent 1.2px);
-  background-size: 100% 100%, 100% 100%, 24px 24px, 37px 37px;
-  background-position: 0 0, 0 0, 0 0, 11px 13px;
+    linear-gradient(to right, rgba(74, 93, 35, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(74, 93, 35, 0.22) 1px, transparent 1px),
+    radial-gradient(rgba(110, 155, 59, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 48px 48px;
+  background-position: 0 0, 0 0, 12px 12px;
 }
 
-.dark-board.board-theme-pastel-scrapbook {
-  background-color: #291F24;
+.board-theme-steel-command,
+.board-theme-notebook-grid {
+  background-color: #0F141D;
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(145, 112, 78, 0.2) 0%, transparent 40%),
-    radial-gradient(circle at 85% 75%, rgba(78, 96, 136, 0.22) 0%, transparent 42%),
-    radial-gradient(rgba(246, 221, 233, 0.09) 1.5px, transparent 1.5px);
-  background-size: 100% 100%, 100% 100%, 22px 22px;
+    linear-gradient(to right, rgba(43, 76, 126, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(43, 76, 126, 0.24) 1px, transparent 1px),
+    radial-gradient(rgba(214, 227, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 60px 60px;
 }
 
-.dark-board.board-theme-notebook-grid {
-  background-color: #1F2329;
+.board-theme-amber-crt,
+.board-theme-pastel-scrapbook {
+  background-color: #15120E;
   background-image:
-    linear-gradient(to right, rgba(232, 217, 197, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(232, 217, 197, 0.06) 1px, transparent 1px),
-    linear-gradient(to right, rgba(232, 217, 197, 0.11) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(232, 217, 197, 0.11) 1px, transparent 1px);
-  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    repeating-linear-gradient(
+      to bottom,
+      rgba(224, 159, 62, 0.04) 0px,
+      rgba(224, 159, 62, 0.04) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    linear-gradient(to right, rgba(217, 83, 30, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(217, 83, 30, 0.12) 1px, transparent 1px);
+  background-size: 100% 4px, 24px 24px, 24px 24px;
 }
 
-.dark-board.board-theme-matcha-desk {
-  background-color: #1E2620;
+.board-theme-stealth-obsidian {
+  background-color: #0B0D10;
   background-image:
-    radial-gradient(circle at 12% 80%, rgba(132, 118, 72, 0.18) 0%, transparent 38%),
-    radial-gradient(circle at 86% 24%, rgba(88, 122, 82, 0.22) 0%, transparent 42%),
-    radial-gradient(rgba(228, 239, 217, 0.08) 1.3px, transparent 1.3px);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
+    linear-gradient(to right, rgba(50, 56, 68, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(50, 56, 68, 0.16) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px;
 }
 
-/* Visual snap-to-grid guide overlay */
+/* Visual snap-to-grid overlay when Snap 16px is ON */
 .snap-grid-overlay {
-  background-image: radial-gradient(rgba(128, 107, 87, 0.22) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(217, 83, 30, 0.26) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
-.dark-board .snap-grid-overlay {
-  background-image: radial-gradient(rgba(248, 237, 201, 0.14) 1px, transparent 1px);
+/* Classic 16-bit 3D window bevel + hard pixel shadow */
+.pixel-window {
+  box-shadow:
+    inset 2px 2px 0px #3A4250,
+    inset -2px -2px 0px #0C0E11,
+    4px 4px 0px #000000;
 }
 
-/* Washi Tape Decorations */
-.washi-tape {
-  position: relative;
-  opacity: 0.9;
-  box-shadow: 0 2px 4px rgba(92, 74, 57, 0.14);
+.pixel-card-shadow {
+  box-shadow: 4px 4px 0px #000000;
 }
 
-.washi-pink {
-  background-color: rgba(244, 187, 210, 0.85);
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.35),
-    rgba(255, 255, 255, 0.35) 5px,
-    transparent 5px,
-    transparent 10px
-  );
+.pixel-shadow-sm {
+  box-shadow: 2px 2px 0px #000000;
 }
 
-.washi-blue {
-  background-color: rgba(183, 209, 245, 0.85);
-  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 1.5px, transparent 1.5px);
-  background-size: 8px 8px;
+.pixel-bevel-btn {
+  box-shadow:
+    inset 2px 2px 0px rgba(255, 255, 255, 0.22),
+    inset -2px -2px 0px rgba(0, 0, 0, 0.45),
+    3px 3px 0px #000000;
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end);
 }
 
-.washi-mint {
-  background-color: rgba(192, 224, 178, 0.85);
+.pixel-bevel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000000;
+}
+
+.pixel-inset {
+  box-shadow: inset 2px 2px 0px #000000;
+}
+
+/* Pixel dithering header strips */
+.dither-orange {
+  background-color: #1E2229;
+  background-image:
+    linear-gradient(45deg, #D9531E 25%, transparent 25%),
+    linear-gradient(-45deg, #D9531E 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #D9531E 75%),
+    linear-gradient(-45deg, transparent 75%, #D9531E 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.dither-blue {
+  background-color: #1E2229;
+  background-image:
+    linear-gradient(45deg, #2B4C7E 25%, transparent 25%),
+    linear-gradient(-45deg, #2B4C7E 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #2B4C7E 75%),
+    linear-gradient(-45deg, transparent 75%, #2B4C7E 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.dither-olive {
+  background-color: #1E2229;
+  background-image:
+    linear-gradient(45deg, #4A5D23 25%, transparent 25%),
+    linear-gradient(-45deg, #4A5D23 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #4A5D23 75%),
+    linear-gradient(-45deg, transparent 75%, #4A5D23 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.dither-steel {
+  background-color: #252A33;
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 50%, transparent 50%),
+    linear-gradient(rgba(0, 0, 0, 0.25) 50%, transparent 50%);
+  background-size: 4px 4px;
+}
+
+/* Segmented pixel progress bar */
+.pixel-progress-fill {
+  background-color: #D9531E;
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.32),
-    rgba(255, 255, 255, 0.32) 4px,
-    transparent 4px,
-    transparent 8px
+    #D9531E 0px,
+    #D9531E 10px,
+    #822700 10px,
+    #822700 12px
   );
 }
 
-.washi-yellow {
-  background-color: rgba(246, 222, 152, 0.88);
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.32),
-    rgba(255, 255, 255, 0.32) 4px,
-    transparent 4px,
-    transparent 9px
-  );
+/* Sharp pixel scrollbars */
+.pixel-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-/* Custom thin cute scrollbars */
-.cute-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+.pixel-scroll::-webkit-scrollbar-track {
+  background: #121417;
+  border-left: 2px solid #000000;
 }
 
-.cute-scroll::-webkit-scrollbar-track {
-  background: transparent;
+.pixel-scroll::-webkit-scrollbar-thumb {
+  background: #3A4250;
+  border: 2px solid #000000;
 }
 
-.cute-scroll::-webkit-scrollbar-thumb {
-  background: rgba(128, 107, 87, 0.22);
-  border-radius: 9999px;
-}
-
-.cute-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(128, 107, 87, 0.4);
-}
-
-.dark-board .cute-scroll::-webkit-scrollbar-thumb {
-  background: rgba(232, 217, 197, 0.22);
+.pixel-scroll::-webkit-scrollbar-thumb:hover {
+  background: #D9531E;
 }

@@ -1,63 +1,103 @@
-import type { StickyNoteColor } from '@/types';
+import type { StickyNoteColor, TapeStyle } from '@/types';
 
-export interface NoteColorStyle {
-  bg: string;
-  bgDark: string;
-  accent: string;
-  border: string;
+export interface TacticalPlateStyle {
+  cardBg: string;
+  textColor: string;
+  headlineColor: string;
+  ditherClass: string;
+  badgeText: string;
   dot: string;
+  accentBg: string;
+  accentText: string;
 }
 
-export const NOTE_COLORS: Record<StickyNoteColor, NoteColorStyle> = {
+export const NOTE_COLORS: Record<StickyNoteColor, TacticalPlateStyle> = {
   pink: {
-    bg: '#F6DDE9',
-    bgDark: '#523945',
-    accent: '#E8A5C4',
-    border: 'rgba(180, 110, 145, 0.35)',
-    dot: '#F0B6D2',
-  },
-  yellow: {
-    bg: '#F8EDC9',
-    bgDark: '#524831',
-    accent: '#E5CA78',
-    border: 'rgba(184, 152, 74, 0.35)',
-    dot: '#F2D888',
-  },
-  green: {
-    bg: '#E4EFD9',
-    bgDark: '#384637',
-    accent: '#AAC993',
-    border: 'rgba(116, 152, 92, 0.35)',
-    dot: '#BFE0A7',
+    cardBg: '#252A33',
+    textColor: '#E2E6EC',
+    headlineColor: '#E09F3E',
+    ditherClass: 'dither-orange',
+    badgeText: '[OPS-01]',
+    dot: '#D9531E',
+    accentBg: '#822700',
+    accentText: '#FFDBCF',
   },
   blue: {
-    bg: '#DFE9FA',
-    bgDark: '#364357',
-    accent: '#9EC0EC',
-    border: 'rgba(104, 142, 196, 0.35)',
-    dot: '#B2CCF2',
+    cardBg: '#1E2229',
+    textColor: '#E2E6EC',
+    headlineColor: '#EEF4FF',
+    ditherClass: 'dither-blue',
+    badgeText: '[CLIPBOARD]',
+    dot: '#2B4C7E',
+    accentBg: '#1B3154',
+    accentText: '#D6E3FF',
+  },
+  green: {
+    cardBg: '#2D3A14',
+    textColor: '#D4ECA2',
+    headlineColor: '#F2F7E6',
+    ditherClass: 'dither-olive',
+    badgeText: '[QUEST LOG]',
+    dot: '#4A5D23',
+    accentBg: '#2D3A14',
+    accentText: '#D4ECA2',
+  },
+  yellow: {
+    cardBg: '#252A33',
+    textColor: '#E2E6EC',
+    headlineColor: '#E09F3E',
+    ditherClass: 'dither-steel',
+    badgeText: '[INTEL]',
+    dot: '#E09F3E',
+    accentBg: '#2F3642',
+    accentText: '#E09F3E',
   },
   cream: {
-    bg: '#FFF8EC',
-    bgDark: '#443A32',
-    accent: '#DFC7A7',
-    border: 'rgba(156, 128, 96, 0.32)',
-    dot: '#F5E4C8',
+    cardBg: '#1E2229',
+    textColor: '#E2E6EC',
+    headlineColor: '#E2E6EC',
+    ditherClass: 'dither-steel',
+    badgeText: '[METAL PLATE]',
+    dot: '#4E5766',
+    accentBg: '#2F3642',
+    accentText: '#E2E6EC',
   },
   lavender: {
-    bg: '#EAE3FA',
-    bgDark: '#443B57',
-    accent: '#B9A7EA',
-    border: 'rgba(136, 114, 186, 0.35)',
-    dot: '#C9B8F2',
+    cardBg: '#1B3154',
+    textColor: '#D6E3FF',
+    headlineColor: '#EEF4FF',
+    ditherClass: 'dither-blue',
+    badgeText: '[NIGHT OPS]',
+    dot: '#2B4C7E',
+    accentBg: '#1B3154',
+    accentText: '#D6E3FF',
   },
 };
 
 export const NOTE_COLOR_KEYS: StickyNoteColor[] = [
   'pink',
-  'yellow',
-  'green',
   'blue',
+  'green',
+  'yellow',
   'cream',
   'lavender',
 ];
+
+export function resolveDitherClass(tapeStyle: TapeStyle, fallback: string): string {
+  switch (tapeStyle) {
+    case 'dither-orange':
+    case 'washi-pink':
+      return 'dither-orange';
+    case 'dither-blue':
+    case 'washi-blue':
+      return 'dither-blue';
+    case 'dither-olive':
+    case 'washi-mint':
+      return 'dither-olive';
+    case 'dither-steel':
+    case 'washi-yellow':
+      return 'dither-steel';
+    default:
+      return fallback;
+  }
+}
