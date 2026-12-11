@@ -1,27 +1,24 @@
 import React, { useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
-import {
-  Check,
-  Copy,
-  GripHorizontal,
-  Palette,
-  Paperclip,
-  Pin,
-  PinOff,
-  Trash2,
-} from 'lucide-react';
 import type { StickyNote, StickyNoteColor, TapeStyle } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS, NOTE_COLOR_KEYS } from '@/utils/colors';
+import { NOTE_COLORS, NOTE_COLOR_KEYS, resolveDitherClass } from '@/utils/colors';
+import {
+  PixelCheckIcon,
+  PixelCopyIcon,
+  PixelGripIcon,
+  PixelPaletteIcon,
+  PixelPinIcon,
+  PixelTrashIcon,
+} from '@/components/ui/PixelIcons';
 
 const TAPE_OPTIONS: TapeStyle[] = [
-  'washi-pink',
-  'washi-blue',
-  'washi-mint',
-  'washi-yellow',
+  'dither-orange',
+  'dither-blue',
+  'dither-olive',
+  'dither-steel',
   'pin',
   'none',
 ];
@@ -66,10 +63,6 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
   const height = resizeDraft?.height ?? note.height;
 
   const baseTransform = CSS.Translate.toString(transform);
-  const rotationDeg = isDragging ? 0 : note.rotation;
-  const combinedTransform = baseTransform
-    ? `${baseTransform} rotate(${rotationDeg}deg)`
-    : `rotate(${rotationDeg}deg)`;
 
   const handleFieldChange = (patch: Partial<StickyNote>) => {
     updateNote(note.id, patch);
@@ -113,17 +106,15 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
     window.addEventListener('pointerup', onPointerUp);
   };
 
-  const showTape =
+  const showStrip =
     settings.showDecorations &&
     settings.decorationStyle !== 'none' &&
     note.tapeStyle !== 'none';
+  const ditherClass = resolveDitherClass(note.tapeStyle, palette.ditherClass);
 
   return (
-    <motion.article
+    <article
       ref={setNodeRef}
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.18 }}
       data-testid={`sticky-note-${note.id}`}
       onPointerDown={() => bringNoteToFront(note.id)}
       style={{
@@ -133,216 +124,222 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
         width,
         height,
         zIndex: isDragging ? note.zIndex + 100 : note.pinned ? note.zIndex + 3 : note.zIndex,
-        transform: combinedTransform,
-        backgroundColor: settings.darkMode ? palette.bgDark : palette.bg,
-        borderColor: palette.border,
-        boxShadow: isDragging
-          ? '0 22px 38px -10px rgba(92, 74, 57, 0.34)'
-          : 'var(--cdb-note-shadow)',
-        transition:
-          isDragging || resizingRef.current
-            ? 'none'
-            : 'transform 180ms ease, box-shadow 180ms ease',
+        transform: baseTransform || undefined,
+        backgroundColor: palette.cardBg,
+        color: palette.textColor,
       }}
-      className="rounded-2xl border flex flex-col p-3 group hover:rotate-0 focus-within:rotate-0"
+      className="pixel-card-shadow border-2 border-black flex flex-col group"
     >
-      {/* Decorative pushpin or washi tape */}
-      {showTape && note.tapeStyle === 'pin' && (
+      {/* Top Pixel Dither Strip with metal rivets */}
+      {showStrip && (
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-rose-400 border-2 border-white shadow-md z-20 flex items-center justify-center"
+          className={`h-3.5 w-full ${ditherClass} border-b-2 border-black flex items-center ${
+            note.tapeStyle === 'pin' ? 'justify-center' : 'justify-between px-2'
+          } shrink-0`}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
-        </div>
-      )}
-      {showTape && note.tapeStyle !== 'pin' && (
-        <div
-          aria-hidden="true"
-          className={`washi-tape ${note.tapeStyle} pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-16 rounded-sm rotate-1 z-20`}
-        />
-      )}
-
-      {/* Note Top Action Bar */}
-      <div className="flex items-center justify-between gap-1 mb-1">
-        <div
-          {...(isLocked ? {} : attributes)}
-          {...(isLocked ? {} : listeners)}
-          title={isLocked ? t.widgets.boardLockedHint : t.widgets.dragHint}
-          className={`flex items-center gap-1 py-0.5 px-1 rounded-lg flex-1 min-w-0 ${
-            isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing hover:bg-black/5'
-          }`}
-        >
-          <GripHorizontal className="w-3.5 h-3.5 text-[var(--cdb-brown-muted)] shrink-0" />
-          {note.pinned && (
-            <span className="text-[10px] font-extrabold uppercase tracking-wide px-1.5 rounded-full bg-white/65 dark:bg-black/25 text-rose-700 dark:text-rose-300">
-              {t.notes.pinnedBadge}
-            </span>
-          )}
-          {savedFlash && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-              <Check className="w-2.5 h-2.5" />
-              {t.notes.autoSaved}
-            </span>
+          {note.tapeStyle === 'pin' ? (
+            <span className="w-3 h-3 bg-[#D9531E] border-2 border-black -mt-2 block" />
+          ) : (
+            <>
+              <span className="w-1.5 h-1.5 bg-black block" />
+              <span className="w-1.5 h-1.5 bg-black block" />
+            </>
           )}
         </div>
+      )}
 
-        {!settings.cleanWallpaperMode && (
-          <div className="flex items-center gap-0.5 relative">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                togglePinNote(note.id);
-              }}
-              title={note.pinned ? t.notes.unpin : t.notes.pin}
-              aria-label={note.pinned ? t.notes.unpin : t.notes.pin}
-              className={`p-1 rounded-full transition-colors ${
-                note.pinned
-                  ? 'text-rose-600 dark:text-rose-300 bg-white/60 dark:bg-black/20'
-                  : 'text-[var(--cdb-brown-muted)] opacity-0 group-hover:opacity-100 hover:bg-black/5'
-              }`}
-            >
-              {note.pinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowTapeMenu((v) => !v);
-                setShowColorMenu(false);
-              }}
-              title={t.notes.changeTape}
-              aria-label={t.notes.changeTape}
-              className="p-1 rounded-full text-[var(--cdb-brown-muted)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-colors"
-            >
-              <Paperclip className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowColorMenu((v) => !v);
-                setShowTapeMenu(false);
-              }}
-              title={t.notes.changeColor}
-              aria-label={t.notes.changeColor}
-              className="p-1 rounded-full text-[var(--cdb-brown-muted)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-colors"
-            >
-              <Palette className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                duplicateNote(note.id);
-              }}
-              title={t.notes.duplicateNote}
-              aria-label={t.notes.duplicateNote}
-              className="p-1 rounded-full text-[var(--cdb-brown-muted)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-black/5 transition-colors"
-            >
-              <Copy className="w-3 h-3" />
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                deleteNote(note.id);
-              }}
-              title={t.notes.deleteNote}
-              aria-label={t.notes.deleteNote}
-              className="p-1 rounded-full text-[var(--cdb-brown-muted)] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-rose-600 hover:bg-rose-500/15 transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-
-            {showColorMenu && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute right-0 top-7 z-30 flex items-center gap-1.5 p-1.5 rounded-2xl bg-[var(--cdb-white)] border border-[var(--cdb-border)] shadow-lg"
-              >
-                {NOTE_COLOR_KEYS.map((colorKey: StickyNoteColor) => (
-                  <button
-                    key={colorKey}
-                    type="button"
-                    onClick={() => {
-                      handleFieldChange({ color: colorKey });
-                      setShowColorMenu(false);
-                    }}
-                    title={t.notes.colorNames[colorKey]}
-                    aria-label={t.notes.colorNames[colorKey]}
-                    className={`w-4 h-4 rounded-full border transition-transform hover:scale-110 ${
-                      note.color === colorKey
-                        ? 'ring-2 ring-[var(--cdb-brown-dark)] border-white'
-                        : 'border-black/15'
-                    }`}
-                    style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
-                  />
-                ))}
-              </div>
+      {/* Card Inner Content */}
+      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2">
+        {/* Top Action Row */}
+        <div className="flex items-center justify-between gap-1.5">
+          <div
+            {...(isLocked ? {} : attributes)}
+            {...(isLocked ? {} : listeners)}
+            title={isLocked ? t.widgets.boardLockedHint : t.widgets.dragHint}
+            className={`flex items-center gap-1.5 flex-1 min-w-0 ${
+              isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
+            }`}
+          >
+            <PixelGripIcon className="w-3 h-3 text-[#9BA3B0] shrink-0" />
+            {note.pinned ? (
+              <span className="font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 py-0.5">
+                {t.notes.pinnedBadge}
+              </span>
+            ) : (
+              <span className="font-label text-[10px] text-[#9BA3B0] truncate">
+                {palette.badgeText}
+              </span>
             )}
-
-            {showTapeMenu && (
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="absolute right-0 top-7 z-30 flex flex-col gap-1 p-1.5 rounded-2xl bg-[var(--cdb-white)] border border-[var(--cdb-border)] shadow-lg min-w-[115px]"
-              >
-                {TAPE_OPTIONS.map((tape) => (
-                  <button
-                    key={tape}
-                    type="button"
-                    onClick={() => {
-                      handleFieldChange({ tapeStyle: tape });
-                      setShowTapeMenu(false);
-                    }}
-                    className={`px-2 py-1 rounded-xl text-left text-[11px] font-bold hover:bg-[var(--cdb-cream)] ${
-                      note.tapeStyle === tape ? 'bg-[var(--cdb-pink)]/60' : ''
-                    }`}
-                  >
-                    {t.notes.tapeNames[tape]}
-                  </button>
-                ))}
-              </div>
+            {savedFlash && (
+              <span className="inline-flex items-center gap-0.5 font-label text-[9px] text-[#6E9B3B]">
+                <PixelCheckIcon className="w-2.5 h-2.5" />
+                {t.notes.autoSaved}
+              </span>
             )}
           </div>
-        )}
+
+          {!settings.cleanWallpaperMode && (
+            <div className="flex items-center gap-1 relative shrink-0">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePinNote(note.id);
+                }}
+                title={note.pinned ? t.notes.unpin : t.notes.pin}
+                aria-label={note.pinned ? t.notes.unpin : t.notes.pin}
+                className={`p-0.5 transition-colors ${
+                  note.pinned
+                    ? 'text-[#D9531E]'
+                    : 'text-[#9BA3B0] opacity-0 group-hover:opacity-100 hover:text-[#E2E6EC]'
+                }`}
+              >
+                <PixelPinIcon className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowTapeMenu((v) => !v);
+                  setShowColorMenu(false);
+                }}
+                title={t.notes.changeTape}
+                aria-label={t.notes.changeTape}
+                className="px-1 font-label text-[10px] text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]"
+              >
+                #
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowColorMenu((v) => !v);
+                  setShowTapeMenu(false);
+                }}
+                title={t.notes.changeColor}
+                aria-label={t.notes.changeColor}
+                className="p-0.5 text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]"
+              >
+                <PixelPaletteIcon className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  duplicateNote(note.id);
+                }}
+                title={t.notes.duplicateNote}
+                aria-label={t.notes.duplicateNote}
+                className="p-0.5 text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E2E6EC]"
+              >
+                <PixelCopyIcon className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteNote(note.id);
+                }}
+                title={t.notes.deleteNote}
+                aria-label={t.notes.deleteNote}
+                className="p-0.5 text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E04F44]"
+              >
+                <PixelTrashIcon className="w-3.5 h-3.5" />
+              </button>
+
+              {showColorMenu && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute right-0 top-6 z-30 flex items-center gap-1.5 p-1.5 bg-[#181B20] border-2 border-black pixel-shadow-sm"
+                >
+                  {NOTE_COLOR_KEYS.map((colorKey: StickyNoteColor) => (
+                    <button
+                      key={colorKey}
+                      type="button"
+                      onClick={() => {
+                        handleFieldChange({ color: colorKey });
+                        setShowColorMenu(false);
+                      }}
+                      title={t.notes.colorNames[colorKey]}
+                      aria-label={t.notes.colorNames[colorKey]}
+                      className={`w-4 h-4 border-2 ${
+                        note.color === colorKey ? 'border-[#E09F3E] scale-110' : 'border-black'
+                      }`}
+                      style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {showTapeMenu && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute right-0 top-6 z-30 flex flex-col gap-1 p-1.5 bg-[#181B20] border-2 border-black pixel-shadow-sm min-w-[120px]"
+                >
+                  {TAPE_OPTIONS.map((tape) => (
+                    <button
+                      key={tape}
+                      type="button"
+                      onClick={() => {
+                        handleFieldChange({ tapeStyle: tape });
+                        setShowTapeMenu(false);
+                      }}
+                      className={`px-2 py-1 text-left font-label text-[10px] hover:bg-[#2F3642] ${
+                        note.tapeStyle === tape ? 'bg-[#D9531E] text-[#121417]' : 'text-[#E2E6EC]'
+                      }`}
+                    >
+                      {t.notes.tapeNames[tape]}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Editable Pixel Headline */}
+        <input
+          type="text"
+          value={note.title}
+          onChange={(e) => handleFieldChange({ title: e.target.value })}
+          placeholder={t.notes.titlePlaceholder}
+          aria-label={t.notes.titlePlaceholder}
+          style={{ color: palette.headlineColor }}
+          className="w-full bg-transparent font-headline text-[12px] leading-snug placeholder:text-[#9BA3B0]/50 outline-none border-b border-transparent focus:border-[#4E5766] pb-1"
+        />
+
+        {/* Editable VT323 Terminal Body */}
+        <textarea
+          value={note.content}
+          onChange={(e) => handleFieldChange({ content: e.target.value })}
+          placeholder={t.notes.contentPlaceholder}
+          aria-label={t.notes.contentPlaceholder}
+          className="flex-1 w-full bg-transparent resize-none font-body text-[20px] leading-snug placeholder:text-[#9BA3B0]/50 outline-none pixel-scroll"
+        />
       </div>
 
-      {/* Editable Title */}
-      <input
-        type="text"
-        value={note.title}
-        onChange={(e) => handleFieldChange({ title: e.target.value })}
-        placeholder={t.notes.titlePlaceholder}
-        aria-label={t.notes.titlePlaceholder}
-        className="w-full bg-transparent font-handwriting text-xl font-bold leading-tight text-[var(--cdb-brown-dark)] placeholder:text-[var(--cdb-brown-muted)]/60 outline-none border-b border-transparent focus:border-[var(--cdb-border)] pb-0.5 mb-1"
-      />
-
-      {/* Editable Content */}
-      <textarea
-        value={note.content}
-        onChange={(e) => handleFieldChange({ content: e.target.value })}
-        placeholder={t.notes.contentPlaceholder}
-        aria-label={t.notes.contentPlaceholder}
-        className="flex-1 w-full bg-transparent resize-none text-xs sm:text-[13px] leading-relaxed font-semibold text-[var(--cdb-brown-dark)]/90 placeholder:text-[var(--cdb-brown-muted)]/60 outline-none cute-scroll"
-      />
-
-      {/* Resize corner handle */}
+      {/* Pixel Resize Corner */}
       {!isLocked && (
         <div
           onPointerDown={handleResizePointerDown}
           title={t.widgets.resizeHint}
           data-testid={`resize-handle-note-${note.id}`}
-          className="absolute bottom-1 right-1 w-4 h-4 cursor-nwse-resize flex items-end justify-end p-0.5 opacity-30 group-hover:opacity-80 transition-opacity"
+          className="absolute bottom-1 right-1 w-4 h-4 cursor-nwse-resize flex items-end justify-end p-0.5 opacity-40 group-hover:opacity-95"
         >
-          <svg width="9" height="9" viewBox="0 0 10 10" className="text-[var(--cdb-brown)]" fill="none">
-            <path d="M9 1L1 9M9 5L5 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <svg className="pixel-icon w-2.5 h-2.5 text-[#E09F3E]" viewBox="0 0 8 8" fill="currentColor">
+            <rect x="6" y="0" width="2" height="2" />
+            <rect x="3" y="3" width="2" height="2" />
+            <rect x="6" y="3" width="2" height="2" />
+            <rect x="0" y="6" width="2" height="2" />
+            <rect x="3" y="6" width="2" height="2" />
+            <rect x="6" y="6" width="2" height="2" />
           </svg>
         </div>
       )}
-    </motion.article>
+    </article>
   );
 };

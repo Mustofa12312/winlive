@@ -14,21 +14,19 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useForm } from 'react-hook-form';
-import {
-  Calendar,
-  Check,
-  GripVertical,
-  ListTodo,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
 import type { TodoItem, TodoPriority, TodoStatus, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { isDueTodayDate, isOverdueDate } from '@/utils/date';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import {
+  PixelCheckIcon,
+  PixelCloseIcon,
+  PixelGripIcon,
+  PixelPencilIcon,
+  PixelTaskListIcon,
+  PixelTrashIcon,
+} from '@/components/ui/PixelIcons';
 
 type FilterMode = 'all' | TodoStatus;
 
@@ -45,9 +43,9 @@ interface TodoWidgetProps {
 }
 
 const PRIORITY_BADGES: Record<TodoPriority, string> = {
-  high: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200',
-  medium: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  low: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
+  high: 'bg-[#D9531E] text-[#121417]',
+  medium: 'bg-[#2B4C7E] text-[#EEF4FF]',
+  low: 'bg-[#2D3A14] text-[#D4ECA2]',
 };
 
 interface SortableTaskRowProps {
@@ -89,8 +87,8 @@ const SortableTaskRow: React.FC<SortableTaskRowProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group/task rounded-2xl px-2 py-2 border border-[var(--cdb-border)] flex items-start gap-1.5 transition-colors ${
-        isDone ? 'bg-[var(--cdb-cream)]/50 opacity-75' : 'bg-[var(--cdb-cream)]/90'
+      className={`group/task bg-[#1E2229] border-2 border-black p-2.5 flex items-start gap-2 ${
+        isDone ? 'opacity-80' : ''
       }`}
     >
       <button
@@ -99,49 +97,49 @@ const SortableTaskRow: React.FC<SortableTaskRowProps> = ({
         {...listeners}
         title={t.todo.dragReorder}
         aria-label={t.todo.dragReorder}
-        className="mt-0.5 p-0.5 rounded text-[var(--cdb-brown-muted)] opacity-35 group-hover/task:opacity-90 cursor-grab active:cursor-grabbing shrink-0"
+        className="mt-1 p-0.5 text-[#9BA3B0] opacity-40 group-hover/task:opacity-95 cursor-grab active:cursor-grabbing shrink-0"
       >
-        <GripVertical className="w-3.5 h-3.5" />
+        <PixelGripIcon className="w-3 h-3" />
       </button>
 
       <button
         type="button"
         onClick={() => onToggle(item.id)}
         aria-label={item.title}
-        className={`mt-0.5 w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+        className={`w-4 h-4 mt-1 border-2 shrink-0 flex items-center justify-center ${
           isDone
-            ? 'bg-emerald-500 border-emerald-500 text-white'
-            : 'border-[var(--cdb-brown-muted)] hover:border-emerald-500 bg-[var(--cdb-white)]'
+            ? 'bg-[#4A5D23] border-black text-[#F2F7E6]'
+            : 'bg-[#121417] border-[#D9531E]'
         }`}
       >
-        {isDone && <Check className="w-3 h-3 stroke-[3]" />}
+        {isDone && <PixelCheckIcon className="w-3 h-3" />}
       </button>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 space-y-1">
         <p
-          className={`text-xs font-bold leading-snug break-words ${
-            isDone
-              ? 'line-through text-[var(--cdb-brown-muted)]'
-              : 'text-[var(--cdb-brown-dark)]'
+          className={`font-body text-[19px] leading-tight break-words ${
+            isDone ? 'line-through text-[#9BA3B0]' : 'text-[#E2E6EC]'
           }`}
         >
           {item.title}
         </p>
 
-        <div className="flex flex-wrap items-center gap-1 mt-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span
-            className={`text-[10px] font-extrabold px-1.5 rounded-full ${PRIORITY_BADGES[item.priority]}`}
+            className={`font-label text-[10px] px-1.5 py-0.5 border border-black ${
+              PRIORITY_BADGES[item.priority]
+            }`}
           >
             {t.todo.priorities[item.priority]}
           </span>
-          <span className="text-[10px] font-bold px-1.5 rounded-full bg-[var(--cdb-white)] border border-[var(--cdb-border)]">
+          <span className="font-label text-[10px] bg-[#2F3642] text-[#E2E6EC] px-1.5 py-0.5 border border-black">
             {item.category}
           </span>
           {item.status === 'in_progress' && (
             <button
               type="button"
               onClick={() => onUpdateStatus(item.id, 'pending')}
-              className="text-[10px] font-bold px-1.5 rounded-full bg-[var(--cdb-blue)]"
+              className="font-label text-[10px] px-1.5 py-0.5 bg-[#2B4C7E] text-[#EEF4FF] border border-black"
             >
               {t.todo.inProgress}
             </button>
@@ -150,44 +148,43 @@ const SortableTaskRow: React.FC<SortableTaskRowProps> = ({
             <button
               type="button"
               onClick={() => onUpdateStatus(item.id, 'in_progress')}
-              className="text-[10px] font-semibold px-1.5 rounded-full bg-black/5 opacity-0 group-hover/task:opacity-100 transition-opacity"
+              className="font-label text-[10px] px-1.5 py-0.5 bg-[#2F3642] text-[#9BA3B0] border border-black opacity-0 group-hover/task:opacity-100"
             >
               → {t.todo.inProgress}
             </button>
           )}
           {item.deadline && (
             <span
-              className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 rounded-full ${
+              className={`font-label text-[10px] tabular-nums px-1.5 py-0.5 ${
                 overdue
-                  ? 'bg-rose-100 text-rose-700'
+                  ? 'bg-[#E04F44] text-[#121417] border border-black'
                   : dueToday
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'text-[var(--cdb-brown-muted)]'
+                    ? 'bg-[#E09F3E] text-[#121417] border border-black'
+                    : 'text-[#9BA3B0]'
               }`}
             >
-              <Calendar className="w-2.5 h-2.5" />
               {item.deadline}
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover/task:opacity-100 focus-within:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover/task:opacity-100 focus-within:opacity-100">
         <button
           type="button"
           onClick={() => onEdit(item)}
           title={t.todo.editTask}
-          className="p-1 rounded-lg hover:bg-black/5"
+          className="p-0.5 text-[#9BA3B0] hover:text-[#E09F3E]"
         >
-          <Pencil className="w-3 h-3" />
+          <PixelPencilIcon className="w-3.5 h-3.5" />
         </button>
         <button
           type="button"
           onClick={() => onDelete(item.id)}
           title={t.todo.deleteTask}
-          className="p-1 rounded-lg hover:bg-rose-500/15 text-rose-700 dark:text-rose-300"
+          className="p-0.5 text-[#9BA3B0] hover:text-[#E04F44]"
         >
-          <Trash2 className="w-3 h-3" />
+          <PixelTrashIcon className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>
@@ -325,22 +322,25 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
     <WidgetContainer
       widget={widget}
       title={t.widgets.todo}
-      headerBgClass="bg-[var(--cdb-green)]"
-      tapeTone="mint"
-      icon={<ListTodo className="w-4 h-4 text-[var(--cdb-brown-dark)]" />}
+      headerBgClass="bg-[#4A5D23]"
+      headerTextClass="text-[#F2F7E6]"
+      ditherTone="olive"
+      icon={<PixelTaskListIcon className="w-4 h-4 text-[#F2F7E6]" />}
     >
-      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2 overflow-hidden">
-        {/* Daily Progress Bar */}
-        <div className="rounded-2xl bg-[var(--cdb-cream)] border border-[var(--cdb-border)] px-3 py-2">
-          <div className="flex items-center justify-between text-xs font-bold mb-1">
-            <span>{t.todo.dailyProgress}</span>
-            <span>
+      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-hidden">
+        {/* Segmented Pixel Progress Bar */}
+        <div className="bg-[#1E2229] border-2 border-black p-2.5 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <span className="font-label text-[10px] text-[#E2E6EC]">
+              {t.todo.dailyProgress}
+            </span>
+            <span className="font-label text-[10px] text-[#E09F3E] tabular-nums">
               {completedCount}/{totalCount} ({progressPct}%)
             </span>
           </div>
-          <div className="h-2 w-full rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+          <div className="w-full h-3.5 bg-[#121417] border-2 border-black p-0.5">
             <div
-              className="h-full rounded-full bg-emerald-400 transition-all duration-300"
+              className="h-full pixel-progress-fill"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -353,41 +353,40 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
               type="text"
               placeholder={t.todo.addTaskPlaceholder}
               {...register('title', { required: true })}
-              className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[var(--cdb-cream)] border border-[var(--cdb-border)] text-xs font-semibold outline-none focus:ring-2 focus:ring-[var(--cdb-green)]"
+              className="pixel-inset flex-1 min-w-0 bg-[#121417] border-2 border-black px-2.5 py-1 font-body text-[18px] text-[#E2E6EC] placeholder-[#9BA3B0] outline-none focus:border-[#D9531E]"
             />
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
               title={t.todo.priority}
-              className="px-2 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-[11px] font-bold hover:brightness-95"
+              className="pixel-bevel-btn px-2 py-1.5 border-2 border-black bg-[#2F3642] text-[#E2E6EC] font-label text-[10px]"
             >
-              •••
+              ...
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--cdb-green)] hover:brightness-95 text-xs font-extrabold text-[var(--cdb-brown-dark)] border border-[var(--cdb-border)]"
+              className="pixel-bevel-btn bg-[#D9531E] text-[#121417] border-2 border-black px-2.5 py-1.5 font-label text-[10px] shrink-0"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{editingTodo ? t.calendar.save : t.todo.addTask}</span>
+              {editingTodo ? t.calendar.save : t.todo.addTask}
             </button>
             {editingTodo && (
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="p-1.5 rounded-xl border border-[var(--cdb-border)] hover:bg-black/5"
+                className="p-1.5 border-2 border-black bg-[#2F3642]"
                 title={t.calendar.cancel}
               >
-                <X className="w-3.5 h-3.5" />
+                <PixelCloseIcon className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
           {showAdvanced && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 rounded-2xl bg-[var(--cdb-cream)] border border-[var(--cdb-border)] text-[11px]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-2 bg-[#1E2229] border-2 border-black">
               <select
                 {...register('priority')}
                 aria-label={t.todo.priority}
-                className="px-2 py-1 rounded-lg bg-[var(--cdb-white)] border border-[var(--cdb-border)]"
+                className="px-1.5 py-1 bg-[#121417] border-2 border-black font-label text-[10px] text-[#E2E6EC]"
               >
                 <option value="low">{t.todo.priorities.low}</option>
                 <option value="medium">{t.todo.priorities.medium}</option>
@@ -397,7 +396,7 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
               <select
                 {...register('category')}
                 aria-label={t.todo.category}
-                className="px-2 py-1 rounded-lg bg-[var(--cdb-white)] border border-[var(--cdb-border)]"
+                className="px-1.5 py-1 bg-[#121417] border-2 border-black font-label text-[10px] text-[#E2E6EC]"
               >
                 {availableCategories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -409,7 +408,7 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
               <select
                 {...register('status')}
                 aria-label="Status"
-                className="px-2 py-1 rounded-lg bg-[var(--cdb-white)] border border-[var(--cdb-border)]"
+                className="px-1.5 py-1 bg-[#121417] border-2 border-black font-label text-[10px] text-[#E2E6EC]"
               >
                 <option value="pending">{t.todo.pending}</option>
                 <option value="in_progress">{t.todo.inProgress}</option>
@@ -420,14 +419,14 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
                 type="date"
                 {...register('deadline')}
                 aria-label={t.todo.deadline}
-                className="px-2 py-1 rounded-lg bg-[var(--cdb-white)] border border-[var(--cdb-border)]"
+                className="px-1.5 py-1 bg-[#121417] border-2 border-black font-label text-[10px] text-[#E2E6EC]"
               />
             </div>
           )}
         </form>
 
-        {/* Status + Category Filter Row */}
-        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-bold">
+        {/* Filter Tabs + Category Dropdown */}
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
           <div className="flex flex-wrap items-center gap-1">
             {(
               [
@@ -441,10 +440,10 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
                 key={tab.id}
                 type="button"
                 onClick={() => handleFilterChange(tab.id)}
-                className={`px-2 py-0.5 rounded-full transition-colors border ${
+                className={`px-2 py-0.5 font-label text-[10px] border-2 ${
                   filter === tab.id
-                    ? 'bg-[var(--cdb-green)] border-[var(--cdb-brown)]/30 text-[var(--cdb-brown-dark)]'
-                    : 'bg-[var(--cdb-cream)]/60 border-transparent text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)]'
+                    ? 'pixel-shadow-sm bg-[#4A5D23] text-[#F2F7E6] border-black'
+                    : 'bg-[#1E2229] text-[#9BA3B0] border-[#4E5766] hover:text-[#E2E6EC]'
                 }`}
               >
                 {tab.label}
@@ -456,7 +455,7 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
             value={categoryFilter}
             onChange={(e) => handleCategoryFilterChange(e.target.value)}
             aria-label={t.todo.category}
-            className="px-2 py-0.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)] text-[11px] font-bold outline-none"
+            className="px-2 py-0.5 bg-[#121417] border-2 border-black font-label text-[10px] text-[#E2E6EC] outline-none"
           >
             <option value="all">{t.todo.allCategories}</option>
             {availableCategories.map((cat) => (
@@ -468,12 +467,10 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
         </div>
 
         {/* Sortable Task Items */}
-        <div className="flex-1 min-h-0 overflow-y-auto cute-scroll space-y-1.5 pr-1">
+        <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll pr-1">
           {filteredTodos.length === 0 ? (
-            <div className="h-24 flex items-center justify-center rounded-2xl bg-[var(--cdb-cream)]/65 border border-dashed border-[var(--cdb-border)]">
-              <p className="text-xs font-semibold text-[var(--cdb-brown-muted)]">
-                {t.todo.emptyList}
-              </p>
+            <div className="h-24 flex items-center justify-center bg-[#1E2229] border-2 border-dashed border-[#4E5766]">
+              <p className="font-body text-[18px] text-[#9BA3B0]">{t.todo.emptyList}</p>
             </div>
           ) : (
             <DndContext
@@ -485,7 +482,7 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
                 items={filteredTodos.map((item) => item.id)}
                 strategy={verticalListSortingStrategy}
               >
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   {filteredTodos.map((item) => (
                     <SortableTaskRow
                       key={item.id}

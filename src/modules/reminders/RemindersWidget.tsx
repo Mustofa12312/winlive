@@ -1,10 +1,10 @@
 import React, { useMemo } from 'react';
-import { BellRing, CalendarClock, CheckCircle2, Sparkles } from 'lucide-react';
 import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getTodayISO, isDueTodayDate, isOverdueDate } from '@/utils/date';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import { PixelBellIcon } from '@/components/ui/PixelIcons';
 
 interface RemindersWidgetProps {
   widget: WidgetConfig;
@@ -45,53 +45,51 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
     <WidgetContainer
       widget={widget}
       title={t.reminders.title}
-      headerBgClass="bg-[var(--cdb-yellow)]"
-      tapeTone="yellow"
-      icon={<BellRing className="w-4 h-4 text-[var(--cdb-brown-dark)]" />}
+      headerBgClass="bg-[#2F3642]"
+      headerTextClass="text-[#E2E6EC]"
+      ditherTone="orange"
+      icon={<PixelBellIcon className="w-4 h-4 text-[#E09F3E]" />}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto cute-scroll p-3 space-y-2.5">
+      <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll p-3 space-y-3">
         {upcomingEvents.length === 0 && urgentTodos.length === 0 ? (
-          <div className="h-full min-h-[76px] flex flex-col items-center justify-center text-center rounded-2xl bg-[var(--cdb-yellow)]/45 border border-dashed border-[var(--cdb-border)] p-3">
-            <Sparkles className="w-5 h-5 text-amber-500 mb-1" />
-            <p className="text-xs font-semibold text-[var(--cdb-brown-muted)]">
-              {t.reminders.nothingDue}
-            </p>
+          <div className="min-h-[76px] flex items-center justify-center text-center bg-[#1E2229] border-2 border-dashed border-[#4E5766] p-3">
+            <p className="font-body text-[18px] text-[#9BA3B0]">{t.reminders.nothingDue}</p>
           </div>
         ) : (
           <>
             {upcomingEvents.length > 0 && (
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--cdb-brown-muted)] mb-1">
+              <div className="space-y-1.5">
+                <h3 className="font-label text-[10px] text-[#E09F3E]">
                   {t.reminders.upcomingEvents}
-                </p>
-                <div className="space-y-1">
+                </h3>
+                <ul className="space-y-1.5">
                   {upcomingEvents.map((evt) => (
-                    <button
-                      key={evt.id}
-                      type="button"
-                      onClick={() => setSelectedDate(evt.date)}
-                      className="w-full text-left px-2.5 py-1.5 rounded-xl bg-[var(--cdb-yellow)]/65 hover:bg-[var(--cdb-yellow)] border border-[var(--cdb-border)] flex items-center justify-between gap-2 transition-colors"
-                    >
-                      <span className="inline-flex items-center gap-1.5 min-w-0">
-                        <CalendarClock className="w-3.5 h-3.5 shrink-0 text-[var(--cdb-brown)]" />
-                        <span className="text-xs font-bold truncate">{evt.title}</span>
-                      </span>
-                      <span className="text-[10px] font-extrabold shrink-0 text-[var(--cdb-brown-muted)]">
-                        {evt.date === todayISO ? t.reminders.dueToday : evt.date}
-                        {evt.startTime ? ` · ${evt.startTime}` : ''}
-                      </span>
-                    </button>
+                    <li key={evt.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedDate(evt.date)}
+                        className="w-full text-left bg-[#1E2229] hover:bg-[#2F3642] border-2 border-black px-2.5 py-1.5 flex items-center justify-between gap-2"
+                      >
+                        <span className="font-body text-[18px] text-[#E2E6EC] truncate">
+                          {evt.title}
+                        </span>
+                        <span className="font-label text-[10px] text-[#9BA3B0] shrink-0 tabular-nums">
+                          {evt.date === todayISO ? t.reminders.dueToday : evt.date}
+                          {evt.startTime ? ` · ${evt.startTime}` : ''}
+                        </span>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
 
             {urgentTodos.length > 0 && (
-              <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--cdb-brown-muted)] mb-1">
+              <div className="space-y-1.5 pt-2 border-t-2 border-[#323844]">
+                <h3 className="font-label text-[10px] text-[#E09F3E]">
                   {t.reminders.dueTasks}
-                </p>
-                <div className="space-y-1">
+                </h3>
+                <div className="space-y-1.5">
                   {urgentTodos.map((task) => {
                     const overdue = isOverdueDate(task.deadline);
                     return (
@@ -99,14 +97,16 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
                         key={task.id}
                         type="button"
                         onClick={() => toggleTodoStatus(task.id)}
-                        className="w-full text-left px-2.5 py-1.5 rounded-xl bg-[var(--cdb-cream)] hover:bg-[var(--cdb-green)]/50 border border-[var(--cdb-border)] flex items-center justify-between gap-2 transition-colors"
+                        className="w-full text-left bg-[#822700] hover:brightness-110 border-2 border-black px-2.5 py-1.5 flex items-center justify-between gap-2"
                       >
-                        <span className="inline-flex items-center gap-1.5 min-w-0">
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-                          <span className="text-xs font-bold truncate">{task.title}</span>
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          <span className="w-2 h-2 bg-[#D9531E] border border-black shrink-0 block" />
+                          <span className="font-body text-[18px] text-[#FFDBCF] truncate">
+                            {task.title}
+                          </span>
                         </span>
                         {overdue && (
-                          <span className="text-[10px] font-extrabold px-1.5 rounded-full bg-rose-100 text-rose-700 shrink-0">
+                          <span className="font-label text-[9px] px-1.5 py-0.5 bg-[#E04F44] text-[#121417] border border-black shrink-0">
                             {t.reminders.overdue}
                           </span>
                         )}

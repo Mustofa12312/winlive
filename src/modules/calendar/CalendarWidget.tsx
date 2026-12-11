@@ -1,17 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { addMonths, addWeeks, addDays, format, isSameMonth, parseISO } from 'date-fns';
 import { useForm } from 'react-hook-form';
-import {
-  Bell,
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Pencil,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
 import type { CalendarEvent, StickyNoteColor, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -24,6 +13,16 @@ import {
   getWeekDays,
 } from '@/utils/date';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import {
+  PixelBellIcon,
+  PixelCalendarIcon,
+  PixelChevronLeftIcon,
+  PixelChevronRightIcon,
+  PixelClockIcon,
+  PixelCloseIcon,
+  PixelPencilIcon,
+  PixelTrashIcon,
+} from '@/components/ui/PixelIcons';
 
 type CalendarViewMode = 'month' | 'week' | 'day';
 
@@ -52,7 +51,6 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
   const updateEvent = useBoardStore((s) => s.updateEvent);
   const deleteEvent = useBoardStore((s) => s.deleteEvent);
   const updateWidgetConfig = useBoardStore((s) => s.updateWidgetConfig);
-  const darkMode = useBoardStore((s) => s.settings.darkMode);
 
   const initialView = (widget.config.viewMode as CalendarViewMode) || 'month';
   const [viewMode, setViewMode] = useState<CalendarViewMode>(initialView);
@@ -127,7 +125,8 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
   const openCreateForm = (prefillHour?: number) => {
     setEditingEvent(null);
     const startH = prefillHour !== undefined ? String(prefillHour).padStart(2, '0') : '09';
-    const endH = prefillHour !== undefined ? String(Math.min(23, prefillHour + 1)).padStart(2, '0') : '10';
+    const endH =
+      prefillHour !== undefined ? String(Math.min(23, prefillHour + 1)).padStart(2, '0') : '10';
     reset({
       title: '',
       date: selectedDate,
@@ -193,53 +192,51 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     return (
       <div
         key={evt.id}
-        className="group/evt rounded-2xl p-2 border border-[var(--cdb-border)] flex items-start justify-between gap-2 transition-transform hover:scale-[1.01]"
+        className="group/evt border-2 border-black pixel-shadow-sm p-2.5 space-y-1"
         style={{
-          backgroundColor: darkMode ? palette.bgDark : palette.bg,
+          backgroundColor: palette.accentBg,
+          color: palette.accentText,
         }}
       >
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span className="font-bold text-xs text-[var(--cdb-brown-dark)] truncate">
-              {evt.title}
-            </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="font-title text-[12px] truncate">{evt.title}</span>
             {evt.reminderMinutes !== undefined && (
-              <Bell className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-300" />
+              <PixelBellIcon className="w-3.5 h-3.5 shrink-0 text-[#E09F3E]" />
             )}
           </div>
-          {(evt.startTime || evt.endTime) && (
-            <div className="flex items-center gap-1 mt-0.5 text-[11px] font-semibold text-[var(--cdb-brown-muted)]">
-              <Clock className="w-3 h-3" />
-              <span>
-                {evt.startTime ?? '--:--'}
-                {evt.endTime ? ` – ${evt.endTime}` : ''}
-              </span>
-            </div>
-          )}
-          {evt.description && (
-            <p className="mt-0.5 text-[11px] text-[var(--cdb-brown)] line-clamp-2">
-              {evt.description}
-            </p>
-          )}
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => openEditForm(evt)}
+              title={t.calendar.editEvent}
+              className="p-0.5 hover:text-[#E09F3E]"
+            >
+              <PixelPencilIcon className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => deleteEvent(evt.id)}
+              title={t.calendar.deleteEvent}
+              className="p-0.5 text-[#E09F3E] hover:text-[#E04F44]"
+            >
+              <PixelTrashIcon className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-0.5 shrink-0 opacity-75 group-hover/evt:opacity-100">
-          <button
-            type="button"
-            onClick={() => openEditForm(evt)}
-            title={t.calendar.editEvent}
-            className="p-1 rounded-lg hover:bg-black/10"
-          >
-            <Pencil className="w-3 h-3" />
-          </button>
-          <button
-            type="button"
-            onClick={() => deleteEvent(evt.id)}
-            title={t.calendar.deleteEvent}
-            className="p-1 rounded-lg hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
-        </div>
+
+        {(evt.startTime || evt.endTime) && (
+          <div className="flex items-center gap-1.5">
+            <PixelClockIcon className="w-3 h-3 shrink-0" />
+            <span className="font-label text-[10px] tabular-nums">
+              {evt.startTime ?? '--:--'}
+              {evt.endTime ? ` – ${evt.endTime}` : ''}
+            </span>
+          </div>
+        )}
+        {evt.description && (
+          <p className="font-body text-[18px] leading-tight opacity-95">{evt.description}</p>
+        )}
       </div>
     );
   };
@@ -248,9 +245,10 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     <WidgetContainer
       widget={widget}
       title={t.widgets.calendar}
-      headerBgClass="bg-[var(--cdb-blue)]"
-      tapeTone="blue"
-      icon={<CalendarIcon className="w-4 h-4 text-[var(--cdb-brown-dark)]" />}
+      headerBgClass="bg-[#2B4C7E]"
+      headerTextClass="text-[#EEF4FF]"
+      ditherTone="blue"
+      icon={<PixelCalendarIcon className="w-4 h-4 text-[#EEF4FF]" />}
       headerActions={
         <button
           type="button"
@@ -258,26 +256,25 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
             e.stopPropagation();
             openCreateForm();
           }}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/75 dark:bg-black/25 hover:bg-white text-[11px] font-bold text-[var(--cdb-brown-dark)] transition-colors"
+          className="pixel-bevel-btn bg-[#D9531E] text-[#121417] border-2 border-black px-2 py-0.5 font-label text-[10px] shrink-0"
         >
-          <Plus className="w-3 h-3" />
-          <span className="hidden sm:inline">{t.calendar.addEvent}</span>
+          {t.calendar.addEvent}
         </button>
       }
     >
       <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-hidden">
-        {/* Top Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
+        {/* Month Navigation + View Switcher */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={navigatePrev}
               aria-label="Previous"
-              className="p-1 rounded-lg hover:bg-[var(--cdb-blue)]/50 transition-colors"
+              className="p-1 bg-[#2F3642] border-2 border-black text-[#E2E6EC] hover:bg-[#3A4250]"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <PixelChevronLeftIcon className="w-3 h-3" />
             </button>
-            <span className="font-display text-sm font-semibold capitalize min-w-[110px] text-center">
+            <span className="font-title text-[12px] text-[#E2E6EC] capitalize min-w-[105px] text-center">
               {viewMode === 'day'
                 ? format(parseISO(selectedDate), 'd MMM yyyy', {
                     locale: getDateLocale(language),
@@ -290,89 +287,93 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
               type="button"
               onClick={navigateNext}
               aria-label="Next"
-              className="p-1 rounded-lg hover:bg-[var(--cdb-blue)]/50 transition-colors"
+              className="p-1 bg-[#2F3642] border-2 border-black text-[#E2E6EC] hover:bg-[#3A4250]"
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={jumpToToday}
-              className="ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--cdb-blue)]/70 hover:bg-[var(--cdb-blue)] transition-colors"
-            >
-              {t.calendar.today}
+              <PixelChevronRightIcon className="w-3 h-3" />
             </button>
           </div>
 
-          <div className="inline-flex rounded-xl bg-[var(--cdb-cream)] p-0.5 border border-[var(--cdb-border)] text-[11px] font-bold">
-            {(['month', 'week', 'day'] as CalendarViewMode[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => switchViewMode(mode)}
-                className={`px-2 py-0.5 rounded-lg transition-colors ${
-                  viewMode === mode
-                    ? 'bg-[var(--cdb-blue)] text-[var(--cdb-brown-dark)] shadow-xs'
-                    : 'text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)]'
-                }`}
-              >
-                {mode === 'month'
-                  ? t.calendar.monthView
-                  : mode === 'week'
-                    ? t.calendar.weekView
-                    : t.calendar.dayView}
-              </button>
-            ))}
-          </div>
+          <button
+            type="button"
+            onClick={jumpToToday}
+            className="pixel-shadow-sm bg-[#2F3642] border-2 border-black px-2 py-0.5 font-label text-[10px] text-[#E2E6EC] hover:bg-[#3A4250]"
+          >
+            {t.calendar.today}
+          </button>
         </div>
 
-        {/* Create/Edit Event Form */}
+        {/* Bulan / Minggu / Hari */}
+        <div className="grid grid-cols-3 border-2 border-black bg-[#121417]">
+          {(['month', 'week', 'day'] as CalendarViewMode[]).map((mode, idx) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => switchViewMode(mode)}
+              className={`py-1 font-label text-[10px] ${
+                idx < 2 ? 'border-r-2 border-black' : ''
+              } ${
+                viewMode === mode
+                  ? 'bg-[#2B4C7E] text-[#EEF4FF]'
+                  : 'text-[#9BA3B0] hover:text-[#E2E6EC]'
+              }`}
+            >
+              {mode === 'month'
+                ? t.calendar.monthView
+                : mode === 'week'
+                  ? t.calendar.weekView
+                  : t.calendar.dayView}
+            </button>
+          ))}
+        </div>
+
+        {/* Add / Edit Form */}
         {isFormOpen && (
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] p-2.5 flex flex-col gap-2 text-xs shadow-sm"
+            className="border-2 border-black bg-[#1E2229] p-2.5 flex flex-col gap-2 pixel-shadow-sm"
           >
             <div className="flex items-center justify-between">
-              <span className="font-bold text-[var(--cdb-brown-dark)]">
+              <span className="font-label text-[10px] text-[#E09F3E]">
                 {editingEvent ? t.calendar.editEvent : t.calendar.addEvent}
               </span>
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="p-0.5 rounded-full hover:bg-black/5"
+                className="p-0.5 hover:text-[#E04F44]"
               >
-                <X className="w-3.5 h-3.5" />
+                <PixelCloseIcon className="w-3.5 h-3.5" />
               </button>
             </div>
             <input
               type="text"
               placeholder={t.calendar.eventTitle}
               {...register('title', { required: true })}
-              className="w-full px-2.5 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[var(--cdb-brown-dark)] outline-none focus:ring-2 focus:ring-[var(--cdb-blue)]"
+              className="pixel-inset w-full px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
             />
             <div className="grid grid-cols-3 gap-1.5">
               <input
                 type="date"
                 {...register('date', { required: true })}
-                className="px-2 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[11px]"
+                className="pixel-inset px-1.5 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
               />
               <input
                 type="time"
                 {...register('startTime')}
                 aria-label={t.calendar.startTime}
-                className="px-2 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[11px]"
+                className="pixel-inset px-1.5 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
               />
               <input
                 type="time"
                 {...register('endTime')}
                 aria-label={t.calendar.endTime}
-                className="px-2 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[11px]"
+                className="pixel-inset px-1.5 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
               />
             </div>
             <div className="flex items-center justify-between gap-2">
               <select
                 {...register('reminderMinutes')}
                 aria-label={t.calendar.reminder}
-                className="px-2 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[11px]"
+                className="px-2 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
               >
                 <option value="">{t.calendar.noReminder}</option>
                 <option value="5">5 {t.calendar.minutesBefore}</option>
@@ -387,10 +388,8 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                     key={colorKey}
                     type="button"
                     onClick={() => setValue('color', colorKey)}
-                    className={`w-4 h-4 rounded-full border transition-transform ${
-                      selectedColor === colorKey
-                        ? 'scale-125 border-[var(--cdb-brown-dark)]'
-                        : 'border-black/15'
+                    className={`w-4 h-4 border-2 ${
+                      selectedColor === colorKey ? 'border-[#E09F3E] scale-110' : 'border-black'
                     }`}
                     style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
                     aria-label={colorKey}
@@ -402,19 +401,19 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
               type="text"
               placeholder={t.calendar.description}
               {...register('description')}
-              className="w-full px-2.5 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[11px] outline-none"
+              className="pixel-inset w-full px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none"
             />
             <div className="flex justify-end gap-1.5">
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="px-2.5 py-1 rounded-xl border border-[var(--cdb-border)] hover:bg-black/5 font-semibold"
+                className="pixel-bevel-btn px-2.5 py-1 border-2 border-black bg-[#2F3642] text-[#E2E6EC] font-label text-[10px]"
               >
                 {t.calendar.cancel}
               </button>
               <button
                 type="submit"
-                className="px-3 py-1 rounded-xl bg-[var(--cdb-blue)] hover:brightness-95 font-bold text-[var(--cdb-brown-dark)]"
+                className="pixel-bevel-btn px-3 py-1 border-2 border-black bg-[#D9531E] text-[#121417] font-label text-[10px]"
               >
                 {t.calendar.save}
               </button>
@@ -425,17 +424,14 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
         {/* Month Grid */}
         {viewMode === 'month' && (
           <div>
-            <div className="grid grid-cols-7 gap-1 mb-1">
+            <div className="grid grid-cols-7 text-center mb-1">
               {t.calendar.weekdaysShort.map((day) => (
-                <div
-                  key={day}
-                  className="text-center text-[10px] font-extrabold uppercase tracking-wider text-[var(--cdb-brown-muted)]"
-                >
+                <span key={day} className="font-label text-[10px] text-[#9BA3B0]">
                   {day}
-                </div>
+                </span>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-1 text-center">
               {monthDays.map((dayDate) => {
                 const iso = formatISODate(dayDate);
                 const isCurrentMonth = isSameMonth(dayDate, cursorDate);
@@ -448,24 +444,24 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                     key={iso}
                     type="button"
                     onClick={() => setSelectedDate(iso)}
-                    className={`relative h-8 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-all ${
+                    className={`py-1 flex flex-col items-center justify-center font-label text-[10px] ${
                       isSelected
-                        ? 'bg-[var(--cdb-blue)] text-[var(--cdb-brown-dark)] ring-2 ring-[var(--cdb-brown)]/40'
+                        ? 'bg-[#2B4C7E] border-2 border-[#D9531E] pixel-shadow-sm text-[#EEF4FF]'
                         : isToday
-                          ? 'bg-[var(--cdb-pink)]/75 text-[var(--cdb-brown-dark)]'
+                          ? 'bg-[#822700] border-2 border-black text-[#FFDBCF]'
                           : isCurrentMonth
-                            ? 'hover:bg-[var(--cdb-cream)] text-[var(--cdb-brown-dark)]'
-                            : 'text-[var(--cdb-brown-muted)]/45 hover:bg-[var(--cdb-cream)]/50'
+                            ? 'text-[#E2E6EC] hover:bg-[#2F3642] border-2 border-transparent'
+                            : 'text-[#9BA3B0]/45 border-2 border-transparent'
                     }`}
                   >
                     <span>{format(dayDate, 'd')}</span>
                     {dayEvents.length > 0 && (
-                      <span className="flex gap-0.5 mt-0.5">
+                      <span className="flex gap-1 mt-0.5">
                         {dayEvents.slice(0, 3).map((evt) => (
                           <span
                             key={evt.id}
-                            className="w-1.5 h-1.5 rounded-full"
-                            style={{ backgroundColor: NOTE_COLORS[evt.color].accent }}
+                            className="w-1.5 h-1.5 block"
+                            style={{ backgroundColor: NOTE_COLORS[evt.color].dot }}
                           />
                         ))}
                       </span>
@@ -491,19 +487,19 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                   key={iso}
                   type="button"
                   onClick={() => setSelectedDate(iso)}
-                  className={`py-2 px-1 rounded-2xl flex flex-col items-center gap-1 border transition-all ${
+                  className={`py-2 px-1 border-2 flex flex-col items-center gap-1 ${
                     isSelected
-                      ? 'bg-[var(--cdb-blue)] border-[var(--cdb-brown)]/40'
+                      ? 'bg-[#2B4C7E] border-[#D9531E] text-[#EEF4FF]'
                       : isToday
-                        ? 'bg-[var(--cdb-pink)]/65 border-[var(--cdb-border)]'
-                        : 'bg-[var(--cdb-cream)]/60 border-transparent hover:border-[var(--cdb-border)]'
+                        ? 'bg-[#822700] border-black text-[#FFDBCF]'
+                        : 'bg-[#1E2229] border-black text-[#E2E6EC] hover:bg-[#2F3642]'
                   }`}
                 >
-                  <span className="text-[10px] font-bold text-[var(--cdb-brown-muted)] uppercase">
+                  <span className="font-label text-[9px] text-[#9BA3B0] uppercase">
                     {format(dayDate, 'EEE', { locale: getDateLocale(language) })}
                   </span>
-                  <span className="text-sm font-extrabold">{format(dayDate, 'd')}</span>
-                  <span className="text-[10px] font-bold px-1.5 rounded-full bg-white/70 dark:bg-black/20">
+                  <span className="font-title text-[12px]">{format(dayDate, 'd')}</span>
+                  <span className="font-label text-[9px] px-1 bg-[#121417] border border-black">
                     {count}
                   </span>
                 </button>
@@ -512,31 +508,30 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
           </div>
         )}
 
-        {/* Day View Hourly Timeline OR Selected Date Agenda */}
+        {/* Day Timeline OR Selected Agenda */}
         {viewMode === 'day' ? (
           <div
             data-testid="calendar-day-timeline"
-            className="flex-1 min-h-0 flex flex-col border-t border-[var(--cdb-border)] pt-2"
+            className="flex-1 min-h-0 flex flex-col border-t-2 border-[#323844] pt-2"
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-extrabold capitalize">
+              <span className="font-label text-[10px] text-[#E2E6EC] capitalize">
                 {t.calendar.dayTimeline} —{' '}
-                {format(parseISO(selectedDate), 'EEEE, d MMM', {
+                {format(parseISO(selectedDate), 'EEE, d MMM', {
                   locale: getDateLocale(language),
                 })}
               </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)]">
+              <span className="font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 py-0.5">
                 {selectedDayEvents.length}
               </span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto cute-scroll pr-1 space-y-1">
-              {/* All-day / untimed events */}
+            <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll pr-1 space-y-1">
               {selectedDayEvents
                 .filter((e) => !e.startTime)
                 .map((evt) => (
                   <div key={evt.id} className="mb-1.5">
-                    <span className="text-[10px] font-bold text-[var(--cdb-brown-muted)] block mb-0.5">
+                    <span className="font-label text-[9px] text-[#9BA3B0] block mb-0.5">
                       {t.calendar.allDay}
                     </span>
                     {renderEventCard(evt)}
@@ -552,13 +547,12 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                 return (
                   <div
                     key={hour}
-                    className="flex items-start gap-2 min-h-[34px] py-1 border-b border-dashed border-[var(--cdb-border)]/60 group/slot"
+                    className="flex items-start gap-2 min-h-[32px] py-1 border-b border-[#323844] group/slot"
                   >
                     <button
                       type="button"
                       onClick={() => openCreateForm(hour)}
-                      title={`${t.calendar.addEvent} (${hourPrefix}00)`}
-                      className="w-11 shrink-0 text-[11px] font-extrabold text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] text-left pt-0.5"
+                      className="w-11 shrink-0 font-label text-[10px] text-[#9BA3B0] hover:text-[#E09F3E] text-left pt-0.5"
                     >
                       {hourPrefix}00
                     </button>
@@ -569,9 +563,9 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                         <button
                           type="button"
                           onClick={() => openCreateForm(hour)}
-                          className="w-full h-5 rounded-lg opacity-0 group-hover/slot:opacity-100 hover:bg-[var(--cdb-blue)]/25 text-[10px] font-bold text-[var(--cdb-brown-muted)] text-left px-2 transition-opacity"
+                          className="w-full h-5 opacity-0 group-hover/slot:opacity-100 bg-[#1E2229] border border-[#4E5766] font-label text-[9px] text-[#9BA3B0] text-left px-2"
                         >
-                          + {t.calendar.addEvent}
+                          {t.calendar.addEvent}
                         </button>
                       )}
                     </div>
@@ -581,23 +575,23 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
             </div>
           </div>
         ) : (
-          <div className="flex-1 min-h-0 flex flex-col border-t border-[var(--cdb-border)] pt-2">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-extrabold text-[var(--cdb-brown-dark)] capitalize">
+          <div className="flex-1 min-h-0 flex flex-col border-t-2 border-[#323844] pt-2">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="font-label text-[11px] text-[#E2E6EC] capitalize">
                 {t.calendar.upcomingAgenda} —{' '}
                 {format(parseISO(selectedDate), 'EEE, d MMM', {
                   locale: getDateLocale(language),
                 })}
-              </span>
-              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)]">
+              </h3>
+              <span className="font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 py-0.5">
                 {selectedDayEvents.length}
               </span>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto cute-scroll space-y-1.5 pr-1">
+            <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll space-y-2 pr-1">
               {selectedDayEvents.length === 0 ? (
-                <div className="h-full min-h-[64px] flex flex-col items-center justify-center text-center px-3 py-2 rounded-2xl bg-[var(--cdb-cream)]/70 border border-dashed border-[var(--cdb-border)]">
-                  <p className="text-xs text-[var(--cdb-brown-muted)] font-semibold">
+                <div className="min-h-[64px] flex items-center justify-center text-center px-3 py-2 bg-[#1E2229] border-2 border-dashed border-[#4E5766]">
+                  <p className="font-body text-[18px] text-[#9BA3B0]">
                     {t.calendar.noEvents}
                   </p>
                 </div>
