@@ -41,6 +41,8 @@ interface CalendarWidgetProps {
   widget: WidgetConfig;
 }
 
+const DAY_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
+
 export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
   const { t, language } = useTranslation();
   const events = useBoardStore((s) => s.events);
@@ -122,13 +124,15 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     setSelectedDate(formatISODate(now));
   };
 
-  const openCreateForm = () => {
+  const openCreateForm = (prefillHour?: number) => {
     setEditingEvent(null);
+    const startH = prefillHour !== undefined ? String(prefillHour).padStart(2, '0') : '09';
+    const endH = prefillHour !== undefined ? String(Math.min(23, prefillHour + 1)).padStart(2, '0') : '10';
     reset({
       title: '',
       date: selectedDate,
-      startTime: '09:00',
-      endTime: '10:00',
+      startTime: `${startH}:00`,
+      endTime: `${endH}:00`,
       description: '',
       color: 'blue',
       reminderMinutes: '15',
@@ -184,6 +188,62 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     setEditingEvent(null);
   };
 
+  const renderEventCard = (evt: CalendarEvent) => {
+    const palette = NOTE_COLORS[evt.color] ?? NOTE_COLORS.blue;
+    return (
+      <div
+        key={evt.id}
+        className="group/evt rounded-2xl p-2 border border-[var(--cdb-border)] flex items-start justify-between gap-2 transition-transform hover:scale-[1.01]"
+        style={{
+          backgroundColor: darkMode ? palette.bgDark : palette.bg,
+        }}
+      >
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span className="font-bold text-xs text-[var(--cdb-brown-dark)] truncate">
+              {evt.title}
+            </span>
+            {evt.reminderMinutes !== undefined && (
+              <Bell className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-300" />
+            )}
+          </div>
+          {(evt.startTime || evt.endTime) && (
+            <div className="flex items-center gap-1 mt-0.5 text-[11px] font-semibold text-[var(--cdb-brown-muted)]">
+              <Clock className="w-3 h-3" />
+              <span>
+                {evt.startTime ?? '--:--'}
+                {evt.endTime ? ` – ${evt.endTime}` : ''}
+              </span>
+            </div>
+          )}
+          {evt.description && (
+            <p className="mt-0.5 text-[11px] text-[var(--cdb-brown)] line-clamp-2">
+              {evt.description}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-0.5 shrink-0 opacity-75 group-hover/evt:opacity-100">
+          <button
+            type="button"
+            onClick={() => openEditForm(evt)}
+            title={t.calendar.editEvent}
+            className="p-1 rounded-lg hover:bg-black/10"
+          >
+            <Pencil className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            onClick={() => deleteEvent(evt.id)}
+            title={t.calendar.deleteEvent}
+            className="p-1 rounded-lg hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <WidgetContainer
       widget={widget}
@@ -206,7 +266,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
       }
     >
       <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-hidden">
-        {/* Top Toolbar: View Switcher + Month Nav */}
+        {/* Top Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <button
@@ -265,7 +325,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
           </div>
         </div>
 
-        {/* Create/Edit Event Form Drawer */}
+        {/* Create/Edit Event Form */}
         {isFormOpen && (
           <form
             onSubmit={handleSubmit(onSubmit)}
@@ -452,86 +512,101 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
           </div>
         )}
 
-        {/* Agenda List for Selected Date */}
-        <div className="flex-1 min-h-0 flex flex-col border-t border-[var(--cdb-border)] pt-2">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-extrabold text-[var(--cdb-brown-dark)] capitalize">
-              {t.calendar.upcomingAgenda} —{' '}
-              {format(parseISO(selectedDate), 'EEE, d MMM', {
-                locale: getDateLocale(language),
-              })}
-            </span>
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)]">
-              {selectedDayEvents.length}
-            </span>
-          </div>
+        {/* Day View Hourly Timeline OR Selected Date Agenda */}
+        {viewMode === 'day' ? (
+          <div
+            data-testid="calendar-day-timeline"
+            className="flex-1 min-h-0 flex flex-col border-t border-[var(--cdb-border)] pt-2"
+          >
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-xs font-extrabold capitalize">
+                {t.calendar.dayTimeline} —{' '}
+                {format(parseISO(selectedDate), 'EEEE, d MMM', {
+                  locale: getDateLocale(language),
+                })}
+              </span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)]">
+                {selectedDayEvents.length}
+              </span>
+            </div>
 
-          <div className="flex-1 min-h-0 overflow-y-auto cute-scroll space-y-1.5 pr-1">
-            {selectedDayEvents.length === 0 ? (
-              <div className="h-full min-h-[64px] flex flex-col items-center justify-center text-center px-3 py-2 rounded-2xl bg-[var(--cdb-cream)]/70 border border-dashed border-[var(--cdb-border)]">
-                <p className="text-xs text-[var(--cdb-brown-muted)] font-semibold">
-                  {t.calendar.noEvents}
-                </p>
-              </div>
-            ) : (
-              selectedDayEvents.map((evt) => {
-                const palette = NOTE_COLORS[evt.color];
+            <div className="flex-1 min-h-0 overflow-y-auto cute-scroll pr-1 space-y-1">
+              {/* All-day / untimed events */}
+              {selectedDayEvents
+                .filter((e) => !e.startTime)
+                .map((evt) => (
+                  <div key={evt.id} className="mb-1.5">
+                    <span className="text-[10px] font-bold text-[var(--cdb-brown-muted)] block mb-0.5">
+                      {t.calendar.allDay}
+                    </span>
+                    {renderEventCard(evt)}
+                  </div>
+                ))}
+
+              {DAY_HOURS.map((hour) => {
+                const hourPrefix = `${String(hour).padStart(2, '0')}:`;
+                const slotEvents = selectedDayEvents.filter((e) =>
+                  e.startTime?.startsWith(hourPrefix)
+                );
+
                 return (
                   <div
-                    key={evt.id}
-                    className="group/evt rounded-2xl p-2 border border-[var(--cdb-border)] flex items-start justify-between gap-2 transition-transform hover:scale-[1.01]"
-                    style={{
-                      backgroundColor: darkMode ? palette.bgDark : palette.bg,
-                    }}
+                    key={hour}
+                    className="flex items-start gap-2 min-h-[34px] py-1 border-b border-dashed border-[var(--cdb-border)]/60 group/slot"
                   >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-xs text-[var(--cdb-brown-dark)] truncate">
-                          {evt.title}
-                        </span>
-                        {evt.reminderMinutes !== undefined && (
-                          <Bell className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-300" />
-                        )}
-                      </div>
-                      {(evt.startTime || evt.endTime) && (
-                        <div className="flex items-center gap-1 mt-0.5 text-[11px] font-semibold text-[var(--cdb-brown-muted)]">
-                          <Clock className="w-3 h-3" />
-                          <span>
-                            {evt.startTime ?? '--:--'}
-                            {evt.endTime ? ` – ${evt.endTime}` : ''}
-                          </span>
-                        </div>
+                    <button
+                      type="button"
+                      onClick={() => openCreateForm(hour)}
+                      title={`${t.calendar.addEvent} (${hourPrefix}00)`}
+                      className="w-11 shrink-0 text-[11px] font-extrabold text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] text-left pt-0.5"
+                    >
+                      {hourPrefix}00
+                    </button>
+                    <div className="flex-1 min-w-0 space-y-1">
+                      {slotEvents.length > 0 ? (
+                        slotEvents.map((evt) => renderEventCard(evt))
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openCreateForm(hour)}
+                          className="w-full h-5 rounded-lg opacity-0 group-hover/slot:opacity-100 hover:bg-[var(--cdb-blue)]/25 text-[10px] font-bold text-[var(--cdb-brown-muted)] text-left px-2 transition-opacity"
+                        >
+                          + {t.calendar.addEvent}
+                        </button>
                       )}
-                      {evt.description && (
-                        <p className="mt-0.5 text-[11px] text-[var(--cdb-brown)] line-clamp-2">
-                          {evt.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-0.5 shrink-0 opacity-75 group-hover/evt:opacity-100">
-                      <button
-                        type="button"
-                        onClick={() => openEditForm(evt)}
-                        title={t.calendar.editEvent}
-                        className="p-1 rounded-lg hover:bg-black/10"
-                      >
-                        <Pencil className="w-3 h-3" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteEvent(evt.id)}
-                        title={t.calendar.deleteEvent}
-                        className="p-1 rounded-lg hover:bg-rose-500/20 text-rose-700 dark:text-rose-300"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
                     </div>
                   </div>
                 );
-              })
-            )}
+              })}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="flex-1 min-h-0 flex flex-col border-t border-[var(--cdb-border)] pt-2">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-xs font-extrabold text-[var(--cdb-brown-dark)] capitalize">
+                {t.calendar.upcomingAgenda} —{' '}
+                {format(parseISO(selectedDate), 'EEE, d MMM', {
+                  locale: getDateLocale(language),
+                })}
+              </span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)]">
+                {selectedDayEvents.length}
+              </span>
+            </div>
+
+            <div className="flex-1 min-h-0 overflow-y-auto cute-scroll space-y-1.5 pr-1">
+              {selectedDayEvents.length === 0 ? (
+                <div className="h-full min-h-[64px] flex flex-col items-center justify-center text-center px-3 py-2 rounded-2xl bg-[var(--cdb-cream)]/70 border border-dashed border-[var(--cdb-border)]">
+                  <p className="text-xs text-[var(--cdb-brown-muted)] font-semibold">
+                    {t.calendar.noEvents}
+                  </p>
+                </div>
+              ) : (
+                selectedDayEvents.map((evt) => renderEventCard(evt))
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </WidgetContainer>
   );

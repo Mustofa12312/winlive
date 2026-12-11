@@ -17,12 +17,14 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom'],
-          'motion-vendor': ['framer-motion'],
-          'dnd-vendor': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
-          'storage-vendor': ['dexie', 'dexie-react-hooks', 'zustand'],
-          'ui-vendor': ['lucide-react', 'date-fns', 'react-hook-form'],
+        manualChunks(id) {
+          if (id.includes('framer-motion')) return 'motion-vendor';
+          if (id.includes('@dnd-kit')) return 'dnd-vendor';
+          if (id.includes('dexie') || id.includes('zustand')) return 'storage-vendor';
+          if (id.includes('lucide-react') || id.includes('date-fns') || id.includes('react-hook-form')) {
+            return 'ui-vendor';
+          }
+          return undefined;
         },
       },
     },

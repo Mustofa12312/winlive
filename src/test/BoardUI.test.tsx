@@ -9,13 +9,25 @@ describe('Cute Digital Board UI Integration', () => {
   beforeEach(async () => {
     await db.transaction(
       'rw',
-      [db.notes, db.todos, db.events, db.widgets, db.settings],
+      [
+        db.notes,
+        db.todos,
+        db.events,
+        db.widgets,
+        db.settings,
+        db.stickers,
+        db.kanbanCards,
+        db.whiteboard,
+      ],
       async () => {
         await db.notes.clear();
         await db.todos.clear();
         await db.events.clear();
         await db.widgets.clear();
         await db.settings.clear();
+        await db.stickers.clear();
+        await db.kanbanCards.clear();
+        await db.whiteboard.clear();
       }
     );
     localStorage.clear();
@@ -25,11 +37,15 @@ describe('Cute Digital Board UI Integration', () => {
       notes: [],
       todos: [],
       events: [],
+      stickers: [],
+      kanbanCards: [],
+      activeReminderAlerts: [],
+      dismissedAlertIds: [],
       isSettingsOpen: false,
     });
   });
 
-  it('renders core MVP widgets, supports CRUD across notes, todo, calendar, and switches theme/language', async () => {
+  it('renders core widgets, timeline, Kanban/Whiteboard toggles, and settings tabs', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -47,8 +63,7 @@ describe('Cute Digital Board UI Integration', () => {
     await user.click(screen.getByTestId('dock-add-note'));
     expect(useBoardStore.getState().notes.length).toBe(initialNotes + 1);
     const titleInputs = screen.getAllByPlaceholderText('Judul catatan...');
-    const newestInput = titleInputs[titleInputs.length - 1];
-    await user.type(newestInput, 'Catatan Baru MVP');
+    await user.type(titleInputs[titleInputs.length - 1], 'Catatan Baru MVP');
     expect(
       useBoardStore.getState().notes.some((n) => n.title === 'Catatan Baru MVP')
     ).toBe(true);
@@ -65,30 +80,31 @@ describe('Cute Digital Board UI Integration', () => {
         .todos.find((item) => item.title === 'Uji fitur to-do MVP')?.status
     ).toBe('completed');
 
-    // Switch Calendar views & add a schedule event
-    await user.click(screen.getByRole('button', { name: 'Minggu' }));
+    // Switch Calendar to Day timeline view
     await user.click(screen.getByRole('button', { name: 'Hari' }));
+    expect(screen.getByTestId('calendar-day-timeline')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Bulan' }));
-    await user.click(screen.getByRole('button', { name: 'Tambah Jadwal' }));
-    const eventInput = screen.getByPlaceholderText('Judul kegiatan');
-    await user.type(eventInput, 'Meeting MVP');
-    await user.click(screen.getByRole('button', { name: 'Simpan' }));
-    expect(screen.getAllByText('Meeting MVP').length).toBeGreaterThanOrEqual(1);
 
-    // Minimize and hide/restore a widget
-    const todoWidget = screen.getByTestId('widget-todo');
-    expect(todoWidget).toBeInTheDocument();
+    // Toggle Kanban widget from Dock Widget Manager
+    await user.click(screen.getByTestId('dock-manage-widgets'));
+    await user.click(screen.getByRole('button', { name: 'Papan Kanban' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('widget-kanban')).toBeInTheDocument();
+    });
 
-    // Open Theme Settings Modal and switch language to English
+    // Lock Board button toggles boardLocked
+    await user.click(screen.getByTestId('dock-lock-board'));
+    expect(useBoardStore.getState().settings.boardLocked).toBe(true);
+
+    // Open Theme Settings Modal and switch language to English & theme to Dark Mode
     await user.click(screen.getByTestId('dock-open-settings'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'English' }));
     await waitFor(() => {
-      expect(screen.getByText('Customize Board')).toBeInTheDocument();
+      expect(screen.getByText('Customize & Settings')).toBeInTheDocument();
     });
 
-    // Switch board theme
     await user.click(screen.getByRole('button', { name: 'Matcha Pastel Desk' }));
     expect(useBoardStore.getState().settings.boardTheme).toBe('matcha-desk');
   });

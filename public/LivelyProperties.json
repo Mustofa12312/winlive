@@ -21,6 +21,11 @@
     "value": "Sahabat",
     "text": "Nama Sapaan / Greeting Name"
   },
+  "weatherCity": {
+    "type": "textbox",
+    "value": "Jakarta",
+    "text": "Kota Cuaca / Weather City"
+  },
   "clock24h": {
     "type": "checkbox",
     "value": true,
@@ -30,6 +35,11 @@
     "type": "checkbox",
     "value": true,
     "text": "Tampilkan Stiker & Washi Tape / Show Stickers"
+  },
+  "boardLocked": {
+    "type": "checkbox",
+    "value": false,
+    "text": "Kunci Tata Letak / Lock Board Layout"
   },
   "widgetOpacity": {
     "type": "slider",

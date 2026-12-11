@@ -42,12 +42,22 @@ export function applyLivelyProperty(name: string, val: unknown): void {
       }
       break;
     }
+    case 'weatherCity': {
+      if (typeof val === 'string' && val.trim().length > 0) {
+        store.updateSettings({ weatherCity: val.trim() });
+      }
+      break;
+    }
     case 'clock24h': {
       store.updateSettings({ clock24h: Boolean(val) });
       break;
     }
     case 'showDecorations': {
       store.updateSettings({ showDecorations: Boolean(val) });
+      break;
+    }
+    case 'boardLocked': {
+      store.updateSettings({ boardLocked: Boolean(val) });
       break;
     }
     case 'widgetOpacity': {

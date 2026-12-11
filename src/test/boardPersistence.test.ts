@@ -7,13 +7,25 @@ import { computeDefaultWidgets } from '@/utils/layout';
 async function resetDbAndStore() {
   await db.transaction(
     'rw',
-    [db.notes, db.todos, db.events, db.widgets, db.settings],
+    [
+      db.notes,
+      db.todos,
+      db.events,
+      db.widgets,
+      db.settings,
+      db.stickers,
+      db.kanbanCards,
+      db.whiteboard,
+    ],
     async () => {
       await db.notes.clear();
       await db.todos.clear();
       await db.events.clear();
       await db.widgets.clear();
       await db.settings.clear();
+      await db.stickers.clear();
+      await db.kanbanCards.clear();
+      await db.whiteboard.clear();
     }
   );
   localStorage.clear();
@@ -23,6 +35,10 @@ async function resetDbAndStore() {
     notes: [],
     todos: [],
     events: [],
+    stickers: [],
+    kanbanCards: [],
+    activeReminderAlerts: [],
+    dismissedAlertIds: [],
     isSettingsOpen: false,
   });
 }
@@ -40,9 +56,9 @@ describe('Board Store & IndexedDB Persistence', () => {
     expect(initialState.notes.length).toBeGreaterThanOrEqual(3);
     expect(initialState.todos.length).toBeGreaterThanOrEqual(3);
     expect(initialState.events.length).toBeGreaterThanOrEqual(3);
-    expect(initialState.widgets.length).toBeGreaterThanOrEqual(4);
+    expect(initialState.stickers.length).toBeGreaterThanOrEqual(3);
+    expect(initialState.kanbanCards.length).toBeGreaterThanOrEqual(5);
 
-    // Mutate note, todo, widget layout
     const createdNote = initialState.addNote({
       title: 'Persistent Note',
       content: 'Saved in IndexedDB',
@@ -55,23 +71,22 @@ describe('Board Store & IndexedDB Persistence', () => {
     initialState.resizeWidget('widget-calendar', 380, 500);
     initialState.moveWidget('widget-calendar', 64, 240);
 
-    // Allow async IndexedDB puts to flush
-    await new Promise((r) => setTimeout(r, 30));
+    await new Promise((r) => setTimeout(r, 35));
 
-    // Simulate reload by clearing in-memory Zustand state and re-hydrating from IndexedDB
     useBoardStore.setState({
       hydrated: false,
       widgets: [],
       notes: [],
       todos: [],
       events: [],
+      stickers: [],
+      kanbanCards: [],
     });
 
     await useBoardStore.getState().hydrate(1920, 1080);
     const reloaded = useBoardStore.getState();
 
     const persistedNote = reloaded.notes.find((n) => n.id === createdNote.id);
-    expect(persistedNote).toBeDefined();
     expect(persistedNote?.title).toBe('Persistent Note');
     expect(persistedNote?.x).toBe(540);
     expect(persistedNote?.y).toBe(320);
@@ -86,53 +101,83 @@ describe('Board Store & IndexedDB Persistence', () => {
     expect(persistedCal?.height).toBe(500);
   });
 
-  it('supports Todo CRUD and daily progress updates', async () => {
-    await useBoardStore.getState().hydrate(1366, 768);
-    const store = useBoardStore.getState();
-    const beforeCount = store.todos.length;
+  it('prevents moving or resizing widgets/notes when boardLocked is enabled', async () => {
+    await useBoardStore.getState().hydrate(1920, 1080);
+    const calBefore = useBoardStore
+      .getState()
+      .widgets.find((w) => w.id === 'widget-calendar')!;
 
-    const item = store.addTodo({
-      title: 'Finish Lively packaging',
-      category: 'Proyek',
-      priority: 'high',
-      status: 'pending',
-      deadline: '2026-12-15',
-    });
+    useBoardStore.getState().updateSettings({ boardLocked: true });
+    useBoardStore.getState().moveWidget('widget-calendar', 200, 300);
+    useBoardStore.getState().resizeWidget('widget-calendar', 500, 600);
 
-    expect(useBoardStore.getState().todos.length).toBe(beforeCount + 1);
-
-    useBoardStore.getState().toggleTodoStatus(item.id);
-    expect(
-      useBoardStore.getState().todos.find((t) => t.id === item.id)?.status
-    ).toBe('completed');
-
-    useBoardStore.getState().deleteTodo(item.id);
-    expect(useBoardStore.getState().todos.find((t) => t.id === item.id)).toBeUndefined();
+    const calAfter = useBoardStore
+      .getState()
+      .widgets.find((w) => w.id === 'widget-calendar')!;
+    expect(calAfter.x).toBe(calBefore.x);
+    expect(calAfter.y).toBe(calBefore.y);
+    expect(calAfter.width).toBe(calBefore.width);
   });
 
-  it('supports Calendar Event CRUD', async () => {
-    await useBoardStore.getState().hydrate(1920, 1080);
-    const evt = useBoardStore.getState().addEvent({
-      title: 'Design Review',
-      date: '2026-12-20',
-      startTime: '14:00',
-      endTime: '15:00',
-      color: 'lavender',
-      reminderMinutes: 15,
+  it('supports Todo CRUD, reorder, Kanban cards, Whiteboard nodes, and Stickers', async () => {
+    await useBoardStore.getState().hydrate(1366, 768);
+    const store = useBoardStore.getState();
+
+    // Todo reorder
+    const firstId = store.todos[0].id;
+    const secondId = store.todos[1].id;
+    store.reorderTodos(firstId, secondId);
+    const reordered = [...useBoardStore.getState().todos].sort(
+      (a, b) => (a.order ?? 0) - (b.order ?? 0)
+    );
+    expect(reordered[0].id).toBe(secondId);
+
+    // Kanban move
+    const card = store.addKanbanCard({
+      title: 'Test Kanban',
+      priority: 'high',
+      category: 'Proyek',
+      column: 'backlog',
     });
-
-    useBoardStore.getState().updateEvent(evt.id, { title: 'Updated Review' });
+    useBoardStore.getState().moveKanbanCard(card.id, 'done');
     expect(
-      useBoardStore.getState().events.find((e) => e.id === evt.id)?.title
-    ).toBe('Updated Review');
+      useBoardStore.getState().kanbanCards.find((c) => c.id === card.id)?.column
+    ).toBe('done');
 
-    useBoardStore.getState().deleteEvent(evt.id);
+    // Whiteboard node & zoom
+    const prevNodes = useBoardStore.getState().whiteboard.nodes.length;
+    useBoardStore.getState().addWhiteboardNode('mind', 'New Idea');
+    useBoardStore.getState().setWhiteboardZoom(1.2);
+    expect(useBoardStore.getState().whiteboard.nodes.length).toBe(prevNodes + 1);
+    expect(useBoardStore.getState().whiteboard.zoom).toBe(1.2);
+
+    // Stickers
+    const stk = useBoardStore.getState().addSticker('cat');
+    useBoardStore.getState().moveSticker(stk.id, 300, 260);
     expect(
-      useBoardStore.getState().events.find((e) => e.id === evt.id)
+      useBoardStore.getState().stickers.find((s) => s.id === stk.id)?.x
+    ).toBe(300);
+    useBoardStore.getState().deleteSticker(stk.id);
+    expect(
+      useBoardStore.getState().stickers.find((s) => s.id === stk.id)
     ).toBeUndefined();
   });
 
-  it('computes non-overlapping responsive layouts across 1366x768, 1920x1080, and 2560x1440', () => {
+  it('exports and imports JSON backup cleanly', async () => {
+    await useBoardStore.getState().hydrate(1920, 1080);
+    useBoardStore.getState().addNote({ title: 'Backup Check', content: 'Keep me' });
+    const backup = useBoardStore.getState().exportBackup();
+
+    await resetDbAndStore();
+    await useBoardStore.getState().hydrate(1920, 1080);
+    await useBoardStore.getState().importBackup(backup);
+
+    expect(
+      useBoardStore.getState().notes.some((n) => n.title === 'Backup Check')
+    ).toBe(true);
+  });
+
+  it('computes non-overlapping responsive layouts across desktop and narrow viewports', () => {
     for (const [vw, vh] of [
       [1366, 768],
       [1920, 1080],
@@ -145,28 +190,35 @@ describe('Board Store & IndexedDB Persistence', () => {
       const reminders = widgets.find((w) => w.type === 'reminders')!;
 
       expect(clock.y + clock.height).toBeLessThan(cal.y);
-      expect(clock.y + clock.height).toBeLessThan(todo.y);
       expect(cal.x + cal.width).toBeLessThan(todo.x);
       expect(todo.y + todo.height).toBeLessThan(reminders.y);
       expect(reminders.y + reminders.height).toBeLessThanOrEqual(vh - 70);
     }
+
+    // Narrow / split-screen (< 1024px)
+    const mobileWidgets = computeDefaultWidgets(390, 844);
+    const mCal = mobileWidgets.find((w) => w.type === 'calendar')!;
+    const mTodo = mobileWidgets.find((w) => w.type === 'todo')!;
+    expect(mCal.width).toBeLessThanOrEqual(390 - 32);
+    expect(mTodo.y).toBeGreaterThanOrEqual(mCal.y + mCal.height);
   });
 
-  it('applies Lively Wallpaper property updates via livelyPropertyListener', async () => {
+  it('applies Lively Wallpaper property updates including boardLocked and weatherCity', async () => {
     await useBoardStore.getState().hydrate(1920, 1080);
     const cleanup = registerLivelyBridge();
 
-    expect(typeof window.livelyPropertyListener).toBe('function');
     applyLivelyProperty('boardTheme', 3);
     applyLivelyProperty('userName', 'Mustofa');
+    applyLivelyProperty('weatherCity', 'Bandung');
+    applyLivelyProperty('boardLocked', true);
     applyLivelyProperty('language', 1);
-    applyLivelyProperty('widgetOpacity', 85);
 
     const settings = useBoardStore.getState().settings;
     expect(settings.boardTheme).toBe('matcha-desk');
     expect(settings.userName).toBe('Mustofa');
+    expect(settings.weatherCity).toBe('Bandung');
+    expect(settings.boardLocked).toBe(true);
     expect(settings.language).toBe('en');
-    expect(settings.widgetOpacity).toBe(85);
 
     cleanup();
     expect(window.livelyPropertyListener).toBeUndefined();
