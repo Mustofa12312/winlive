@@ -24,6 +24,7 @@ import { BoardDecorations } from './BoardDecorations';
 import { BoardDock } from './BoardDock';
 import { BoardStickerItem } from './BoardStickerItem';
 import { ReminderToastLayer } from './ReminderToastLayer';
+import { TacticalPet } from '@/modules/pet/TacticalPet';
 
 export const DigitalBoard: React.FC = () => {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export const DigitalBoard: React.FC = () => {
   const moveWidget = useBoardStore((s) => s.moveWidget);
   const moveNote = useBoardStore((s) => s.moveNote);
   const moveSticker = useBoardStore((s) => s.moveSticker);
+  const updatePet = useBoardStore((s) => s.updatePet);
   const addNote = useBoardStore((s) => s.addNote);
 
   const sensors = useSensors(
@@ -49,7 +51,7 @@ export const DigitalBoard: React.FC = () => {
     if (!delta || (delta.x === 0 && delta.y === 0)) return;
 
     const data = active.data.current as
-      | { kind?: 'widget' | 'note' | 'sticker'; id?: string }
+      | { kind?: 'widget' | 'note' | 'sticker' | 'pet'; id?: string }
       | undefined;
     if (!data?.id) return;
 
@@ -62,6 +64,14 @@ export const DigitalBoard: React.FC = () => {
     } else if (data.kind === 'sticker') {
       const target = stickers.find((s) => s.id === data.id);
       if (target) moveSticker(target.id, target.x + delta.x, target.y + delta.y);
+    } else if (data.kind === 'pet') {
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1920;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 1080;
+      const curY = settings.pet.y > 0 ? settings.pet.y : Math.max(120, vh - 134);
+      updatePet({
+        x: Math.max(16, Math.min(vw - 88, Math.round(settings.pet.x + delta.x))),
+        y: Math.max(20, Math.min(vh - 110, Math.round(curY + delta.y))),
+      });
     }
   };
 
@@ -133,6 +143,9 @@ export const DigitalBoard: React.FC = () => {
 
         {/* Modular Draggable & Resizable Tactical Windows */}
         {widgets.map(renderWidget)}
+
+        {/* Tactical 16-bit Desktop Companion Pet */}
+        <TacticalPet />
       </DndContext>
 
       <BoardDock />
