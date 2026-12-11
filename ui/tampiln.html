@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Produktivitas — Tactical Pixel HUD</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'charcoal': '#121417',
+                        'olive-drab': '#4A5D23',
+                        'on-olive-drab': '#F2F7E6',
+                        'steel-blue': '#2B4C7E',
+                        'on-steel-blue': '#EEF4FF',
+                        'burnt-orange': '#D9531E',
+                        'on-burnt-orange': '#121417',
+                        'pixel-black': '#000000',
+                        'primary': '#D9531E',
+                        'on-primary': '#121417',
+                        'primary-container': '#822700',
+                        'on-primary-container': '#FFDBCF',
+                        'secondary': '#4A5D23',
+                        'on-secondary': '#F2F7E6',
+                        'secondary-container': '#2D3A14',
+                        'on-secondary-container': '#D4ECA2',
+                        'tertiary': '#2B4C7E',
+                        'on-tertiary': '#EEF4FF',
+                        'tertiary-container': '#1B3154',
+                        'on-tertiary-container': '#D6E3FF',
+                        'background': '#121417',
+                        'on-background': '#E2E6EC',
+                        'surface': '#181B20',
+                        'surface-container-lowest': '#121417',
+                        'surface-container-low': '#1E2229',
+                        'surface-container': '#252A33',
+                        'surface-container-high': '#2F3642',
+                        'surface-container-highest': '#3A4250',
+                        'on-surface': '#E2E6EC',
+                        'on-surface-variant': '#9BA3B0',
+                        'outline': '#4E5766',
+                        'outline-variant': '#323844',
+                        'error': '#E04F44',
+                        'on-error': '#121417',
+                        'success': '#6E9B3B',
+                        'on-success': '#121417',
+                        'warning': '#E09F3E',
+                        'on-warning': '#121417',
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '0px',
+                        'DEFAULT': '0px',
+                        'md': '0px',
+                        'lg': '0px',
+                        'xl': '0px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '12px',
+                        'gutter-lg': '16px',
+                        'gutter-xl': '24px',
+                        'section': '32px',
+                        'page-margin': '16px',
+                    },
+                    fontFamily: {
+                        'display': ['"Press Start 2P"', 'sans-serif'],
+                        'headline': ['"Press Start 2P"', 'sans-serif'],
+                        'title': ['"Silkscreen"', 'sans-serif'],
+                        'body': ['"VT323"', 'sans-serif'],
+                        'label': ['"Silkscreen"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['34px', { lineHeight: '40px', letterSpacing: '1px', fontWeight: '400' }],
+                        'display-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '1px', fontWeight: '400' }],
+                        'headline-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'headline-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+                        'title-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-lg': ['20px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['18px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-md': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-sm': ['10px', { lineHeight: '12px', letterSpacing: '0px', fontWeight: '400' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '80ms',
+                        'surface-enter': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'steps(2, end)',
+                        'surface-enter': 'steps(3, end)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Silkscreen:wght@400;700&amp;family=VT323&amp;display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            border-radius: 0px !important;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        svg.pixel-icon {
+            image-rendering: pixelated;
+            shape-rendering: crispEdges;
+        }
+
+        /* Subtle 16px/32px pixel grid on charcoal #121417 */
+        .pixel-grid-bg {
+            background-color: #121417;
+            background-image:
+                linear-gradient(to right, rgba(78, 87, 102, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(78, 87, 102, 0.14) 1px, transparent 1px),
+                radial-gradient(rgba(217, 83, 30, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px, 24px 24px, 48px 48px;
+            background-position: 0 0, 0 0, 12px 12px;
+        }
+
+        /* Classic 16-bit 3D window bevel + hard pixel shadow */
+        .pixel-window {
+            box-shadow:
+                inset 2px 2px 0px #3A4250,
+                inset -2px -2px 0px #0C0E11,
+                4px 4px 0px #000000;
+        }
+
+        .pixel-card-shadow {
+            box-shadow: 4px 4px 0px #000000;
+        }
+
+        .pixel-shadow-sm {
+            box-shadow: 2px 2px 0px #000000;
+        }
+
+        .pixel-bevel-btn {
+            box-shadow:
+                inset 2px 2px 0px rgba(255, 255, 255, 0.22),
+                inset -2px -2px 0px rgba(0, 0, 0, 0.45),
+                3px 3px 0px #000000;
+        }
+
+        .pixel-bevel-btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000000;
+        }
+
+        .pixel-inset {
+            box-shadow: inset 2px 2px 0px #000000;
+        }
+
+        /* Pixel dithering header strips replacing pastel washi tape */
+        .dither-orange {
+            background-color: #1E2229;
+            background-image:
+                linear-gradient(45deg, #D9531E 25%, transparent 25%),
+                linear-gradient(-45deg, #D9531E 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #D9531E 75%),
+                linear-gradient(-45deg, transparent 75%, #D9531E 75%);
+            background-size: 6px 6px;
+            background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+        }
+
+        .dither-blue {
+            background-color: #1E2229;
+            background-image:
+                linear-gradient(45deg, #2B4C7E 25%, transparent 25%),
+                linear-gradient(-45deg, #2B4C7E 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2B4C7E 75%),
+                linear-gradient(-45deg, transparent 75%, #2B4C7E 75%);
+            background-size: 6px 6px;
+            background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+        }
+
+        .dither-olive {
+            background-color: #1E2229;
+            background-image:
+                linear-gradient(45deg, #4A5D23 25%, transparent 25%),
+                linear-gradient(-45deg, #4A5D23 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #4A5D23 75%),
+                linear-gradient(-45deg, transparent 75%, #4A5D23 75%);
+            background-size: 6px 6px;
+            background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+        }
+
+        .dither-steel {
+            background-color: #252A33;
+            background-image:
+                linear-gradient(90deg, rgba(255, 255, 255, 0.08) 50%, transparent 50%),
+                linear-gradient(rgba(0, 0, 0, 0.25) 50%, transparent 50%);
+            background-size: 4px 4px;
+        }
+
+        /* Segmented pixel progress bar */
+        .pixel-progress-fill {
+            background-color: #D9531E;
+            background-image: repeating-linear-gradient(90deg,
+                    #D9531E 0px,
+                    #D9531E 10px,
+                    #822700 10px,
+                    #822700 12px);
+        }
+    </style>
+</head>
+
+<body
+    class="pixel-grid-bg text-on-background min-h-[1024px] flex flex-col justify-between p-gutter-lg gap-gutter-lg relative overflow-x-hidden"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Decorative 16-bit Pixel Corner HUD Accents (matching top-left & top-right corner icons) -->
+    <div class="pointer-events-none fixed top-3 left-3 opacity-50 hidden lg:block" aria-hidden="true">
+        <svg class="pixel-icon w-7 h-7 text-steel-blue" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="4" y="4" width="6" height="2"></rect>
+            <rect x="2" y="6" width="10" height="4"></rect>
+            <rect x="11" y="7" width="3" height="3"></rect>
+            <rect x="3" y="10" width="10" height="2"></rect>
+            <rect x="13" y="2" width="1" height="3" fill="#D9531E"></rect>
+            <rect x="12" y="3" width="3" height="1" fill="#D9531E"></rect>
+        </svg>
+    </div>
+    <div class="pointer-events-none fixed top-3 right-3 opacity-50 hidden lg:block" aria-hidden="true">
+        <svg class="pixel-icon w-7 h-7 text-olive-drab" viewBox="0 0 16 16" fill="currentColor">
+            <rect x="5" y="2" width="1" height="2" fill="#E09F3E"></rect>
+            <rect x="8" y="1" width="1" height="3" fill="#E09F3E"></rect>
+            <rect x="3" y="5" width="8" height="8"></rect>
+            <rect x="11" y="7" width="3" height="4"></rect>
+            <rect x="11" y="8" width="2" height="2" fill="#121417"></rect>
+            <rect x="4" y="13" width="6" height="1"></rect>
+        </svg>
+    </div>
+
+    <!-- TOP COMMAND BAR: Jam & Sapaan -->
+    <header class="w-full max-w-5xl mx-auto relative">
+        <div class="w-24 h-2 dither-orange border-2 border-pixel-black mx-auto -mb-1 relative z-10"></div>
+        <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+            class="pixel-window bg-surface-container border-2 border-pixel-black">
+            <!-- Window Title Bar -->
+            <div
+                class="flex items-center justify-between px-3 py-1.5 bg-surface-container-high border-b-2 border-pixel-black">
+                <div class="flex items-center gap-2">
+                    <!-- Pixel grip -->
+                    <svg class="pixel-icon w-3 h-3 text-on-surface-variant" viewBox="0 0 12 12" fill="currentColor"
+                        aria-hidden="true">
+                        <rect x="2" y="2" width="2" height="2"></rect>
+                        <rect x="6" y="2" width="2" height="2"></rect>
+                        <rect x="2" y="5" width="2" height="2"></rect>
+                        <rect x="6" y="5" width="2" height="2"></rect>
+                        <rect x="2" y="8" width="2" height="2"></rect>
+                        <rect x="6" y="8" width="2" height="2"></rect>
+                    </svg>
+                    <!-- Pixel clock icon -->
+                    <svg class="pixel-icon w-4 h-4 text-burnt-orange" viewBox="0 0 16 16" fill="currentColor"
+                        aria-hidden="true">
+                        <rect x="4" y="1" width="8" height="2"></rect>
+                        <rect x="4" y="13" width="8" height="2"></rect>
+                        <rect x="1" y="4" width="2" height="8"></rect>
+                        <rect x="13" y="4" width="2" height="8"></rect>
+                        <rect x="2" y="2" width="2" height="2"></rect>
+                        <rect x="12" y="2" width="2" height="2"></rect>
+                        <rect x="2" y="12" width="2" height="2"></rect>
+                        <rect x="12" y="12" width="2" height="2"></rect>
+                        <rect x="7" y="4" width="2" height="5"></rect>
+                        <rect x="7" y="7" width="4" height="2"></rect>
+                    </svg>
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Jam &amp;
+                        Sapaan</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-on-surface-variant">
+                    <button type="button" aria-label="Perkecil" class="p-1 hover:text-on-surface">
+                        <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                            <rect x="3" y="10" width="10" height="2"></rect>
+                        </svg>
+                    </button>
+                    <button type="button" aria-label="Perbesar" class="p-1 hover:text-on-surface">
+                        <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                            <rect x="3" y="3" width="10" height="2"></rect>
+                            <rect x="3" y="3" width="2" height="10"></rect>
+                            <rect x="11" y="3" width="2" height="10"></rect>
+                            <rect x="3" y="11" width="10" height="2"></rect>
+                        </svg>
+                    </button>
+                    <button type="button" aria-label="Sembunyikan" class="p-1 hover:text-on-surface">
+                        <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                            <rect x="2" y="6" width="12" height="2"></rect>
+                            <rect x="5" y="4" width="6" height="2"></rect>
+                            <rect x="5" y="8" width="6" height="2"></rect>
+                            <rect x="7" y="6" width="2" height="2" fill="#181B20"></rect>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Command Bar Body -->
+            <div class="px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Greeting + Date -->
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-10 h-10 bg-steel-blue border-2 border-pixel-black pixel-shadow-sm flex items-center justify-center shrink-0">
+                        <!-- Pixel Crescent Moon -->
+                        <svg class="pixel-icon w-6 h-6 text-warning" viewBox="0 0 16 16" fill="currentColor"
+                            aria-hidden="true">
+                            <rect x="6" y="2" width="4" height="2"></rect>
+                            <rect x="4" y="4" width="4" height="2"></rect>
+                            <rect x="3" y="6" width="3" height="4"></rect>
+                            <rect x="4" y="10" width="4" height="2"></rect>
+                            <rect x="6" y="12" width="5" height="2"></rect>
+                            <rect x="11" y="11" width="2" height="2"></rect>
+                            <rect x="11" y="3" width="1" height="2"></rect>
+                            <rect x="12" y="5" width="1" height="1"></rect>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span data-design-text-token="headline-sm"
+                                class="font-headline text-headline-sm text-on-surface">Selamat malam,</span>
+                            <button type="button"
+                                class="pixel-inset bg-surface-container-lowest border-2 border-outline px-2.5 py-1 inline-flex items-center gap-1.5 hover:border-burnt-orange">
+                                <span data-design-text-token="title-sm"
+                                    class="font-title text-title-sm text-warning">Sahabat!</span>
+                                <svg class="pixel-icon w-3.5 h-3.5 text-on-surface-variant" viewBox="0 0 16 16"
+                                    fill="currentColor" aria-hidden="true">
+                                    <rect x="10" y="2" width="4" height="2"></rect>
+                                    <rect x="8" y="4" width="4" height="2"></rect>
+                                    <rect x="6" y="6" width="4" height="2"></rect>
+                                    <rect x="4" y="8" width="4" height="2"></rect>
+                                    <rect x="2" y="10" width="4" height="2"></rect>
+                                    <rect x="2" y="12" width="2" height="2"></rect>
+                                </svg>
+                            </button>
+                        </div>
+                        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1">
+                            Jumat, 11 Desember 2026
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Telemetry Status Chips -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div data-component-id="chip-with-icon" data-component-type="chip"
+                        data-component-variant="with-icon"
+                        class="pixel-shadow-sm bg-secondary-container border-2 border-pixel-black px-2.5 py-1 inline-flex items-center gap-2">
+                        <svg class="pixel-icon w-4 h-4 text-on-secondary-container" viewBox="0 0 16 16"
+                            fill="currentColor" aria-hidden="true">
+                            <rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+                            </rect>
+                            <rect x="5" y="7" width="2" height="2"></rect>
+                            <rect x="7" y="9" width="2" height="2"></rect>
+                            <rect x="9" y="5" width="2" height="4"></rect>
+                        </svg>
+                        <span id="active-task-count" data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-secondary-container">1 tugas aktif</span>
+                    </div>
+
+                    <div data-component-id="chip-with-icon" data-component-type="chip"
+                        data-component-variant="with-icon"
+                        class="pixel-shadow-sm bg-tertiary-container border-2 border-pixel-black px-2.5 py-1 inline-flex items-center gap-2">
+                        <svg class="pixel-icon w-4 h-4 text-on-tertiary-container" viewBox="0 0 16 16"
+                            fill="currentColor" aria-hidden="true">
+                            <rect x="2" y="3" width="12" height="11"></rect>
+                            <rect x="4" y="1" width="2" height="2"></rect>
+                            <rect x="10" y="1" width="2" height="2"></rect>
+                            <rect x="4" y="6" width="8" height="6" fill="#1B3154"></rect>
+                            <rect x="5" y="8" width="2" height="2"></rect>
+                            <rect x="9" y="8" width="2" height="2"></rect>
+                        </svg>
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-tertiary-container">2 agenda hari ini</span>
+                    </div>
+
+                    <div data-component-id="chip-with-icon" data-component-type="chip"
+                        data-component-variant="with-icon"
+                        class="pixel-shadow-sm bg-primary-container border-2 border-pixel-black px-2.5 py-1 inline-flex items-center gap-2">
+                        <svg class="pixel-icon w-4 h-4 text-on-primary-container" viewBox="0 0 16 16"
+                            fill="currentColor" aria-hidden="true">
+                            <rect x="3" y="2" width="10" height="12"></rect>
+                            <rect x="5" y="5" width="6" height="2" fill="#822700"></rect>
+                            <rect x="5" y="8" width="4" height="2" fill="#822700"></rect>
+                        </svg>
+                        <span id="note-count" data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-primary-container">3 catatan tempel</span>
+                    </div>
+                </div>
+
+                <!-- Live Digital Pixel Clock -->
+                <div
+                    class="flex items-center gap-2.5 bg-surface-container-lowest border-2 border-pixel-black pixel-inset px-3 py-2">
+                    <svg class="pixel-icon w-5 h-5 text-burnt-orange shrink-0" viewBox="0 0 16 16" fill="currentColor"
+                        aria-hidden="true">
+                        <rect x="7" y="1" width="2" height="4"></rect>
+                        <rect x="7" y="11" width="2" height="4"></rect>
+                        <rect x="1" y="7" width="4" height="2"></rect>
+                        <rect x="11" y="7" width="4" height="2"></rect>
+                        <rect x="5" y="5" width="6" height="6"></rect>
+                        <rect x="7" y="7" width="2" height="2" fill="#121417"></rect>
+                    </svg>
+                    <span id="live-clock" data-design-text-token="display-lg-mobile"
+                        class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface tabular-nums">22:35:01</span>
+                </div>
+            </div>
+        </section>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main
+        class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-[310px_1fr_320px] gap-gutter-lg items-start flex-1">
+
+        <!-- LEFT COLUMN: Kalender & Agenda -->
+        <aside class="relative">
+            <div class="w-20 h-2 dither-blue border-2 border-pixel-black mx-auto -mb-1 relative z-10"></div>
+            <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+                class="pixel-window bg-surface-container border-2 border-pixel-black">
+                <!-- Widget Header -->
+                <div class="flex items-center justify-between px-3 py-2 bg-steel-blue border-b-2 border-pixel-black">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <svg class="pixel-icon w-4 h-4 text-on-steel-blue shrink-0" viewBox="0 0 16 16"
+                            fill="currentColor" aria-hidden="true">
+                            <rect x="2" y="3" width="12" height="11"></rect>
+                            <rect x="4" y="1" width="2" height="2"></rect>
+                            <rect x="10" y="1" width="2" height="2"></rect>
+                            <rect x="4" y="6" width="8" height="6" fill="#2B4C7E"></rect>
+                        </svg>
+                        <h2 data-design-text-token="title-sm"
+                            class="font-title text-title-sm text-on-steel-blue truncate">Kalender &amp; Agenda</h2>
+                    </div>
+                    <button data-component-id="button-primary" data-component-type="button"
+                        data-component-variant="primary" type="button"
+                        class="pixel-bevel-btn bg-burnt-orange text-on-burnt-orange border-2 border-pixel-black px-2 py-1 font-label text-label-sm shrink-0">
+                        <span data-design-text-token="label-sm">+ Tambah Jadwal</span>
+                    </button>
+                </div>
+
+                <!-- Month Navigation & View Switcher -->
+                <div class="p-3 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" aria-label="Bulan sebelumnya"
+                                class="p-1 bg-surface-container-high border-2 border-pixel-black text-on-surface hover:bg-surface-container-highest">
+                                <svg class="pixel-icon w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                                    <rect x="9" y="3" width="2" height="2"></rect>
+                                    <rect x="7" y="5" width="2" height="2"></rect>
+                                    <rect x="5" y="7" width="2" height="2"></rect>
+                                    <rect x="7" y="9" width="2" height="2"></rect>
+                                    <rect x="9" y="11" width="2" height="2"></rect>
+                                </svg>
+                            </button>
+                            <span data-design-text-token="title-sm"
+                                class="font-title text-title-sm text-on-surface">Desember 2026</span>
+                            <button type="button" aria-label="Bulan berikutnya"
+                                class="p-1 bg-surface-container-high border-2 border-pixel-black text-on-surface hover:bg-surface-container-highest">
+                                <svg class="pixel-icon w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                                    <rect x="5" y="3" width="2" height="2"></rect>
+                                    <rect x="7" y="5" width="2" height="2"></rect>
+                                    <rect x="9" y="7" width="2" height="2"></rect>
+                                    <rect x="7" y="9" width="2" height="2"></rect>
+                                    <rect x="5" y="11" width="2" height="2"></rect>
+                                </svg>
+                            </button>
+                        </div>
+                        <button type="button"
+                            class="pixel-shadow-sm bg-surface-container-high border-2 border-pixel-black px-2 py-0.5 font-label text-label-sm text-on-surface hover:bg-surface-container-highest">
+                            <span data-design-text-token="label-sm">Hari Ini</span>
+                        </button>
+                    </div>
+
+                    <!-- Bulan / Minggu / Hari -->
+                    <div class="grid grid-cols-3 border-2 border-pixel-black bg-surface-container-lowest">
+                        <button type="button"
+                            class="py-1 bg-steel-blue text-on-steel-blue font-label text-label-sm border-r-2 border-pixel-black">
+                            <span data-design-text-token="label-sm">Bulan</span>
+                        </button>
+                        <button type="button"
+                            class="py-1 text-on-surface-variant hover:text-on-surface font-label text-label-sm border-r-2 border-pixel-black">
+                            <span data-design-text-token="label-sm">Minggu</span>
+                        </button>
+                        <button type="button"
+                            class="py-1 text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+                            <span data-design-text-token="label-sm">Hari</span>
+                        </button>
+                    </div>
+
+                    <!-- Calendar Grid -->
+                    <div>
+                        <div class="grid grid-cols-7 text-center mb-1">
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">SEN</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">SEL</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">RAB</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">KAM</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-warning">JUM</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">SAB</span>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm text-on-surface-variant">MIN</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1 text-center">
+                            <!-- Week 1 -->
+                            <span class="py-1.5 font-label text-label-sm text-on-surface-variant">30</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">1</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">2</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">3</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">4</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">5</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">6</span>
+                            <!-- Week 2 -->
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">7</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">8</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">9</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">10</span>
+                            <button type="button"
+                                class="py-1 bg-steel-blue border-2 border-burnt-orange pixel-shadow-sm flex flex-col items-center">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-on-steel-blue">11</span>
+                                <span class="flex gap-1 mt-0.5">
+                                    <span class="w-1.5 h-1.5 bg-burnt-orange block"></span>
+                                    <span class="w-1.5 h-1.5 bg-success block"></span>
+                                </span>
+                            </button>
+                            <div class="py-1 flex flex-col items-center">
+                                <span class="font-label text-label-sm text-on-surface">12</span>
+                                <span class="w-1.5 h-1.5 bg-burnt-orange mt-0.5 block"></span>
+                            </div>
+                            <div class="py-1 flex flex-col items-center">
+                                <span class="font-label text-label-sm text-on-surface">13</span>
+                                <span class="w-1.5 h-1.5 bg-warning mt-0.5 block"></span>
+                            </div>
+                            <!-- Week 3 -->
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">14</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">15</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">16</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">17</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">18</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">19</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">20</span>
+                            <!-- Week 4 -->
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">21</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">22</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">23</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">24</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">25</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">26</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">27</span>
+                            <!-- Week 5 -->
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">28</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">29</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">30</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface">31</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface-variant">1</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface-variant">2</span>
+                            <span class="py-1.5 font-label text-label-sm text-on-surface-variant">3</span>
+                        </div>
+                    </div>
+
+                    <!-- Agenda Terpilih -->
+                    <div class="pt-3 border-t-2 border-outline-variant space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">
+                                Agenda Terpilih — Jum, 11 Des</h3>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm bg-burnt-orange text-on-burnt-orange border-2 border-pixel-black px-1.5 py-0.5">2</span>
+                        </div>
+
+                        <!-- Agenda Item 1 -->
+                        <div class="bg-tertiary-container border-2 border-pixel-black pixel-shadow-sm p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span data-design-text-token="title-sm"
+                                        class="font-title text-title-sm text-on-tertiary-container">Sesi Fokus
+                                        Pagi</span>
+                                    <svg class="pixel-icon w-3.5 h-3.5 text-warning" viewBox="0 0 16 16"
+                                        fill="currentColor" aria-hidden="true">
+                                        <rect x="6" y="2" width="4" height="2"></rect>
+                                        <rect x="4" y="4" width="8" height="6"></rect>
+                                        <rect x="2" y="10" width="12" height="2"></rect>
+                                        <rect x="7" y="13" width="2" height="2"></rect>
+                                    </svg>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-on-tertiary-container">
+                                    <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                                        <rect x="10" y="2" width="4" height="2"></rect>
+                                        <rect x="8" y="4" width="4" height="2"></rect>
+                                        <rect x="6" y="6" width="4" height="2"></rect>
+                                        <rect x="4" y="8" width="4" height="2"></rect>
+                                        <rect x="2" y="10" width="4" height="2"></rect>
+                                    </svg>
+                                    <svg class="pixel-icon w-3.5 h-3.5 text-warning" viewBox="0 0 16 16"
+                                        fill="currentColor">
+                                        <rect x="4" y="2" width="8" height="2"></rect>
+                                        <rect x="3" y="4" width="10" height="10"></rect>
+                                        <rect x="6" y="6" width="1" height="6" fill="#1B3154"></rect>
+                                        <rect x="9" y="6" width="1" height="6" fill="#1B3154"></rect>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-on-tertiary-container">
+                                <svg class="pixel-icon w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                                    <rect x="4" y="2" width="8" height="2"></rect>
+                                    <rect x="2" y="4" width="2" height="8"></rect>
+                                    <rect x="12" y="4" width="2" height="8"></rect>
+                                    <rect x="4" y="12" width="8" height="2"></rect>
+                                    <rect x="7" y="5" width="2" height="4"></rect>
+                                    <rect x="7" y="8" width="3" height="2"></rect>
+                                </svg>
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm tabular-nums">09:00 – 10:30</span>
+                            </div>
+                            <p data-design-text-token="body-md"
+                                class="font-body text-body-md text-on-tertiary-container">Kerjakan prioritas utama tanpa
+                                distraksi</p>
+                        </div>
+
+                        <!-- Agenda Item 2 -->
+                        <div class="bg-secondary-container border-2 border-pixel-black pixel-shadow-sm p-2.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    <span data-design-text-token="title-sm"
+                                        class="font-title text-title-sm text-on-secondary-container">Istirahat Teh &amp;
+                                        Stretching</span>
+                                    <svg class="pixel-icon w-3.5 h-3.5 text-warning" viewBox="0 0 16 16"
+                                        fill="currentColor" aria-hidden="true">
+                                        <rect x="6" y="2" width="4" height="2"></rect>
+                                        <rect x="4" y="4" width="8" height="6"></rect>
+                                        <rect x="2" y="10" width="12" height="2"></rect>
+                                        <rect x="7" y="13" width="2" height="2"></rect>
+                                    </svg>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-on-secondary-container">
+                                    <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                                        <rect x="10" y="2" width="4" height="2"></rect>
+                                        <rect x="8" y="4" width="4" height="2"></rect>
+                                        <rect x="6" y="6" width="4" height="2"></rect>
+                                        <rect x="4" y="8" width="4" height="2"></rect>
+                                        <rect x="2" y="10" width="4" height="2"></rect>
+                                    </svg>
+                                    <svg class="pixel-icon w-3.5 h-3.5 text-warning" viewBox="0 0 16 16"
+                                        fill="currentColor">
+                                        <rect x="4" y="2" width="8" height="2"></rect>
+                                        <rect x="3" y="4" width="10" height="10"></rect>
+                                        <rect x="6" y="6" width="1" height="6" fill="#2D3A14"></rect>
+                                        <rect x="9" y="6" width="1" height="6" fill="#2D3A14"></rect>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-on-secondary-container">
+                                <svg class="pixel-icon w-3 h-3" viewBox="0 0 16 16" fill="currentColor">
+                                    <rect x="4" y="2" width="8" height="2"></rect>
+                                    <rect x="2" y="4" width="2" height="8"></rect>
+                                    <rect x="12" y="4" width="2" height="8"></rect>
+                                    <rect x="4" y="12" width="8" height="2"></rect>
+                                    <rect x="7" y="5" width="2" height="4"></rect>
+                                    <rect x="7" y="8" width="3" height="2"></rect>
+                                </svg>
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm tabular-nums">15:00 – 15:15</span>
+                            </div>
+                            <p data-design-text-token="body-md"
+                                class="font-body text-body-md text-on-secondary-container">Istirahatkan mata 15 menit
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- CENTER ZONE: Tactical Metal-Plate Sticky Notes / Quest Cards -->
+        <section aria-label="Papan Catatan Taktis"
+            class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl items-start py-2">
+
+            <!-- Note 1: Metal Plate / Quest Card (Burnt Orange Dither) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                class="pixel-card-shadow bg-surface-container border-2 border-pixel-black">
+                <div
+                    class="h-3.5 w-full dither-orange border-b-2 border-pixel-black flex items-center justify-between px-2">
+                    <span class="w-1.5 h-1.5 bg-pixel-black block"></span>
+                    <span class="w-1.5 h-1.5 bg-pixel-black block"></span>
+                </div>
+                <div class="p-4 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <svg class="pixel-icon w-3 h-3 text-on-surface-variant" viewBox="0 0 12 12"
+                                fill="currentColor">
+                                <rect x="2" y="2" width="2" height="2"></rect>
+                                <rect x="6" y="2" width="2" height="2"></rect>
+                                <rect x="2" y="5" width="2" height="2"></rect>
+                                <rect x="6" y="5" width="2" height="2"></rect>
+                                <rect x="2" y="8" width="2" height="2"></rect>
+                                <rect x="6" y="8" width="2" height="2"></rect>
+                            </svg>
+                            <span data-design-text-token="label-sm"
+                                class="font-label text-label-sm bg-burnt-orange text-on-burnt-orange border-2 border-pixel-black px-2 py-0.5">DISEMATKAN</span>
+                        </div>
+                        <!-- Pixel Pin Icon -->
+                        <svg class="pixel-icon w-4 h-4 text-burnt-orange" viewBox="0 0 16 16" fill="currentColor"
+                            aria-hidden="true">
+                            <rect x="6" y="2" width="4" height="2"></rect>
+                            <rect x="5" y="4" width="6" height="4"></rect>
+                            <rect x="3" y="8" width="10" height="2"></rect>
+                            <rect x="7" y="10" width="2" height="4"></rect>
+                        </svg>
+                    </div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-warning">Selamat
+                        Datang!</h3>
+                    <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface leading-snug">
+                        Geser catatan atau widget ke mana saja, tarik sudut untuk ubah ukuran, dan klik teks untuk
+                        mengedit. Tersimpan otomatis!
+                    </p>
+                </div>
+            </article>
+
+            <!-- Note 2: Tactical Clipboard (Steel Blue Dither + Rivet) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                class="pixel-card-shadow bg-surface-container-low border-2 border-pixel-black relative">
+                <div class="h-3.5 w-full dither-blue border-b-2 border-pixel-black flex items-center justify-center">
+                    <span class="w-3 h-3 bg-burnt-orange border-2 border-pixel-black -mt-2 block"></span>
+                </div>
+                <div class="p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <svg class="pixel-icon w-3 h-3 text-on-surface-variant" viewBox="0 0 12 12" fill="currentColor">
+                            <rect x="2" y="2" width="2" height="2"></rect>
+                            <rect x="6" y="2" width="2" height="2"></rect>
+                            <rect x="2" y="5" width="2" height="2"></rect>
+                            <rect x="6" y="5" width="2" height="2"></rect>
+                            <rect x="2" y="8" width="2" height="2"></rect>
+                            <rect x="6" y="8" width="2" height="2"></rect>
+                        </svg>
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-surface-variant">[CLIPBOARD-02]</span>
+                    </div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Ide
+                        &amp; Catatan Cepat</h3>
+                    <ul class="font-body text-body-lg text-on-surface space-y-1">
+                        <li data-design-text-token="body-lg">- Rapikan meja kerja digital</li>
+                        <li data-design-text-token="body-lg">- Minum air putih / teh hangat</li>
+                        <li data-design-text-token="body-lg">- Cek jadwal fokus minggu ini</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- Note 3: Field Olive Metal Plate (spanning centered below) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
+                class="pixel-card-shadow bg-secondary-container border-2 border-pixel-black md:col-span-2 md:max-w-md md:mx-auto w-full">
+                <div
+                    class="h-3.5 w-full dither-olive border-b-2 border-pixel-black flex items-center justify-between px-2">
+                    <span class="w-1.5 h-1.5 bg-pixel-black block"></span>
+                    <span class="w-1.5 h-1.5 bg-pixel-black block"></span>
+                </div>
+                <div class="p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <svg class="pixel-icon w-3 h-3 text-on-secondary-container" viewBox="0 0 12 12"
+                            fill="currentColor">
+                            <rect x="2" y="2" width="2" height="2"></rect>
+                            <rect x="6" y="2" width="2" height="2"></rect>
+                            <rect x="2" y="5" width="2" height="2"></rect>
+                            <rect x="6" y="5" width="2" height="2"></rect>
+                            <rect x="2" y="8" width="2" height="2"></rect>
+                            <rect x="6" y="8" width="2" height="2"></rect>
+                        </svg>
+                        <span data-design-text-token="label-sm"
+                            class="font-label text-label-sm text-on-secondary-container">[QUEST LOG]</span>
+                    </div>
+                    <h3 data-design-text-token="headline-sm"
+                        class="font-headline text-headline-sm text-on-secondary-container">Pengingat Manis</h3>
+                    <p data-design-text-token="body-lg"
+                        class="font-body text-body-lg text-on-secondary-container leading-snug">
+                        Langkah kecil yang konsisten hari ini jauh lebih berarti daripada rencana besar yang tertunda.
+                    </p>
+                </div>
+            </article>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Daftar Tugas & Pengingat & Fokus -->
+        <aside class="space-y-gutter-lg">
+
+            <!-- Widget 1: Daftar Tugas -->
+            <div class="relative">
+                <div class="w-20 h-2 dither-olive border-2 border-pixel-black mx-auto -mb-1 relative z-10"></div>
+                <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+                    class="pixel-window bg-surface-container border-2 border-pixel-black">
+                    <!-- Header -->
+                    <div
+                        class="flex items-center justify-between px-3 py-2 bg-olive-drab border-b-2 border-pixel-black">
+                        <div class="flex items-center gap-2">
+                            <svg class="pixel-icon w-4 h-4 text-on-olive-drab" viewBox="0 0 16 16" fill="currentColor"
+                                aria-hidden="true">
+                                <rect x="2" y="3" width="3" height="3"></rect>
+                                <rect x="7" y="4" width="7" height="2"></rect>
+                                <rect x="2" y="7" width="3" height="3"></rect>
+                                <rect x="7" y="8" width="7" height="2"></rect>
+                                <rect x="2" y="11" width="3" height="3"></rect>
+                                <rect x="7" y="12" width="7" height="2"></rect>
+                            </svg>
+                            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-olive-drab">
+                                Daftar Tugas</h2>
+                        </div>
+                        <div class="flex items-center gap-1 text-on-olive-drab">
+                            <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="3" y="10" width="10" height="2"></rect>
+                            </svg>
+                            <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="3" y="3" width="10" height="2"></rect>
+                                <rect x="3" y="3" width="2" height="10"></rect>
+                                <rect x="11" y="3" width="2" height="10"></rect>
+                                <rect x="3" y="11" width="10" height="2"></rect>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="p-3 space-y-3">
+                        <!-- Progres Harian -->
+                        <div class="bg-surface-container-low border-2 border-pixel-black p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-on-surface">Progres Harian</span>
+                                <span id="progress-label" data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-warning tabular-nums">3/4 (75%)</span>
+                            </div>
+                            <div class="w-full h-3.5 bg-surface-container-lowest border-2 border-pixel-black p-0.5">
+                                <div id="progress-bar" class="h-full pixel-progress-fill" style="width: 75%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Add Task Input -->
+                        <form id="add-task-form" class="flex items-center gap-1.5">
+                            <input id="new-task-input" type="text" placeholder="Tambah tugas baru..."
+                                class="pixel-inset flex-1 min-w-0 bg-surface-container-lowest border-2 border-pixel-black px-2.5 py-1.5 font-body text-body-md text-on-surface placeholder-on-surface-variant focus:border-burnt-orange focus:ring-0">
+                            <button data-component-id="button-primary" data-component-type="button"
+                                data-component-variant="primary" type="submit"
+                                class="pixel-bevel-btn bg-burnt-orange text-on-burnt-orange border-2 border-pixel-black px-2.5 py-1.5 font-label text-label-sm shrink-0">
+                                <span data-design-text-token="label-sm">+ Tambah</span>
+                            </button>
+                        </form>
+
+                        <!-- Filter Tabs -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" data-filter="all"
+                                class="filter-tab pixel-shadow-sm bg-olive-drab text-on-olive-drab border-2 border-pixel-black px-2 py-0.5 font-label text-label-sm">
+                                <span data-design-text-token="label-sm">Semua</span>
+                            </button>
+                            <button type="button" data-filter="pending"
+                                class="filter-tab bg-surface-container-low text-on-surface-variant border-2 border-outline px-2 py-0.5 font-label text-label-sm hover:text-on-surface">
+                                <span data-design-text-token="label-sm">Pending</span>
+                            </button>
+                            <button type="button" data-filter="doing"
+                                class="filter-tab bg-surface-container-low text-on-surface-variant border-2 border-outline px-2 py-0.5 font-label text-label-sm hover:text-on-surface">
+                                <span data-design-text-token="label-sm">Dikerjakan</span>
+                            </button>
+                            <button type="button" data-filter="done"
+                                class="filter-tab bg-surface-container-low text-on-surface-variant border-2 border-outline px-2 py-0.5 font-label text-label-sm hover:text-on-surface">
+                                <span data-design-text-token="label-sm">Selesai</span>
+                            </button>
+                        </div>
+
+                        <!-- Task List -->
+                        <ul id="task-list" class="space-y-2">
+                            <!-- Task 1 (Active) -->
+                            <li data-status="pending"
+                                class="task-item bg-surface-container-low border-2 border-pixel-black p-2.5 flex items-start gap-2.5">
+                                <button type="button" aria-label="Tandai selesai"
+                                    class="task-toggle w-4 h-4 mt-1 bg-surface-container-lowest border-2 border-burnt-orange shrink-0 flex items-center justify-center"></button>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <p data-design-text-token="body-md"
+                                        class="task-text font-body text-body-md text-on-surface">Atur tema papan &amp;
+                                        nama sapaan</p>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-burnt-orange text-on-burnt-orange px-1.5 py-0.5 border border-pixel-black">Tinggi</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-surface-container-high text-on-surface px-1.5 py-0.5 border border-pixel-black">Pribadi</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-warning text-on-warning px-1.5 py-0.5 border border-pixel-black tabular-nums">2026-12-11</span>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Task 2 (Done) -->
+                            <li data-status="done"
+                                class="task-item bg-surface-container-low border-2 border-pixel-black p-2.5 flex items-start gap-2.5">
+                                <button type="button" aria-label="Buka kembali"
+                                    class="task-toggle w-4 h-4 mt-1 bg-olive-drab border-2 border-pixel-black shrink-0 flex items-center justify-center text-on-olive-drab">
+                                    <svg class="pixel-icon w-3 h-3" viewBox="0 0 12 12" fill="currentColor">
+                                        <rect x="2" y="6" width="2" height="2"></rect>
+                                        <rect x="4" y="8" width="2" height="2"></rect>
+                                        <rect x="6" y="6" width="2" height="2"></rect>
+                                        <rect x="8" y="4" width="2" height="2"></rect>
+                                    </svg>
+                                </button>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <p data-design-text-token="body-md"
+                                        class="task-text font-body text-body-md text-on-surface-variant line-through">
+                                        Tinjau agenda kalender hari ini</p>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-steel-blue text-on-steel-blue px-1.5 py-0.5 border border-pixel-black">Sedang</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-surface-container-high text-on-surface px-1.5 py-0.5 border border-pixel-black">Kerja</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-on-surface-variant tabular-nums">2026-12-11</span>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Task 3 (Done) -->
+                            <li data-status="done"
+                                class="task-item bg-surface-container-low border-2 border-pixel-black p-2.5 flex items-start gap-2.5">
+                                <button type="button" aria-label="Buka kembali"
+                                    class="task-toggle w-4 h-4 mt-1 bg-olive-drab border-2 border-pixel-black shrink-0 flex items-center justify-center text-on-olive-drab">
+                                    <svg class="pixel-icon w-3 h-3" viewBox="0 0 12 12" fill="currentColor">
+                                        <rect x="2" y="6" width="2" height="2"></rect>
+                                        <rect x="4" y="8" width="2" height="2"></rect>
+                                        <rect x="6" y="6" width="2" height="2"></rect>
+                                        <rect x="8" y="4" width="2" height="2"></rect>
+                                    </svg>
+                                </button>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <p data-design-text-token="body-md"
+                                        class="task-text font-body text-body-md text-on-surface-variant line-through">
+                                        Siapkan sesi fokus besok pagi</p>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-steel-blue text-on-steel-blue px-1.5 py-0.5 border border-pixel-black">Sedang</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-surface-container-high text-on-surface px-1.5 py-0.5 border border-pixel-black">Belajar</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-on-surface-variant tabular-nums">2026-12-12</span>
+                                    </div>
+                                </div>
+                            </li>
+
+                            <!-- Task 4 (Done) -->
+                            <li data-status="done"
+                                class="task-item bg-surface-container-low border-2 border-pixel-black p-2.5 flex items-start gap-2.5">
+                                <button type="button" aria-label="Buka kembali"
+                                    class="task-toggle w-4 h-4 mt-1 bg-olive-drab border-2 border-pixel-black shrink-0 flex items-center justify-center text-on-olive-drab">
+                                    <svg class="pixel-icon w-3 h-3" viewBox="0 0 12 12" fill="currentColor">
+                                        <rect x="2" y="6" width="2" height="2"></rect>
+                                        <rect x="4" y="8" width="2" height="2"></rect>
+                                        <rect x="6" y="6" width="2" height="2"></rect>
+                                        <rect x="8" y="4" width="2" height="2"></rect>
+                                    </svg>
+                                </button>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <p data-design-text-token="body-md"
+                                        class="task-text font-body text-body-md text-on-surface-variant line-through text-balance">
+                                        Tulis 3 target utama di sticky note</p>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-secondary-container text-on-secondary-container px-1.5 py-0.5 border border-pixel-black">Rendah</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm bg-surface-container-high text-on-surface px-1.5 py-0.5 border border-pixel-black">Proyek</span>
+                                        <span data-design-text-token="label-sm"
+                                            class="font-label text-label-sm text-on-surface-variant tabular-nums">2026-12-11</span>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Widget 2: Pengingat & Fokus -->
+            <div class="relative">
+                <div class="w-20 h-2 dither-orange border-2 border-pixel-black mx-auto -mb-1 relative z-10"></div>
+                <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
+                    class="pixel-window bg-surface-container border-2 border-pixel-black">
+                    <div
+                        class="flex items-center justify-between px-3 py-2 bg-surface-container-high border-b-2 border-pixel-black">
+                        <div class="flex items-center gap-2">
+                            <svg class="pixel-icon w-4 h-4 text-warning" viewBox="0 0 16 16" fill="currentColor"
+                                aria-hidden="true">
+                                <rect x="6" y="2" width="4" height="2"></rect>
+                                <rect x="4" y="4" width="8" height="6"></rect>
+                                <rect x="2" y="10" width="12" height="2"></rect>
+                                <rect x="7" y="13" width="2" height="2"></rect>
+                            </svg>
+                            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">
+                                Pengingat &amp; Fokus</h2>
+                        </div>
+                        <div class="flex items-center gap-1 text-on-surface-variant">
+                            <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="3" y="10" width="10" height="2"></rect>
+                            </svg>
+                            <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
+                                <rect x="3" y="3" width="10" height="2"></rect>
+                                <rect x="3" y="3" width="2" height="10"></rect>
+                                <rect x="11" y="3" width="2" height="10"></rect>
+                                <rect x="3" y="11" width="10" height="2"></rect>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="p-3 space-y-3">
+                        <div class="space-y-1.5">
+                            <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-warning">AGENDA
+                                MENDATANG</h3>
+                            <ul class="space-y-1.5">
+                                <li
+                                    class="bg-surface-container-low border-2 border-pixel-black px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface truncate">Sesi Fokus Pagi</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-on-surface-variant shrink-0 tabular-nums">Hari
+                                        ini · 09:00</span>
+                                </li>
+                                <li
+                                    class="bg-surface-container-low border-2 border-pixel-black px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface truncate">Istirahat Teh &amp;
+                                        Stretching</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-on-surface-variant shrink-0 tabular-nums">Hari
+                                        ini · 15:00</span>
+                                </li>
+                                <li
+                                    class="bg-surface-container-low border-2 border-pixel-black px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface truncate">Review Mingguan &amp;
+                                        Rencana</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-on-surface-variant shrink-0 tabular-nums">2026-12-12
+                                        · 10:00</span>
+                                </li>
+                                <li
+                                    class="bg-surface-container-low border-2 border-pixel-black px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                    <span data-design-text-token="body-md"
+                                        class="font-body text-body-md text-on-surface truncate">Waktu Baca Santai</span>
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-on-surface-variant shrink-0 tabular-nums">2026-12-13
+                                        · 19:30</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="space-y-1.5 pt-2 border-t-2 border-outline-variant">
+                            <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-warning">TUGAS
+                                PRIORITAS / TENGGAT</h3>
+                            <div
+                                class="bg-primary-container border-2 border-pixel-black px-2.5 py-1.5 flex items-center gap-2">
+                                <span class="w-2 h-2 bg-burnt-orange border border-pixel-black shrink-0 block"></span>
+                                <span data-design-text-token="body-md"
+                                    class="font-body text-body-md text-on-primary-container truncate">Atur tema papan
+                                    &amp; nama sapaan</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- BOTTOM FLOATING TACTICAL DOCK -->
+    <footer class="w-full flex justify-center pt-2">
+        <nav aria-label="Dock Navigasi Taktis"
+            class="pixel-window bg-surface-container border-2 border-pixel-black px-2.5 py-2 flex flex-wrap items-center justify-center gap-2">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon"
+                type="button"
+                class="pixel-bevel-btn bg-burnt-orange text-on-burnt-orange border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5">
+                <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="7" y="2" width="2" height="12"></rect>
+                    <rect x="2" y="7" width="12" height="2"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Catatan Baru</span>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-surface-container-high text-on-surface border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-container-highest">
+                <svg class="pixel-icon w-3.5 h-3.5 text-warning" viewBox="0 0 16 16" fill="currentColor"
+                    aria-hidden="true">
+                    <rect x="2" y="2" width="5" height="5"></rect>
+                    <rect x="9" y="2" width="5" height="5"></rect>
+                    <rect x="2" y="9" width="5" height="5"></rect>
+                    <rect x="9" y="9" width="5" height="5"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Widget</span>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-steel-blue text-on-steel-blue border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5">
+                <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="2" width="5" height="2"></rect>
+                    <rect x="2" y="4" width="2" height="5"></rect>
+                    <rect x="9" y="4" width="2" height="5"></rect>
+                    <rect x="4" y="9" width="5" height="2"></rect>
+                    <rect x="10" y="10" width="4" height="4"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Google</span>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-olive-drab text-on-olive-drab border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5">
+                <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="11"></rect>
+                    <rect x="4" y="1" width="2" height="2"></rect>
+                    <rect x="10" y="1" width="2" height="2"></rect>
+                    <rect x="4" y="6" width="8" height="6" fill="#4A5D23"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">G-Calendar</span>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-surface-container-high text-on-surface border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-container-highest">
+                <svg class="pixel-icon w-3.5 h-3.5 text-on-surface" viewBox="0 0 16 16" fill="currentColor"
+                    aria-hidden="true">
+                    <rect x="2" y="3" width="12" height="10"></rect>
+                    <rect x="4" y="5" width="8" height="6" fill="#2F3642"></rect>
+                    <rect x="5" y="7" width="2" height="2"></rect>
+                    <rect x="9" y="7" width="2" height="2"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">GitHub</span>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-surface-container-high text-on-surface border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-surface-container-highest">
+                <svg class="pixel-icon w-3.5 h-3.5 text-burnt-orange" viewBox="0 0 16 16" fill="currentColor"
+                    aria-hidden="true">
+                    <rect x="6" y="2" width="7" height="2"></rect>
+                    <rect x="6" y="2" width="2" height="9"></rect>
+                    <rect x="11" y="2" width="2" height="8"></rect>
+                    <rect x="3" y="10" width="4" height="3"></rect>
+                    <rect x="9" y="9" width="4" height="3"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Lofi Music</span>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-surface-container-high text-on-surface border-2 border-pixel-black px-2.5 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5">
+                <svg class="pixel-icon w-3.5 h-3.5 text-on-surface-variant" viewBox="0 0 16 16" fill="currentColor"
+                    aria-hidden="true">
+                    <rect x="4" y="2" width="8" height="2"></rect>
+                    <rect x="2" y="4" width="12" height="8"></rect>
+                    <rect x="4" y="12" width="8" height="2"></rect>
+                    <rect x="7" y="4" width="2" height="8" fill="#2F3642"></rect>
+                    <rect x="2" y="7" width="12" height="2" fill="#2F3642"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">ID</span>
+            </button>
+
+            <button type="button" aria-label="Reset tata letak"
+                class="pixel-bevel-btn bg-surface-container-high text-on-surface border-2 border-pixel-black p-1.5 inline-flex items-center justify-center">
+                <svg class="pixel-icon w-4 h-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="4" y="2" width="7" height="2"></rect>
+                    <rect x="2" y="4" width="2" height="7"></rect>
+                    <rect x="4" y="12" width="8" height="2"></rect>
+                    <rect x="11" y="2" width="2" height="4"></rect>
+                    <rect x="9" y="4" width="4" height="2"></rect>
+                </svg>
+            </button>
+
+            <button type="button"
+                class="pixel-bevel-btn bg-warning text-on-warning border-2 border-pixel-black px-3 py-1.5 font-label text-label-sm inline-flex items-center gap-1.5">
+                <svg class="pixel-icon w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <rect x="3" y="3" width="10" height="8"></rect>
+                    <rect x="5" y="11" width="6" height="2"></rect>
+                    <rect x="5" y="5" width="2" height="2" fill="#121417"></rect>
+                    <rect x="9" y="5" width="2" height="2" fill="#121417"></rect>
+                </svg>
+                <span data-design-text-token="label-sm">Tema</span>
+            </button>
+        </nav>
+    </footer>
+
+    <script>
+        (function () {
+            // Live ticking pixel clock starting from 22:35:01
+            var secondsTotal = 22 * 3600 + 35 * 60 + 1;
+            var clockEl = document.getElementById('live-clock');
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+            setInterval(function () {
+                secondsTotal = (secondsTotal + 1) % 86400;
+                var h = Math.floor(secondsTotal / 3600);
+                var m = Math.floor((secondsTotal % 3600) / 60);
+                var s = secondsTotal % 60;
+                if (clockEl) clockEl.textContent = pad(h) + ':' + pad(m) + ':' + pad(s);
+            }, 1000);
+
+            // Interactive Task Progress & Filter
+            var taskList = document.getElementById('task-list');
+            var progressLabel = document.getElementById('progress-label');
+            var progressBar = document.getElementById('progress-bar');
+            var activeCountEl = document.getElementById('active-task-count');
+
+            function updateProgress() {
+                var items = taskList.querySelectorAll('.task-item');
+                var total = items.length;
+                var done = 0;
+                items.forEach(function (li) {
+                    if (li.getAttribute('data-status') === 'done') done++;
+                });
+                var active = total - done;
+                var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+                if (progressLabel) progressLabel.textContent = done + '/' + total + ' (' + pct + '%)';
+                if (progressBar) progressBar.style.width = pct + '%';
+                if (activeCountEl) activeCountEl.textContent = active + ' tugas aktif';
+            }
+
+            if (taskList) {
+                taskList.addEventListener('click', function (e) {
+                    var btn = e.target.closest('.task-toggle');
+                    if (!btn) return;
+                    var li = btn.closest('.task-item');
+                    var textEl = li.querySelector('.task-text');
+                    var isDone = li.getAttribute('data-status') === 'done';
+                    if (isDone) {
+                        li.setAttribute('data-status', 'pending');
+                        li.classList.remove('opacity-80');
+                        btn.className = 'task-toggle w-4 h-4 mt-1 bg-surface-container-lowest border-2 border-burnt-orange shrink-0 flex items-center justify-center';
+                        btn.innerHTML = '';
+                        textEl.classList.remove('line-through', 'text-on-surface-variant');
+                        textEl.classList.add('text-on-surface');
+                    } else {
+                        li.setAttribute('data-status', 'done');
+                        li.classList.add('opacity-80');
+                        btn.className = 'task-toggle w-4 h-4 mt-1 bg-olive-drab border-2 border-pixel-black shrink-0 flex items-center justify-center text-on-olive-drab';
+                        btn.innerHTML = '<svg class="pixel-icon w-3 h-3" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="6" width="2" height="2"/><rect x="4" y="8" width="2" height="2"/><rect x="6" y="6" width="2" height="2"/><rect x="8" y="4" width="2" height="2"/></svg>';
+                        textEl.classList.add('line-through', 'text-on-surface-variant');
+                        textEl.classList.remove('text-on-surface');
+                    }
+                    updateProgress();
+                });
+            }
+
+            document.querySelectorAll('.filter-tab').forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    var filter = tab.getAttribute('data-filter');
+                    document.querySelectorAll('.filter-tab').forEach(function (t) {
+                        t.className = 'filter-tab bg-surface-container-low text-on-surface-variant border-2 border-outline px-2 py-0.5 font-label text-label-sm hover:text-on-surface';
+                    });
+                    tab.className = 'filter-tab pixel-shadow-sm bg-olive-drab text-on-olive-drab border-2 border-pixel-black px-2 py-0.5 font-label text-label-sm';
+                    taskList.querySelectorAll('.task-item').forEach(function (li) {
+                        var status = li.getAttribute('data-status');
+                        if (filter === 'all' || filter === status) {
+                            li.classList.remove('hidden');
+                        } else {
+                            li.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            var form = document.getElementById('add-task-form');
+            var input = document.getElementById('new-task-input');
+            if (form && input && taskList) {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var val = input.value.trim();
+                    if (!val) return;
+                    var li = document.createElement('li');
+                    li.setAttribute('data-status', 'pending');
+                    li.className = 'task-item bg-surface-container-low border-2 border-pixel-black p-2.5 flex items-start gap-2.5';
+                    li.innerHTML =
+                        '<button type="button" aria-label="Tandai selesai" class="task-toggle w-4 h-4 mt-1 bg-surface-container-lowest border-2 border-burnt-orange shrink-0 flex items-center justify-center"></button>' +
+                        '<div class="min-w-0 flex-1 space-y-1">' +
+                        '<p data-design-text-token="body-md" class="task-text font-body text-body-md text-on-surface"></p>' +
+                        '<div class="flex flex-wrap items-center gap-1.5">' +
+                        '<span data-design-text-token="label-sm" class="font-label text-label-sm bg-steel-blue text-on-steel-blue px-1.5 py-0.5 border border-pixel-black">Sedang</span>' +
+                        '<span data-design-text-token="label-sm" class="font-label text-label-sm bg-surface-container-high text-on-surface px-1.5 py-0.5 border border-pixel-black">Umum</span>' +
+                        '</div>' +
+                        '</div>';
+                    li.querySelector('.task-text').textContent = val;
+                    taskList.prepend(li);
+                    input.value = '';
+                    updateProgress();
+                });
+            }
+        })();
+    </script>
+
+
+</body>
+
+</html>
