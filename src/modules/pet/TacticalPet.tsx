@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { clamp } from '@/utils/layout';
+import { clamp, getDesktopBoardFrame } from '@/utils/layout';
 import { PetSprite, type PetAnimPose } from './PetSprites';
 
 export const TacticalPet: React.FC = () => {
@@ -17,7 +17,22 @@ export const TacticalPet: React.FC = () => {
 
   const pet = settings.pet;
 
-  const [patrolX, setPatrolX] = useState<number>(() => pet?.x ?? 160);
+  const patrolBounds = useMemo(() => {
+    if (viewport.width < 1024 || pet.y > 0) {
+      return {
+        minX: 20,
+        maxX: Math.max(40, viewport.width - 90),
+      };
+    }
+    const { centerX, centerW } = getDesktopBoardFrame(viewport.width);
+    const minX = centerX + 8;
+    const maxX = Math.max(minX + 60, centerX + centerW - 74);
+    return { minX, maxX };
+  }, [viewport.width, pet.y]);
+
+  const [patrolX, setPatrolX] = useState<number>(() =>
+    clamp(pet?.x ?? patrolBounds.minX + 60, patrolBounds.minX, patrolBounds.maxX)
+  );
   const [facingLeft, setFacingLeft] = useState(false);
   const [pose, setPose] = useState<PetAnimPose>('idle');
   const [speechText, setSpeechText] = useState<string | null>(null);
@@ -39,14 +54,12 @@ export const TacticalPet: React.FC = () => {
     },
   });
 
-  // Sync patrolX when persisted pet.x updates from drag or settings
   useEffect(() => {
     if (pet?.x !== undefined) {
-      setPatrolX(clamp(pet.x, 16, Math.max(24, viewport.width - 88)));
+      setPatrolX(clamp(pet.x, patrolBounds.minX, patrolBounds.maxX));
     }
-  }, [pet?.x, viewport.width]);
+  }, [pet?.x, patrolBounds.minX, patrolBounds.maxX]);
 
-  // React to mission completion XP bursts
   useEffect(() => {
     if (!petFeedbackToken || !pet?.enabled) return;
     setPose('happy');
@@ -65,7 +78,6 @@ export const TacticalPet: React.FC = () => {
     }, 2600);
   }, [petFeedbackToken, pet?.enabled, pet?.mode, clearPetFeedback]);
 
-  // Lightweight autonomous patrol & sprite tick
   useEffect(() => {
     if (!pet?.enabled) return;
 
@@ -89,7 +101,6 @@ export const TacticalPet: React.FC = () => {
         return;
       }
 
-      // Occasionally pause for 8 ticks (~1.5s) to scan around
       if (Math.random() < 0.03) {
         pauseTicksRef.current = 8;
         if (Math.random() < 0.4) {
@@ -105,15 +116,13 @@ export const TacticalPet: React.FC = () => {
       );
 
       setPatrolX((prevX) => {
-        const minX = 20;
-        const maxX = Math.max(40, viewport.width - 96);
         let nextX = prevX + dirRef.current * 4;
-        if (nextX >= maxX) {
-          nextX = maxX;
+        if (nextX >= patrolBounds.maxX) {
+          nextX = patrolBounds.maxX;
           dirRef.current = -1;
           setFacingLeft(true);
-        } else if (nextX <= minX) {
-          nextX = minX;
+        } else if (nextX <= patrolBounds.minX) {
+          nextX = patrolBounds.minX;
           dirRef.current = 1;
           setFacingLeft(false);
         }
@@ -122,7 +131,7 @@ export const TacticalPet: React.FC = () => {
     }, 190);
 
     return () => window.clearInterval(timer);
-  }, [pet?.enabled, pet?.mode, viewport.width, isDragging]);
+  }, [pet?.enabled, pet?.mode, patrolBounds.minX, patrolBounds.maxX, isDragging]);
 
   useEffect(() => {
     return () => {
@@ -135,7 +144,7 @@ export const TacticalPet: React.FC = () => {
 
   const defaultFloorY = Math.max(120, viewport.height - 134);
   const posY = pet.y > 0 ? clamp(pet.y, 20, viewport.height - 110) : defaultFloorY;
-  const posX = clamp(patrolX, 16, Math.max(24, viewport.width - 88));
+  const posX = clamp(patrolX, patrolBounds.minX, patrolBounds.maxX);
 
   const showQuickQuote = () => {
     const activeTasks = todos.filter((item) => item.status !== 'completed').length;
@@ -189,7 +198,6 @@ export const TacticalPet: React.FC = () => {
       }}
       className="group select-none flex flex-col items-center"
     >
-      {/* Tactical Speech Bubble */}
       {speechText && (
         <div
           data-testid="pet-speech-bubble"
@@ -200,14 +208,12 @@ export const TacticalPet: React.FC = () => {
         </div>
       )}
 
-      {/* Sleeping Zzz indicator */}
       {pose === 'sleep' && !speechText && (
         <div className="mb-0.5 font-label text-[10px] text-[#9BA3B0] tracking-widest">
           Zzz...
         </div>
       )}
 
-      {/* Draggable / Clickable Sprite */}
       <button
         type="button"
         {...(isLocked ? {} : attributes)}
@@ -226,7 +232,6 @@ export const TacticalPet: React.FC = () => {
         />
       </button>
 
-      {/* Compact RPG Status Plate (shown on hover or when not in clean wallpaper mode) */}
       {!settings.cleanWallpaperMode && (
         <div className="opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity duration-100 flex flex-col items-center gap-1 mt-0.5 bg-[#181B20] border-2 border-black pixel-shadow-sm px-2 py-1">
           <div className="flex items-center gap-1.5">

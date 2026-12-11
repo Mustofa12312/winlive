@@ -3,6 +3,7 @@ import { db } from '@/services/storage/db';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { applyLivelyProperty, registerLivelyBridge } from '@/services/lively/livelyBridge';
 import { computeDefaultWidgets } from '@/utils/layout';
+import { createSampleNotes, createSampleStickers } from '@/services/storage/seed';
 
 async function resetDbAndStore() {
   await db.transaction(
@@ -190,6 +191,25 @@ describe('Board Store & IndexedDB Persistence', () => {
       expect(cal.x + cal.width).toBeLessThan(todo.x);
       expect(todo.y + todo.height).toBeLessThan(reminders.y);
       expect(reminders.y + reminders.height).toBeLessThanOrEqual(vh - 70);
+
+      // Center sticky notes sit cleanly between Calendar and To-Do without overlapping
+      const notes = createSampleNotes(vw, vh, 'id');
+      for (const n of notes) {
+        expect(n.x).toBeGreaterThanOrEqual(cal.x + cal.width);
+        expect(n.x + n.width).toBeLessThanOrEqual(todo.x);
+        expect(n.y).toBeGreaterThanOrEqual(clock.y + clock.height);
+      }
+
+      // Stickers do not overlap CalendarWidget
+      const stickers = createSampleStickers(vw, vh);
+      for (const s of stickers) {
+        const overlapsCal =
+          s.x < cal.x + cal.width &&
+          s.x + 48 > cal.x &&
+          s.y < cal.y + cal.height &&
+          s.y + 48 > cal.y;
+        expect(overlapsCal).toBe(false);
+      }
     }
 
     const mobileWidgets = computeDefaultWidgets(390, 844);

@@ -76,7 +76,7 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
     enabled: true,
     type: 'dog',
     name: 'REX-01',
-    x: 160,
+    x: 640,
     y: 0,
     xp: 25,
     level: 1,
