@@ -18,11 +18,10 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('framer-motion')) return 'motion-vendor';
           if (id.includes('@dnd-kit')) return 'dnd-vendor';
           if (id.includes('dexie') || id.includes('zustand')) return 'storage-vendor';
-          if (id.includes('lucide-react') || id.includes('date-fns') || id.includes('react-hook-form')) {
-            return 'ui-vendor';
+          if (id.includes('date-fns') || id.includes('react-hook-form')) {
+            return 'utils-vendor';
           }
           return undefined;
         },

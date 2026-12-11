@@ -2,11 +2,11 @@ import type { BoardThemeId, Language } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 
 const BOARD_THEME_ORDER: BoardThemeId[] = [
-  'cream-cork',
-  'pastel-scrapbook',
-  'notebook-grid',
-  'matcha-desk',
-  'cozy-night',
+  'tactical-charcoal',
+  'olive-bunker',
+  'steel-command',
+  'amber-crt',
+  'stealth-obsidian',
 ];
 
 const LANGUAGE_ORDER: Language[] = ['id', 'en'];
@@ -27,13 +27,13 @@ export function applyLivelyProperty(name: string, val: unknown): void {
       if (theme) {
         store.updateSettings({
           boardTheme: theme,
-          darkMode: theme === 'cozy-night' ? true : store.settings.darkMode,
+          darkMode: true,
         });
       }
       break;
     }
     case 'darkMode': {
-      store.updateSettings({ darkMode: Boolean(val) });
+      store.updateSettings({ darkMode: true });
       break;
     }
     case 'userName': {
@@ -63,7 +63,7 @@ export function applyLivelyProperty(name: string, val: unknown): void {
     case 'widgetOpacity': {
       const num = typeof val === 'number' ? val : Number(val);
       if (!Number.isNaN(num)) {
-        store.updateSettings({ widgetOpacity: Math.max(65, Math.min(100, num)) });
+        store.updateSettings({ widgetOpacity: Math.max(75, Math.min(100, num)) });
       }
       break;
     }

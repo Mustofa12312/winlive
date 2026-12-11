@@ -1,36 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  CloudSun,
-  Download,
-  Eye,
-  EyeOff,
-  Globe,
-  HardDriveDownload,
-  Lock,
-  Moon,
-  Palette,
-  Plug,
-  RefreshCw,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-  Sun,
-  Upload,
-  X,
-} from 'lucide-react';
 import type { BoardThemeId, DecorationStyle, StickyNoteColor } from '@/types';
 import { useBoardStore, type BoardBackupPayload } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { NOTE_COLORS, NOTE_COLOR_KEYS } from '@/utils/colors';
 import { formatISODate } from '@/utils/date';
+import {
+  PixelCloseIcon,
+  PixelDownloadIcon,
+  PixelEyeIcon,
+  PixelEyeOffIcon,
+  PixelLockIcon,
+  PixelPaletteIcon,
+  PixelResetIcon,
+  PixelShieldIcon,
+  PixelUploadIcon,
+} from '@/components/ui/PixelIcons';
 
 const BOARD_THEMES: { id: BoardThemeId; swatch: string }[] = [
-  { id: 'cream-cork', swatch: '#FFF8EC' },
-  { id: 'pastel-scrapbook', swatch: '#FCE5EE' },
-  { id: 'notebook-grid', swatch: '#FFFDF7' },
-  { id: 'matcha-desk', swatch: '#E9F2DE' },
-  { id: 'cozy-night', swatch: '#2B231E' },
+  { id: 'tactical-charcoal', swatch: '#121417' },
+  { id: 'olive-bunker', swatch: '#2D3A14' },
+  { id: 'steel-command', swatch: '#2B4C7E' },
+  { id: 'amber-crt', swatch: '#822700' },
+  { id: 'stealth-obsidian', swatch: '#0A0C0E' },
 ];
 
 type SettingsTab = 'appearance' | 'widgets' | 'backup' | 'integrations';
@@ -77,6 +68,8 @@ export const SettingsModal: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, setSettingsOpen]);
 
+  if (!isOpen) return null;
+
   const widgetLabel = (type: string) => {
     switch (type) {
       case 'clock':
@@ -110,7 +103,7 @@ export const SettingsModal: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `cute-digital-board-backup-${formatISODate(new Date())}.json`;
+    link.download = `tactical-pixel-hud-backup-${formatISODate(new Date())}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -131,510 +124,475 @@ export const SettingsModal: React.FC = () => {
   };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/35 backdrop-blur-xs p-4"
-          onClick={() => setSettingsOpen(false)}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 8 }}
-            transition={{ duration: 0.18 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t.settings.title}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[86vh] rounded-3xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] text-[var(--cdb-brown-dark)] shadow-2xl flex flex-col overflow-hidden"
+    <div
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/75 p-4"
+      onClick={() => setSettingsOpen(false)}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.settings.title}
+        onClick={(e) => e.stopPropagation()}
+        className="pixel-window w-full max-w-2xl max-h-[86vh] border-2 border-black bg-[#252A33] text-[#E2E6EC] flex flex-col overflow-hidden"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 py-3 bg-[#2F3642] border-b-2 border-black">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 bg-[#D9531E] border-2 border-black flex items-center justify-center">
+              <PixelPaletteIcon className="w-4 h-4 text-[#121417]" />
+            </div>
+            <div>
+              <h2 className="font-headline text-[12px] text-[#E2E6EC]">
+                {t.settings.title}
+              </h2>
+              <p className="font-body text-[17px] text-[#9BA3B0] leading-none mt-1">
+                {t.settings.subtitle}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(false)}
+            aria-label={t.settings.close}
+            className="pixel-bevel-btn p-1.5 bg-[#1E2229] border-2 border-black text-[#E2E6EC] hover:text-[#E04F44]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-[var(--cdb-cream)] border-b border-[var(--cdb-border)]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-2xl bg-[var(--cdb-pink)] flex items-center justify-center border border-[var(--cdb-border)]">
-                  <Palette className="w-5 h-5" />
+            <PixelCloseIcon className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex items-center gap-1.5 px-4 pt-3 pb-2 border-b-2 border-black bg-[#1E2229] overflow-x-auto">
+          {(
+            [
+              { id: 'appearance', label: t.settings.tabAppearance },
+              { id: 'widgets', label: t.settings.tabWidgets },
+              { id: 'backup', label: t.settings.tabBackup },
+              { id: 'integrations', label: t.settings.tabIntegrations },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 font-label text-[10px] border-2 ${
+                activeTab === tab.id
+                  ? 'pixel-shadow-sm bg-[#D9531E] text-[#121417] border-black'
+                  : 'bg-[#252A33] text-[#9BA3B0] border-[#4E5766] hover:text-[#E2E6EC]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 overflow-y-auto pixel-scroll p-5 space-y-5">
+          {activeTab === 'appearance' && (
+            <>
+              {/* Board Themes */}
+              <section>
+                <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
+                  {t.settings.boardTheme}
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {BOARD_THEMES.map((theme) => {
+                    const active = settings.boardTheme === theme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => updateSettings({ boardTheme: theme.id })}
+                        className={`p-2.5 border-2 text-left flex items-center gap-2.5 ${
+                          active
+                            ? 'border-[#D9531E] bg-[#1E2229] pixel-shadow-sm'
+                            : 'border-black bg-[#181B20] hover:bg-[#1E2229]'
+                        }`}
+                      >
+                        <span
+                          className="w-6 h-6 border-2 border-black shrink-0"
+                          style={{ backgroundColor: theme.swatch }}
+                        />
+                        <span className="font-label text-[10px] text-[#E2E6EC] leading-tight">
+                          {t.settings.themes[theme.id]}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* HUD Overlay Pattern */}
+              <section>
+                <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
+                  {t.settings.customBackground}
+                </h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {(
+                    [
+                      { id: 'none', label: t.settings.bgNone },
+                      { id: 'tactical-scanlines', label: t.settings.bgScanlines },
+                      { id: 'radar-grid', label: t.settings.bgRadar },
+                    ] as const
+                  ).map((bg) => (
+                    <button
+                      key={bg.id}
+                      type="button"
+                      onClick={() => updateSettings({ customBackgroundId: bg.id })}
+                      className={`py-2 px-2.5 border-2 font-label text-[10px] ${
+                        (settings.customBackgroundId ?? 'none') === bg.id
+                          ? 'bg-[#2B4C7E] text-[#EEF4FF] border-black pixel-shadow-sm'
+                          : 'bg-[#1E2229] text-[#9BA3B0] border-black hover:text-[#E2E6EC]'
+                      }`}
+                    >
+                      {bg.label}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Callsign, Weather & Language */}
+              <section className="grid sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1.5">
+                    {t.settings.userName}
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.userName}
+                    maxLength={24}
+                    onChange={(e) => updateSettings({ userName: e.target.value })}
+                    className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+                  />
                 </div>
                 <div>
-                  <h2 className="font-display text-lg font-semibold leading-tight">
-                    {t.settings.title}
-                  </h2>
-                  <p className="text-xs text-[var(--cdb-brown-muted)]">{t.settings.subtitle}</p>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1.5">
+                    {t.settings.weatherCity}
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.weatherCity}
+                    maxLength={40}
+                    onChange={(e) => updateSettings({ weatherCity: e.target.value })}
+                    className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+                  />
                 </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(false)}
-                aria-label={t.settings.close}
-                className="p-2 rounded-full hover:bg-black/5"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Tabs */}
-            <div className="flex items-center gap-1.5 px-6 pt-3 pb-2 border-b border-[var(--cdb-border)] bg-[var(--cdb-cream)]/50 overflow-x-auto">
-              {(
-                [
-                  { id: 'appearance', label: t.settings.tabAppearance },
-                  { id: 'widgets', label: t.settings.tabWidgets },
-                  { id: 'backup', label: t.settings.tabBackup },
-                  { id: 'integrations', label: t.settings.tabIntegrations },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-colors border ${
-                    activeTab === tab.id
-                      ? 'bg-[var(--cdb-pink)] border-[var(--cdb-brown-dark)]/30 text-[var(--cdb-brown-dark)]'
-                      : 'bg-[var(--cdb-white)] border-[var(--cdb-border)] text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)]'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Tab Content */}
-            <div className="flex-1 overflow-y-auto cute-scroll p-6 space-y-5 text-sm">
-              {activeTab === 'appearance' && (
-                <>
-                  {/* Board Themes */}
-                  <section>
-                    <h3 className="font-display font-semibold mb-2.5 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-amber-500" />
-                      {t.settings.boardTheme}
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {BOARD_THEMES.map((theme) => {
-                        const active = settings.boardTheme === theme.id;
-                        return (
-                          <button
-                            key={theme.id}
-                            type="button"
-                            onClick={() =>
-                              updateSettings({
-                                boardTheme: theme.id,
-                                darkMode: theme.id === 'cozy-night' ? true : settings.darkMode,
-                              })
-                            }
-                            className={`p-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${
-                              active
-                                ? 'border-[var(--cdb-brown-dark)] ring-2 ring-[var(--cdb-pink)] bg-[var(--cdb-cream)]'
-                                : 'border-[var(--cdb-border)] hover:bg-[var(--cdb-cream)]/60'
-                            }`}
-                          >
-                            <span
-                              className="w-7 h-7 rounded-xl border border-black/15 shrink-0"
-                              style={{ backgroundColor: theme.swatch }}
-                            />
-                            <span className="text-xs font-bold leading-tight">
-                              {t.settings.themes[theme.id]}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-
-                  {/* Custom Background Overlay */}
-                  <section>
-                    <h3 className="text-xs font-bold mb-2">{t.settings.customBackground}</h3>
-                    <div className="grid grid-cols-3 gap-2">
-                      {(
-                        [
-                          { id: 'none', label: t.settings.bgNone },
-                          { id: 'pastel-waves', label: t.settings.bgWaves },
-                          { id: 'gingham-cream', label: t.settings.bgGingham },
-                        ] as const
-                      ).map((bg) => (
-                        <button
-                          key={bg.id}
-                          type="button"
-                          onClick={() => updateSettings({ customBackgroundId: bg.id })}
-                          className={`py-2 px-3 rounded-xl border text-xs font-bold ${
-                            (settings.customBackgroundId ?? 'none') === bg.id
-                              ? 'bg-[var(--cdb-blue)] border-[var(--cdb-brown-dark)]/40'
-                              : 'bg-[var(--cdb-cream)] border-[var(--cdb-border)]'
-                          }`}
-                        >
-                          {bg.label}
-                        </button>
-                      ))}
-                    </div>
-                  </section>
-
-                  {/* Name, Language & Weather City */}
-                  <section className="grid sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block font-bold text-xs mb-1.5">
-                        {t.settings.userName}
-                      </label>
-                      <input
-                        type="text"
-                        value={settings.userName}
-                        maxLength={24}
-                        onChange={(e) => updateSettings({ userName: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs font-semibold outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-xs mb-1.5 flex items-center gap-1">
-                        <CloudSun className="w-3.5 h-3.5" />
-                        {t.settings.weatherCity}
-                      </label>
-                      <input
-                        type="text"
-                        value={settings.weatherCity}
-                        maxLength={40}
-                        onChange={(e) => updateSettings({ weatherCity: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs font-semibold outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-xs mb-1.5 flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5" />
-                        {t.settings.language}
-                      </label>
-                      <div className="grid grid-cols-2 gap-1.5">
-                        {(['id', 'en'] as const).map((lang) => (
-                          <button
-                            key={lang}
-                            type="button"
-                            onClick={() => updateSettings({ language: lang })}
-                            className={`py-2 px-2 rounded-xl border text-xs font-bold transition-colors ${
-                              settings.language === lang
-                                ? 'bg-[var(--cdb-blue)] border-[var(--cdb-brown-dark)]/40'
-                                : 'bg-[var(--cdb-cream)] border-[var(--cdb-border)]'
-                            }`}
-                          >
-                            {lang === 'id' ? 'Indonesia' : 'English'}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Appearance Toggles */}
-                  <section className="grid sm:grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => updateSettings({ darkMode: !settings.darkMode })}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]"
-                    >
-                      <span className="flex items-center gap-2 text-xs font-bold">
-                        {settings.darkMode ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-                        {t.settings.darkMode}
-                      </span>
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
-                          settings.darkMode
-                            ? 'bg-indigo-500 text-white'
-                            : 'bg-[var(--cdb-white)] border border-[var(--cdb-border)]'
-                        }`}
-                      >
-                        {settings.darkMode ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => updateSettings({ weatherEnabled: !settings.weatherEnabled })}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]"
-                    >
-                      <span className="text-xs font-bold">{t.settings.weatherEnabled}</span>
-                      <span className="text-xs font-extrabold">
-                        {settings.weatherEnabled ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => updateSettings({ snapToGrid: !settings.snapToGrid })}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]"
-                    >
-                      <span className="text-xs font-bold">{t.settings.snapToGrid}</span>
-                      <span className="text-xs font-extrabold">
-                        {settings.snapToGrid ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => updateSettings({ boardLocked: !settings.boardLocked })}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]"
-                    >
-                      <span className="flex items-center gap-1.5 text-xs font-bold">
-                        <Lock className="w-3.5 h-3.5" />
-                        {t.settings.boardLocked}
-                      </span>
-                      <span className="text-xs font-extrabold">
-                        {settings.boardLocked ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => updateSettings({ clock24h: !settings.clock24h })}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]"
-                    >
-                      <span className="text-xs font-bold">{t.settings.clock24h}</span>
-                      <span className="text-xs font-extrabold">
-                        {settings.clock24h ? '24h' : '12h'}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => updateSettings({ showSeconds: !settings.showSeconds })}
-                      className="flex items-center justify-between px-4 py-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]"
-                    >
-                      <span className="text-xs font-bold">{t.settings.showSeconds}</span>
-                      <span className="text-xs font-extrabold">
-                        {settings.showSeconds ? 'ON' : 'OFF'}
-                      </span>
-                    </button>
-                  </section>
-
-                  {/* Opacity & Decorations */}
-                  <section className="grid sm:grid-cols-2 gap-4">
-                    <div className="p-3.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]">
-                      <div className="flex justify-between text-xs font-bold mb-2">
-                        <span>{t.settings.widgetOpacity}</span>
-                        <span>{settings.widgetOpacity}%</span>
-                      </div>
-                      <input
-                        type="range"
-                        min={65}
-                        max={100}
-                        step={1}
-                        value={settings.widgetOpacity}
-                        onChange={(e) => updateSettings({ widgetOpacity: Number(e.target.value) })}
-                        className="w-full accent-[var(--cdb-brown-dark)]"
-                      />
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]">
-                      <span className="block text-xs font-bold mb-2">
-                        {t.settings.decorations}
-                      </span>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {(['full', 'minimal', 'none'] as DecorationStyle[]).map((style) => (
-                          <button
-                            key={style}
-                            type="button"
-                            onClick={() =>
-                              updateSettings({
-                                decorationStyle: style,
-                                showDecorations: style !== 'none',
-                              })
-                            }
-                            className={`py-1.5 rounded-xl text-[11px] font-bold border ${
-                              settings.decorationStyle === style
-                                ? 'bg-[var(--cdb-pink)] border-[var(--cdb-brown-dark)]/40'
-                                : 'bg-[var(--cdb-white)] border-[var(--cdb-border)]'
-                            }`}
-                          >
-                            {t.settings.decorationStyle[style]}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-
-                  {/* Default Sticky Note Color */}
-                  <section>
-                    <h3 className="text-xs font-bold mb-2">{t.settings.defaultNoteColor}</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {NOTE_COLOR_KEYS.map((colorKey: StickyNoteColor) => (
-                        <button
-                          key={colorKey}
-                          type="button"
-                          onClick={() => updateSettings({ defaultNoteColor: colorKey })}
-                          className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold transition-all ${
-                            settings.defaultNoteColor === colorKey
-                              ? 'border-[var(--cdb-brown-dark)] ring-2 ring-[var(--cdb-pink)]'
-                              : 'border-[var(--cdb-border)]'
-                          }`}
-                          style={{
-                            backgroundColor: settings.darkMode
-                              ? NOTE_COLORS[colorKey].bgDark
-                              : NOTE_COLORS[colorKey].bg,
-                          }}
-                        >
-                          <span
-                            className="w-3 h-3 rounded-full border border-black/15"
-                            style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
-                          />
-                          {t.notes.colorNames[colorKey]}
-                        </button>
-                      ))}
-                    </div>
-                  </section>
-                </>
-              )}
-
-              {activeTab === 'widgets' && (
-                <section className="space-y-4">
-                  <h3 className="text-xs font-bold">{t.settings.widgetVisibility}</h3>
-                  <div className="grid sm:grid-cols-2 gap-2">
-                    {widgets.map((w) => (
+                <div>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1.5">
+                    {t.settings.language}
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(['id', 'en'] as const).map((lang) => (
                       <button
-                        key={w.id}
+                        key={lang}
                         type="button"
-                        onClick={() => toggleWidgetVisibility(w.id)}
-                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-colors ${
-                          w.visible
-                            ? 'bg-[var(--cdb-green)]/70 border-[var(--cdb-border)]'
-                            : 'bg-[var(--cdb-cream)]/60 border-[var(--cdb-border)] opacity-70'
+                        onClick={() => updateSettings({ language: lang })}
+                        className={`py-2 px-2 border-2 font-label text-[10px] ${
+                          settings.language === lang
+                            ? 'bg-[#2B4C7E] text-[#EEF4FF] border-black pixel-shadow-sm'
+                            : 'bg-[#1E2229] text-[#9BA3B0] border-black'
                         }`}
                       >
-                        <span>{widgetLabel(w.type)}</span>
-                        {w.visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                        {lang === 'id' ? 'Indonesia' : 'English'}
                       </button>
                     ))}
                   </div>
-                  <div className="pt-2 border-t border-[var(--cdb-border)]">
-                    <button
-                      type="button"
-                      onClick={() => resetAllLayouts()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--cdb-blue)] hover:brightness-95 text-xs font-extrabold"
-                    >
-                      <RotateCcw className="w-3.5 h-3.5" />
-                      {t.settings.resetAllLayout}
-                    </button>
+                </div>
+              </section>
+
+              {/* Toggles */}
+              <section className="grid sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ weatherEnabled: !settings.weatherEnabled })}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="font-label text-[10px]">{t.settings.weatherEnabled}</span>
+                  <span className="font-label text-[10px] text-[#E09F3E]">
+                    {settings.weatherEnabled ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ snapToGrid: !settings.snapToGrid })}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="font-label text-[10px]">{t.settings.snapToGrid}</span>
+                  <span className="font-label text-[10px] text-[#E09F3E]">
+                    {settings.snapToGrid ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ boardLocked: !settings.boardLocked })}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-label text-[10px]">
+                    <PixelLockIcon className="w-3.5 h-3.5" />
+                    {t.settings.boardLocked}
+                  </span>
+                  <span className="font-label text-[10px] text-[#E09F3E]">
+                    {settings.boardLocked ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ clock24h: !settings.clock24h })}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="font-label text-[10px]">{t.settings.clock24h}</span>
+                  <span className="font-label text-[10px] text-[#E09F3E]">
+                    {settings.clock24h ? '24H' : '12H'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => updateSettings({ showSeconds: !settings.showSeconds })}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="font-label text-[10px]">{t.settings.showSeconds}</span>
+                  <span className="font-label text-[10px] text-[#E09F3E]">
+                    {settings.showSeconds ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+              </section>
+
+              {/* Opacity & Decorations */}
+              <section className="grid sm:grid-cols-2 gap-3">
+                <div className="p-3 border-2 border-black bg-[#1E2229]">
+                  <div className="flex justify-between font-label text-[10px] mb-2">
+                    <span>{t.settings.widgetOpacity}</span>
+                    <span className="text-[#E09F3E]">{settings.widgetOpacity}%</span>
                   </div>
-                </section>
-              )}
+                  <input
+                    type="range"
+                    min={75}
+                    max={100}
+                    step={1}
+                    value={settings.widgetOpacity}
+                    onChange={(e) => updateSettings({ widgetOpacity: Number(e.target.value) })}
+                    className="w-full accent-[#D9531E]"
+                  />
+                </div>
 
-              {activeTab === 'backup' && (
-                <section className="space-y-4">
-                  <div className="p-4 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] space-y-3">
-                    <div className="flex items-center gap-2 font-bold text-xs">
-                      <HardDriveDownload className="w-4 h-4" />
-                      <span>Local-First IndexedDB Backup</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
+                <div className="p-3 border-2 border-black bg-[#1E2229]">
+                  <span className="block font-label text-[10px] mb-2">
+                    {t.settings.decorations}
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(['full', 'minimal', 'none'] as DecorationStyle[]).map((style) => (
                       <button
+                        key={style}
                         type="button"
-                        onClick={handleExport}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--cdb-green)] hover:brightness-95 text-xs font-extrabold border border-[var(--cdb-border)]"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        {t.settings.exportBackup}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--cdb-blue)] hover:brightness-95 text-xs font-extrabold border border-[var(--cdb-border)]"
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        {t.settings.importBackup}
-                      </button>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="application/json,.json"
-                        onChange={(e) => void handleImportFile(e)}
-                        className="hidden"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => void restoreSampleData()}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--cdb-white)] border border-[var(--cdb-border)] hover:bg-[var(--cdb-pink)]/60 text-xs font-bold"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        {t.settings.resetSampleData}
-                      </button>
-                    </div>
-                    {backupMessage && (
-                      <p
-                        className={`text-xs font-bold ${
-                          backupMessage.type === 'ok' ? 'text-emerald-700' : 'text-rose-600'
+                        onClick={() =>
+                          updateSettings({
+                            decorationStyle: style,
+                            showDecorations: style !== 'none',
+                          })
+                        }
+                        className={`py-1 font-label text-[9px] border-2 ${
+                          settings.decorationStyle === style
+                            ? 'bg-[#D9531E] text-[#121417] border-black'
+                            : 'bg-[#252A33] text-[#9BA3B0] border-black'
                         }`}
                       >
-                        {backupMessage.text}
-                      </p>
-                    )}
+                        {t.settings.decorationStyle[style]}
+                      </button>
+                    ))}
                   </div>
-                </section>
-              )}
+                </div>
+              </section>
 
-              {activeTab === 'integrations' && (
-                <section className="space-y-4">
-                  <div className="flex items-start gap-2 p-3 rounded-2xl bg-[var(--cdb-yellow)]/65 border border-[var(--cdb-border)] text-xs">
-                    <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
-                    <p>{t.settings.integrationSecurityNote}</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div>
-                      <label className="block text-xs font-bold mb-1">
-                        {t.settings.googleClientId}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="1234567890-abc.apps.googleusercontent.com"
-                        value={googleClientDraft}
-                        onChange={(e) => setGoogleClientDraft(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold mb-1">
-                        {t.settings.githubUsername}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="octocat"
-                        value={githubDraft}
-                        onChange={(e) => setGithubDraft(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold mb-1">
-                        {t.settings.companionUrl}
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="http://localhost:4820"
-                        value={companionDraft}
-                        onChange={(e) => setCompanionDraft(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
-                      />
-                    </div>
+              {/* Default Plate Variant */}
+              <section>
+                <h3 className="font-label text-[10px] text-[#9BA3B0] mb-2">
+                  {t.settings.defaultNoteColor}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {NOTE_COLOR_KEYS.map((colorKey: StickyNoteColor) => (
                     <button
+                      key={colorKey}
                       type="button"
-                      onClick={() =>
-                        updateSettings({
-                          integrations: {
-                            ...settings.integrations,
-                            googleClientId: googleClientDraft.trim(),
-                            githubUsername: githubDraft.trim(),
-                            companionUrl: companionDraft.trim() || 'http://localhost:4820',
-                          },
-                        })
-                      }
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--cdb-green)] border border-[var(--cdb-border)] text-xs font-extrabold"
+                      onClick={() => updateSettings({ defaultNoteColor: colorKey })}
+                      className={`inline-flex items-center gap-2 px-2.5 py-1.5 border-2 font-label text-[10px] ${
+                        settings.defaultNoteColor === colorKey
+                          ? 'border-[#D9531E] bg-[#1E2229]'
+                          : 'border-black bg-[#181B20]'
+                      }`}
                     >
-                      <Plug className="w-3.5 h-3.5" />
-                      {t.settings.connectDemo}
+                      <span
+                        className="w-3 h-3 border border-black"
+                        style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
+                      />
+                      {t.notes.colorNames[colorKey]}
                     </button>
-                  </div>
-                </section>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+                  ))}
+                </div>
+              </section>
+            </>
+          )}
+
+          {activeTab === 'widgets' && (
+            <section className="space-y-4">
+              <h3 className="font-label text-[11px] text-[#E09F3E]">
+                {t.settings.widgetVisibility}
+              </h3>
+              <div className="grid sm:grid-cols-2 gap-2">
+                {widgets.map((w) => (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => toggleWidgetVisibility(w.id)}
+                    className={`flex items-center justify-between px-3 py-2.5 border-2 border-black font-label text-[10px] ${
+                      w.visible
+                        ? 'bg-[#4A5D23] text-[#F2F7E6]'
+                        : 'bg-[#1E2229] text-[#9BA3B0]'
+                    }`}
+                  >
+                    <span>{widgetLabel(w.type)}</span>
+                    {w.visible ? (
+                      <PixelEyeIcon className="w-3.5 h-3.5" />
+                    ) : (
+                      <PixelEyeOffIcon className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div className="pt-2 border-t-2 border-[#323844]">
+                <button
+                  type="button"
+                  onClick={() => resetAllLayouts()}
+                  className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[10px]"
+                >
+                  <PixelResetIcon className="w-3.5 h-3.5" />
+                  {t.settings.resetAllLayout}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'backup' && (
+            <section className="space-y-4">
+              <div className="p-4 border-2 border-black bg-[#1E2229] space-y-3">
+                <p className="font-label text-[11px] text-[#E09F3E]">
+                  LOCAL-FIRST INDEXEDDB BACKUP
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleExport}
+                    className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#4A5D23] text-[#F2F7E6] border-2 border-black font-label text-[10px]"
+                  >
+                    <PixelDownloadIcon className="w-3.5 h-3.5" />
+                    {t.settings.exportBackup}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[10px]"
+                  >
+                    <PixelUploadIcon className="w-3.5 h-3.5" />
+                    {t.settings.importBackup}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    onChange={(e) => void handleImportFile(e)}
+                    className="hidden"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => void restoreSampleData()}
+                    className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#2F3642] text-[#E2E6EC] border-2 border-black font-label text-[10px]"
+                  >
+                    <PixelResetIcon className="w-3.5 h-3.5" />
+                    {t.settings.resetSampleData}
+                  </button>
+                </div>
+                {backupMessage && (
+                  <p
+                    className={`font-label text-[10px] ${
+                      backupMessage.type === 'ok' ? 'text-[#6E9B3B]' : 'text-[#E04F44]'
+                    }`}
+                  >
+                    {backupMessage.text}
+                  </p>
+                )}
+              </div>
+            </section>
+          )}
+
+          {activeTab === 'integrations' && (
+            <section className="space-y-4">
+              <div className="flex items-start gap-2 p-3 bg-[#822700] border-2 border-black font-body text-[18px] text-[#FFDBCF]">
+                <PixelShieldIcon className="w-4 h-4 shrink-0 mt-1 text-[#E09F3E]" />
+                <p>{t.settings.integrationSecurityNote}</p>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
+                    {t.settings.googleClientId}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="1234567890-abc.apps.googleusercontent.com"
+                    value={googleClientDraft}
+                    onChange={(e) => setGoogleClientDraft(e.target.value)}
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
+                    {t.settings.githubUsername}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="octocat"
+                    value={githubDraft}
+                    onChange={(e) => setGithubDraft(e.target.value)}
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
+                    {t.settings.companionUrl}
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="http://localhost:4820"
+                    value={companionDraft}
+                    onChange={(e) => setCompanionDraft(e.target.value)}
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateSettings({
+                      integrations: {
+                        ...settings.integrations,
+                        googleClientId: googleClientDraft.trim(),
+                        githubUsername: githubDraft.trim(),
+                        companionUrl: companionDraft.trim() || 'http://localhost:4820',
+                      },
+                    })
+                  }
+                  className="pixel-bevel-btn px-4 py-2 bg-[#4A5D23] text-[#F2F7E6] border-2 border-black font-label text-[10px]"
+                >
+                  {t.settings.connectDemo}
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
+    </div>
   );
 };

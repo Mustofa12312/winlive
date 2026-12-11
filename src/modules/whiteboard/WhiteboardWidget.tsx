@@ -8,22 +8,19 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  GitBranch,
-  Link2,
-  PenTool,
-  RotateCcw,
-  StickyNote,
-  Trash2,
-  Type,
-  ZoomIn,
-  ZoomOut,
-} from 'lucide-react';
 import type { WhiteboardNode, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { NOTE_COLORS } from '@/utils/colors';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import {
+  PixelLinkIcon,
+  PixelPenToolIcon,
+  PixelResetIcon,
+  PixelTrashIcon,
+  PixelZoomInIcon,
+  PixelZoomOutIcon,
+} from '@/components/ui/PixelIcons';
 
 interface DraggableNodeProps {
   node: WhiteboardNode;
@@ -43,7 +40,6 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
   onDelete,
 }) => {
   const { t } = useTranslation();
-  const darkMode = useBoardStore((s) => s.settings.darkMode);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: node.id,
   });
@@ -53,15 +49,11 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
     position: 'absolute',
     left: node.x,
     top: node.y,
-    width: 150,
+    width: 156,
     zIndex: isDragging ? 40 : 10,
     transform: CSS.Translate.toString(transform),
-    backgroundColor:
-      node.kind === 'text'
-        ? 'var(--cdb-white)'
-        : darkMode
-          ? palette.bgDark
-          : palette.bg,
+    backgroundColor: node.kind === 'text' ? '#1E2229' : palette.cardBg,
+    color: palette.textColor,
   };
 
   return (
@@ -74,21 +66,17 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
           onSelectForConnect(node.id);
         }
       }}
-      className={`p-2 border shadow-sm group/node ${
-        node.kind === 'mind' ? 'rounded-full text-center px-3' : 'rounded-2xl'
-      } ${
-        isSelectedSource
-          ? 'ring-2 ring-rose-500 border-rose-400'
-          : 'border-[var(--cdb-border)]'
+      className={`p-2 border-2 pixel-shadow-sm group/node ${
+        isSelectedSource ? 'border-[#D9531E]' : 'border-black'
       }`}
     >
       <div className="flex items-center justify-between gap-1 mb-1">
         <span
           {...attributes}
           {...listeners}
-          className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--cdb-brown-muted)] cursor-grab active:cursor-grabbing flex-1"
+          className="font-label text-[9px] text-[#E09F3E] cursor-grab active:cursor-grabbing flex-1 uppercase"
         >
-          {node.kind}
+          [{node.kind}]
         </span>
         <button
           type="button"
@@ -97,18 +85,16 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
             onDelete(node.id);
           }}
           title={t.whiteboard.deleteNode}
-          className="p-0.5 rounded opacity-0 group-hover/node:opacity-100 hover:text-rose-600"
+          className="p-0.5 opacity-0 group-hover/node:opacity-100 hover:text-[#E04F44]"
         >
-          <Trash2 className="w-3 h-3" />
+          <PixelTrashIcon className="w-3 h-3" />
         </button>
       </div>
       <input
         type="text"
         value={node.text}
         onChange={(e) => onChangeText(node.id, e.target.value)}
-        className={`w-full bg-transparent text-xs font-bold outline-none ${
-          node.kind === 'mind' ? 'text-center' : ''
-        }`}
+        className="w-full bg-transparent font-body text-[18px] text-[#E2E6EC] outline-none"
       />
     </div>
   );
@@ -160,36 +146,34 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
     <WidgetContainer
       widget={widget}
       title={t.widgets.whiteboard}
-      headerBgClass="bg-[var(--cdb-cream)]"
-      tapeTone="blue"
-      icon={<PenTool className="w-4 h-4 text-[var(--cdb-brown-dark)]" />}
+      headerBgClass="bg-[#2F3642]"
+      headerTextClass="text-[#E2E6EC]"
+      ditherTone="steel"
+      icon={<PixelPenToolIcon className="w-4 h-4 text-[#E09F3E]" />}
     >
       <div className="flex-1 min-h-0 flex flex-col p-3 gap-2 overflow-hidden">
         {/* Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] font-bold">
-          <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => addWhiteboardNode('note', 'Sticky Ide')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--cdb-yellow)] border border-[var(--cdb-border)]"
+              onClick={() => addWhiteboardNode('note', 'Ops Note')}
+              className="pixel-bevel-btn px-2 py-1 bg-[#D9531E] text-[#121417] border-2 border-black font-label text-[10px]"
             >
-              <StickyNote className="w-3 h-3" />
               {t.whiteboard.addSticky}
             </button>
             <button
               type="button"
-              onClick={() => addWhiteboardNode('text', 'Text')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--cdb-blue)] border border-[var(--cdb-border)]"
+              onClick={() => addWhiteboardNode('text', 'Briefing')}
+              className="pixel-bevel-btn px-2 py-1 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[10px]"
             >
-              <Type className="w-3 h-3" />
               {t.whiteboard.addText}
             </button>
             <button
               type="button"
-              onClick={() => addWhiteboardNode('mind', 'Mind Node')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[var(--cdb-pink)] border border-[var(--cdb-border)]"
+              onClick={() => addWhiteboardNode('mind', 'Node')}
+              className="pixel-bevel-btn px-2 py-1 bg-[#4A5D23] text-[#F2F7E6] border-2 border-black font-label text-[10px]"
             >
-              <GitBranch className="w-3 h-3" />
               {t.whiteboard.addMindNode}
             </button>
             <button
@@ -198,18 +182,18 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
                 setConnectMode((v) => !v);
                 setConnectSourceId(null);
               }}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border border-[var(--cdb-border)] ${
-                connectMode ? 'bg-rose-200 text-rose-900' : 'bg-[var(--cdb-cream)]'
+              className={`pixel-bevel-btn inline-flex items-center gap-1 px-2 py-1 border-2 border-black font-label text-[10px] ${
+                connectMode ? 'bg-[#E09F3E] text-[#121417]' : 'bg-[#2F3642] text-[#E2E6EC]'
               }`}
             >
-              <Link2 className="w-3 h-3" />
+              <PixelLinkIcon className="w-3 h-3" />
               {t.whiteboard.connectNodes}
             </button>
             {whiteboard.edges.length > 0 && (
               <button
                 type="button"
                 onClick={clearWhiteboardEdges}
-                className="px-2 py-1 rounded-xl bg-[var(--cdb-cream)] border border-[var(--cdb-border)] text-[10px]"
+                className="px-2 py-1 bg-[#1E2229] border-2 border-black font-label text-[9px] text-[#9BA3B0] hover:text-[#E2E6EC]"
               >
                 {t.whiteboard.clearEdges}
               </button>
@@ -221,40 +205,40 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
               type="button"
               onClick={() => setWhiteboardZoom(whiteboard.zoom - 0.1)}
               title={t.whiteboard.zoomOut}
-              className="p-1 rounded-lg bg-[var(--cdb-cream)] border border-[var(--cdb-border)]"
+              className="p-1 bg-[#2F3642] border-2 border-black"
             >
-              <ZoomOut className="w-3.5 h-3.5" />
+              <PixelZoomOutIcon className="w-3.5 h-3.5" />
             </button>
-            <span className="min-w-[40px] text-center">
+            <span className="min-w-[40px] text-center font-label text-[10px]">
               {Math.round(whiteboard.zoom * 100)}%
             </span>
             <button
               type="button"
               onClick={() => setWhiteboardZoom(whiteboard.zoom + 0.1)}
               title={t.whiteboard.zoomIn}
-              className="p-1 rounded-lg bg-[var(--cdb-cream)] border border-[var(--cdb-border)]"
+              className="p-1 bg-[#2F3642] border-2 border-black"
             >
-              <ZoomIn className="w-3.5 h-3.5" />
+              <PixelZoomInIcon className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setWhiteboardZoom(1)}
               title={t.whiteboard.resetZoom}
-              className="p-1 rounded-lg bg-[var(--cdb-cream)] border border-[var(--cdb-border)]"
+              className="p-1 bg-[#2F3642] border-2 border-black"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <PixelResetIcon className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
         {connectMode && (
-          <p className="text-[11px] font-bold text-rose-600 dark:text-rose-300 px-1">
+          <p className="font-label text-[10px] text-[#E09F3E] px-1">
             {t.whiteboard.connectingHint}
           </p>
         )}
 
         {/* Canvas */}
-        <div className="flex-1 min-h-0 relative overflow-auto cute-scroll rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)]/80">
+        <div className="flex-1 min-h-0 relative overflow-auto pixel-scroll border-2 border-black bg-[#121417]">
           <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
             <div
               style={{
@@ -269,6 +253,7 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
                 width="900"
                 height="600"
                 className="pointer-events-none absolute inset-0 z-[1]"
+                shapeRendering="crispEdges"
               >
                 {whiteboard.edges.map((edge) => {
                   const from = whiteboard.nodes.find((n) => n.id === edge.fromId);
@@ -277,14 +262,13 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
                   return (
                     <line
                       key={edge.id}
-                      x1={from.x + 75}
-                      y1={from.y + 32}
-                      x2={to.x + 75}
-                      y2={to.y + 32}
-                      stroke="var(--cdb-brown)"
-                      strokeWidth="2.2"
-                      strokeDasharray="5 4"
-                      strokeOpacity="0.65"
+                      x1={from.x + 78}
+                      y1={from.y + 30}
+                      x2={to.x + 78}
+                      y2={to.y + 30}
+                      stroke="#D9531E"
+                      strokeWidth="2"
+                      strokeDasharray="4 4"
                     />
                   );
                 })}

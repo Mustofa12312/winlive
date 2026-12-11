@@ -21,14 +21,11 @@ export const App: React.FC = () => {
 
   if (!hydrated) {
     const cached = readCachedThemeFromLocalStorage();
-    const themeClass = `board-theme-${cached?.boardTheme ?? 'cream-cork'}`;
-    const darkClass = cached?.darkMode ? 'dark-board' : '';
+    const themeClass = `board-theme-${cached?.boardTheme ?? 'tactical-charcoal'}`;
     return (
-      <div
-        className={`w-screen h-screen flex items-center justify-center ${themeClass} ${darkClass}`}
-      >
-        <div className="px-6 py-3 rounded-full bg-[var(--cdb-white)]/90 border border-[var(--cdb-border)] shadow-md text-sm font-bold text-[var(--cdb-brown-dark)]">
-          Cute Digital Board...
+      <div className={`w-screen h-screen flex items-center justify-center ${themeClass}`}>
+        <div className="pixel-window px-6 py-3 bg-[#252A33] border-2 border-black font-label text-[12px] text-[#E09F3E]">
+          BOOTING TACTICAL PIXEL HUD...
         </div>
       </div>
     );

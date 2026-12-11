@@ -1,24 +1,20 @@
 import React, { useState } from 'react';
-import {
-  Calendar,
-  Code2,
-  ExternalLink,
-  FolderGit2,
-  Globe,
-  Info,
-  Music,
-  Plus,
-  Rocket,
-  Search,
-  Settings,
-  Trash2,
-} from 'lucide-react';
 import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS } from '@/utils/colors';
 import { createId } from '@/utils/id';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import {
+  PixelCalendarIcon,
+  PixelCodeIcon,
+  PixelGithubIcon,
+  PixelGlobeIcon,
+  PixelMusicIcon,
+  PixelPlusIcon,
+  PixelRocketIcon,
+  PixelSearchIcon,
+  PixelTrashIcon,
+} from '@/components/ui/PixelIcons';
 
 const PROTOCOL_PRESETS = [
   { label: 'VS Code', url: 'vscode://', icon: 'code', color: 'blue' as const },
@@ -30,19 +26,17 @@ const PROTOCOL_PRESETS = [
 function renderIcon(name: string) {
   switch (name) {
     case 'search':
-      return <Search className="w-4 h-4" />;
+      return <PixelSearchIcon className="w-4 h-4" />;
     case 'calendar':
-      return <Calendar className="w-4 h-4" />;
+      return <PixelCalendarIcon className="w-4 h-4" />;
     case 'github':
-      return <FolderGit2 className="w-4 h-4" />;
+      return <PixelGithubIcon className="w-4 h-4" />;
     case 'music':
-      return <Music className="w-4 h-4" />;
+      return <PixelMusicIcon className="w-4 h-4 text-[#D9531E]" />;
     case 'code':
-      return <Code2 className="w-4 h-4" />;
-    case 'settings':
-      return <Settings className="w-4 h-4" />;
+      return <PixelCodeIcon className="w-4 h-4 text-[#D6E3FF]" />;
     default:
-      return <Globe className="w-4 h-4" />;
+      return <PixelGlobeIcon className="w-4 h-4" />;
   }
 }
 
@@ -92,54 +86,47 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
     <WidgetContainer
       widget={widget}
       title={t.launcher.title}
-      headerBgClass="bg-[var(--cdb-pink)]"
-      tapeTone="pink"
-      icon={<Rocket className="w-4 h-4 text-[var(--cdb-brown-dark)]" />}
+      headerBgClass="bg-[#822700]"
+      headerTextClass="text-[#FFDBCF]"
+      ditherTone="orange"
+      icon={<PixelRocketIcon className="w-4 h-4 text-[#E09F3E]" />}
     >
-      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-y-auto cute-scroll">
+      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-y-auto pixel-scroll">
         <div className="grid grid-cols-2 gap-2">
-          {settings.shortcuts.map((sc) => {
-            const palette = NOTE_COLORS[sc.color] ?? NOTE_COLORS.blue;
-            return (
-              <div
-                key={sc.id}
-                className="group/sc flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-2xl border border-[var(--cdb-border)]"
-                style={{
-                  backgroundColor: settings.darkMode ? palette.bgDark : palette.bg,
-                }}
+          {settings.shortcuts.map((sc) => (
+            <div
+              key={sc.id}
+              className="group/sc flex items-center justify-between gap-1.5 px-2.5 py-2 border-2 border-black bg-[#1E2229] pixel-shadow-sm"
+            >
+              <a
+                href={sc.url}
+                target={sc.url.startsWith('http') ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 min-w-0 flex-1 font-label text-[10px] text-[#E2E6EC] hover:text-[#E09F3E]"
               >
-                <a
-                  href={sc.url}
-                  target={sc.url.startsWith('http') ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 min-w-0 flex-1 text-xs font-extrabold hover:underline"
-                >
-                  {renderIcon(sc.icon)}
-                  <span className="truncate">{sc.label}</span>
-                  <ExternalLink className="w-3 h-3 opacity-50 shrink-0" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateSettings({
-                      shortcuts: settings.shortcuts.filter((s) => s.id !== sc.id),
-                    })
-                  }
-                  className="p-1 rounded-lg opacity-0 group-hover/sc:opacity-100 hover:bg-rose-500/20 text-rose-700"
-                >
-                  <Trash2 className="w-3 h-3" />
-                </button>
-              </div>
-            );
-          })}
+                {renderIcon(sc.icon)}
+                <span className="truncate">{sc.label}</span>
+              </a>
+              <button
+                type="button"
+                onClick={() =>
+                  updateSettings({
+                    shortcuts: settings.shortcuts.filter((s) => s.id !== sc.id),
+                  })
+                }
+                className="p-0.5 opacity-0 group-hover/sc:opacity-100 hover:text-[#E04F44]"
+              >
+                <PixelTrashIcon className="w-3 h-3" />
+              </button>
+            </div>
+          ))}
         </div>
 
-        {/* Presets */}
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--cdb-brown-muted)] mb-1">
+          <p className="font-label text-[9px] text-[#9BA3B0] uppercase mb-1">
             {t.launcher.protocolPresets}
           </p>
-          <div className="flex flex-wrap gap-1">
+          <div className="flex flex-wrap gap-1.5">
             {PROTOCOL_PRESETS.map((preset) => (
               <button
                 key={preset.label}
@@ -147,7 +134,7 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
                 onClick={() =>
                   addShortcut(preset.label, preset.url, preset.icon, preset.color)
                 }
-                className="px-2 py-1 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)] text-[11px] font-bold hover:brightness-95"
+                className="pixel-bevel-btn px-2 py-1 bg-[#2F3642] border-2 border-black font-label text-[9px] text-[#E2E6EC]"
               >
                 + {preset.label}
               </button>
@@ -155,34 +142,32 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
           </div>
         </div>
 
-        {/* Add form */}
         <form onSubmit={handleSubmit} className="flex items-center gap-1.5">
           <input
             type="text"
             placeholder={t.dock.shortcutName}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-24 px-2 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
+            className="pixel-inset w-24 px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none"
           />
           <input
             type="text"
             placeholder="https://... / vscode://"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            className="flex-1 min-w-0 px-2 py-1 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
+            className="pixel-inset flex-1 min-w-0 px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none"
           />
           <button
             type="submit"
-            className="p-1.5 rounded-xl bg-[var(--cdb-blue)] border border-[var(--cdb-border)]"
+            className="pixel-bevel-btn p-1.5 bg-[#D9531E] text-[#121417] border-2 border-black"
             title={t.launcher.addShortcut}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <PixelPlusIcon className="w-3.5 h-3.5" />
           </button>
         </form>
 
-        <div className="flex items-start gap-1.5 p-2 rounded-xl bg-[var(--cdb-cream)]/80 border border-[var(--cdb-border)] text-[10px] text-[var(--cdb-brown-muted)]">
-          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-          <span>{t.launcher.companionNote}</span>
+        <div className="p-2 bg-[#1E2229] border-2 border-black font-body text-[16px] text-[#9BA3B0] leading-tight">
+          {t.launcher.companionNote}
         </div>
       </div>
     </WidgetContainer>

@@ -1,20 +1,18 @@
-# Cute Digital Board — Interactive Desktop Wallpaper for Windows
+# Tactical Pixel HUD — Interactive Desktop Wallpaper for Windows
 
-**Cute Digital Board** adalah aplikasi wallpaper interaktif berbasis React + TypeScript + Vite yang dirancang untuk berjalan di Windows 10/11 melalui **Lively Wallpaper** (atau langsung di browser modern).
+**Tactical Pixel HUD** adalah aplikasi wallpaper interaktif bergaya 16-bit RPG & tactical field terminal untuk Windows 10/11 melalui **Lively Wallpaper** (atau browser modern).
 
-Menggabungkan estetika *corkboard*, *scrapbook pastel*, *sticky notes*, *local calendar*, *to-do list*, *Kanban board*, dan *digital whiteboard* dalam satu ruang kerja desktop pribadi yang ringan, *local-first*, dan tetap berfungsi tanpa koneksi internet.
+Mengacu pada design system [ui/tactical_pixel_hud_design_system.md](./ui/tactical_pixel_hud_design_system.md) dan referensi visual [ui/tampiln.html](./ui/tampiln.html), seluruh antarmuka menggunakan sudut tajam `0px`, palet dark charcoal (`#121417`) dengan aksen *burnt orange* (`#D9531E`), *olive drab* (`#4A5D23`), dan *steel blue* (`#2B4C7E`), tipografi pixel (`Press Start 2P`, `Silkscreen`, `VT323`) yang dibundel offline, serta ikon SVG pixel-art `shape-rendering="crispEdges"`.
 
 ## Fitur Utama
 
-- **Cute Digital Board Background & Dark Mode**: 5 tema papan (*Cream Corkboard*, *Pastel Scrapbook*, *Study Grid Paper*, *Matcha Desk*, *Cozy Night*) dengan dukungan Dark Mode penuh, pola latar tambahan, *snap-to-grid* visual, *washi tape*, dan *pushpin*.
-- **Digital Clock, Greeting & Weather**: Jam digital real-time (24 jam / 12 jam), tanggal lokal (Indonesia/English), sapaan otomatis dengan nama yang dapat diedit, cuaca kota (Open-Meteo + cache offline), serta ringkasan tugas/agenda/catatan hari ini.
-- **Local Calendar & Timeline**: Tampilan Bulan, Minggu, dan *Day Timeline* per jam; buat/edit/hapus jadwal kegiatan lengkap dengan warna, rentang waktu, dan **notifikasi toast pengingat aktif**.
-- **Digital Sticky Notes & Interactive Stickers**: Catatan tempel bebas dengan *auto-save* indikator, 6 warna pastel, pilihan tempelan (*washi tape* / *pushpin*), duplikat, *pin/unpin*, *drag & drop*, *resize* sudut, *Notes Index* pencarian, serta **stiker lucu interaktif** yang dapat digeser di papan.
-- **To-Do List & Reminders**: Tambah/edit/hapus tugas, status (`Pending`, `In Progress`, `Completed`), prioritas, kategori, tenggat waktu, filter status & kategori, *drag-and-drop reorder*, *daily progress bar*, dan widget *Reminders & Focus*.
-- **Kanban Board & Digital Whiteboard**: Papan Kanban 5 kolom (`Backlog`, `To Do`, `In Progress`, `Review`, `Done`) dengan *drag & drop*, serta Whiteboard ide dengan sticky ide, kotak teks, mind map node, garis penghubung, dan zoom.
-- **App Launcher & System Monitor**: Pintasan cepat web & URI protocol (`vscode://`, `ms-settings:`) serta monitor koneksi jaringan, core CPU, kuota storage lokal, dan baterai via Web APIs.
-- **Lock Board, Clean Mode & Backup JSON**: Kunci tata letak agar widget tidak tergeser saat klik desktop, mode bersih tanpa dock, serta ekspor/impor backup JSON penuh.
-- **Integrasi Lively Wallpaper**: Tersedia `LivelyInfo.json`, `LivelyProperties.json`, path aset relatif (`base: './'`), serta `window.livelyPropertyListener` di `src/services/lively/livelyBridge.ts`.
+- **Tactical HUD Background**: 5 tema pixel grid (*Tactical Charcoal*, *Olive Bunker*, *Steel Command*, *Amber CRT*, *Stealth Obsidian*), overlay *CRT Scanlines* / *Radar Crosshair*, strip *pixel dithering*, serta 3D bevel window dengan hard pixel shadow `4px 4px 0px #000000`.
+- **Jam & Sapaan + Cuaca**: Jam digital pixel real-time, tanggal lokal, sapaan dengan nama komandan yang bisa diedit, badge cuaca Open-Meteo (cache offline), dan status misi harian.
+- **Kalender & Agenda + Timeline Harian**: Tampilan *Bulan*, *Minggu*, dan *Hari* (*Hourly Timeline*), tambah/edit/hapus jadwal beserta pengingat aktif (*toast alert*).
+- **Tactical Sticky Notes & Ikon HUD**: Kartu metal plate / clipboard / quest log yang dapat digeser, diubah ukurannya, disematkan (`DISEMATKAN`), diganti strip dither-nya, diduplikasi, dan disimpan otomatis ke IndexedDB; ditambah ikon stiker pixel-art (*Tank*, *Kopi Taktis*, *Radar*, *Perisai*, *Pedang*, *Medali*).
+- **Daftar Tugas & Pengingat**: Segmented pixel progress bar, filter status & kategori, prioritas, tenggat waktu, *drag-and-drop reorder*, serta panel *Pengingat & Fokus*.
+- **Modul Lanjutan**: Papan Kanban 5 kolom, Whiteboard Taktis + Mind Map, Peluncur Pintasan Web/URI, Monitor Sistem & Jaringan, Mode Kunci HUD, Mode Bersih, dan Ekspor/Impor Backup JSON.
+- **Integrasi Lively Wallpaper**: Tersedia `LivelyInfo.json`, `LivelyProperties.json`, path relatif (`base: './'`), serta `window.livelyPropertyListener`.
 
 ## Menjalankan & Verifikasi
 
@@ -25,5 +23,3 @@ npm run typecheck # Periksa tipe TypeScript
 npm test          # Jalankan pengujian Vitest
 npm run build     # Build produksi ke folder dist/ untuk Lively Wallpaper
 ```
-
-Lihat panduan pemasangan Lively Wallpaper di [docs/LIVELY_INTEGRATION.md](./docs/LIVELY_INTEGRATION.md).

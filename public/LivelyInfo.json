@@ -1,10 +1,10 @@
 {
   "AppVersion": "1.0.0.0",
-  "Title": "Cute Digital Board",
+  "Title": "Tactical Pixel HUD",
   "Thumbnail": "assets/thumbnail.png",
   "Preview": "assets/thumbnail.png",
-  "Desc": "Interactive cute pastel corkboard & digital workspace wallpaper for Windows 10/11 with sticky notes, calendar, to-do list, and customizable widgets.",
-  "Author": "Cute Digital Board",
+  "Desc": "16-bit RPG & Tactical Pixel HUD interactive productivity wallpaper for Windows 10/11 with pixel art icons, sticky notes, calendar, to-do list, Kanban, and whiteboard.",
+  "Author": "Tactical Pixel HUD",
   "License": "MIT",
   "Contact": "",
   "Type": 1,

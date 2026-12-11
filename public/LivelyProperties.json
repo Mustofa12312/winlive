@@ -2,24 +2,19 @@
   "boardTheme": {
     "type": "dropdown",
     "value": 0,
-    "text": "Tema Papan / Board Theme",
+    "text": "Tema HUD / Pixel Grid Theme",
     "items": [
-      "Cream Corkboard",
-      "Pastel Scrapbook",
-      "Grid Study Paper",
-      "Matcha Desk",
-      "Cozy Night"
+      "Tactical Charcoal",
+      "Olive Bunker",
+      "Steel Command",
+      "Amber CRT",
+      "Stealth Obsidian"
     ]
-  },
-  "darkMode": {
-    "type": "checkbox",
-    "value": false,
-    "text": "Mode Gelap / Dark Mode"
   },
   "userName": {
     "type": "textbox",
     "value": "Sahabat",
-    "text": "Nama Sapaan / Greeting Name"
+    "text": "Nama Komandan / Greeting Name"
   },
   "weatherCity": {
     "type": "textbox",
@@ -34,20 +29,20 @@
   "showDecorations": {
     "type": "checkbox",
     "value": true,
-    "text": "Tampilkan Stiker & Washi Tape / Show Stickers"
+    "text": "Tampilkan Dither & Ikon Pixel / Show Pixel Accents"
   },
   "boardLocked": {
     "type": "checkbox",
     "value": false,
-    "text": "Kunci Tata Letak / Lock Board Layout"
+    "text": "Kunci Tata Letak HUD / Lock HUD Layout"
   },
   "widgetOpacity": {
     "type": "slider",
-    "min": 65,
+    "min": 75,
     "max": 100,
     "step": 5,
-    "value": 96,
-    "text": "Opasitas Widget / Widget Opacity (%)"
+    "value": 100,
+    "text": "Opasitas Panel HUD / Panel Opacity (%)"
   },
   "language": {
     "type": "dropdown",
@@ -60,6 +55,6 @@
   },
   "resetLayout": {
     "type": "button",
-    "text": "Reset Posisi Widget / Reset Layout"
+    "text": "Reset Posisi Modul / Reset HUD Layout"
   }
 }

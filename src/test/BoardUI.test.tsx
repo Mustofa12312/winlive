@@ -5,7 +5,7 @@ import App from '@/app/App';
 import { db } from '@/services/storage/db';
 import { useBoardStore } from '@/stores/useBoardStore';
 
-describe('Cute Digital Board UI Integration', () => {
+describe('Tactical Pixel HUD UI Integration', () => {
   beforeEach(async () => {
     await db.transaction(
       'rw',
@@ -45,7 +45,7 @@ describe('Cute Digital Board UI Integration', () => {
     });
   });
 
-  it('renders core widgets, timeline, Kanban/Whiteboard toggles, and settings tabs', async () => {
+  it('renders Tactical Pixel HUD modules, supports CRUD, Kanban toggle, Lock Mode, and Theme switching', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -63,21 +63,21 @@ describe('Cute Digital Board UI Integration', () => {
     await user.click(screen.getByTestId('dock-add-note'));
     expect(useBoardStore.getState().notes.length).toBe(initialNotes + 1);
     const titleInputs = screen.getAllByPlaceholderText('Judul catatan...');
-    await user.type(titleInputs[titleInputs.length - 1], 'Catatan Baru MVP');
+    await user.type(titleInputs[titleInputs.length - 1], 'Mission Note');
     expect(
-      useBoardStore.getState().notes.some((n) => n.title === 'Catatan Baru MVP')
+      useBoardStore.getState().notes.some((n) => n.title === 'Mission Note')
     ).toBe(true);
 
     // Add a new todo task and toggle completion
     const taskInput = screen.getByPlaceholderText('Tambah tugas baru...');
-    await user.type(taskInput, 'Uji fitur to-do MVP');
-    await user.click(screen.getByRole('button', { name: 'Tambah' }));
-    expect(screen.getByText('Uji fitur to-do MVP')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Uji fitur to-do MVP' }));
+    await user.type(taskInput, 'Deploy Tactical HUD');
+    await user.click(screen.getByRole('button', { name: '+ Tambah' }));
+    expect(screen.getByText('Deploy Tactical HUD')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Deploy Tactical HUD' }));
     expect(
       useBoardStore
         .getState()
-        .todos.find((item) => item.title === 'Uji fitur to-do MVP')?.status
+        .todos.find((item) => item.title === 'Deploy Tactical HUD')?.status
     ).toBe('completed');
 
     // Switch Calendar to Day timeline view
@@ -96,16 +96,16 @@ describe('Cute Digital Board UI Integration', () => {
     await user.click(screen.getByTestId('dock-lock-board'));
     expect(useBoardStore.getState().settings.boardLocked).toBe(true);
 
-    // Open Theme Settings Modal and switch language to English & theme to Dark Mode
+    // Open Tactical HUD Settings Modal and switch language + theme
     await user.click(screen.getByTestId('dock-open-settings'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'English' }));
     await waitFor(() => {
-      expect(screen.getByText('Customize & Settings')).toBeInTheDocument();
+      expect(screen.getByText('Tactical HUD Settings')).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole('button', { name: 'Matcha Pastel Desk' }));
-    expect(useBoardStore.getState().settings.boardTheme).toBe('matcha-desk');
+    await user.click(screen.getByRole('button', { name: 'Olive Bunker' }));
+    expect(useBoardStore.getState().settings.boardTheme).toBe('olive-bunker');
   });
 });

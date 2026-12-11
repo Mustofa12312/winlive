@@ -9,32 +9,30 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Calendar,
-  Kanban,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
 import type { KanbanCard, KanbanColumnId, TodoPriority, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import {
+  PixelArrowLeftIcon,
+  PixelArrowRightIcon,
+  PixelCloseIcon,
+  PixelKanbanIcon,
+  PixelTrashIcon,
+} from '@/components/ui/PixelIcons';
 
-const COLUMNS: { id: KanbanColumnId; bg: string }[] = [
-  { id: 'backlog', bg: 'bg-[var(--cdb-cream)]' },
-  { id: 'todo', bg: 'bg-[var(--cdb-blue)]/55' },
-  { id: 'in_progress', bg: 'bg-[var(--cdb-yellow)]/60' },
-  { id: 'review', bg: 'bg-[var(--cdb-pink)]/55' },
-  { id: 'done', bg: 'bg-[var(--cdb-green)]/65' },
+const COLUMNS: { id: KanbanColumnId; headerBg: string; headerText: string }[] = [
+  { id: 'backlog', headerBg: 'bg-[#2F3642]', headerText: 'text-[#E2E6EC]' },
+  { id: 'todo', headerBg: 'bg-[#2B4C7E]', headerText: 'text-[#EEF4FF]' },
+  { id: 'in_progress', headerBg: 'bg-[#822700]', headerText: 'text-[#FFDBCF]' },
+  { id: 'review', headerBg: 'bg-[#E09F3E]', headerText: 'text-[#121417]' },
+  { id: 'done', headerBg: 'bg-[#4A5D23]', headerText: 'text-[#F2F7E6]' },
 ];
 
 const PRIORITY_STYLE: Record<TodoPriority, string> = {
-  high: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-200',
-  medium: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
-  low: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200',
+  high: 'bg-[#D9531E] text-[#121417]',
+  medium: 'bg-[#2B4C7E] text-[#EEF4FF]',
+  low: 'bg-[#2D3A14] text-[#D4ECA2]',
 };
 
 interface DraggableKanbanCardProps {
@@ -57,7 +55,7 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
 
   const style: React.CSSProperties = {
     transform: CSS.Translate.toString(transform),
-    opacity: isDragging ? 0.65 : 1,
+    opacity: isDragging ? 0.7 : 1,
   };
 
   return (
@@ -66,10 +64,10 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
       style={style}
       {...attributes}
       {...listeners}
-      className="rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] p-2 shadow-xs cursor-grab active:cursor-grabbing group/card"
+      className="border-2 border-black bg-[#1E2229] pixel-shadow-sm p-2 cursor-grab active:cursor-grabbing group/card"
     >
       <div className="flex items-start justify-between gap-1">
-        <p className="text-xs font-bold leading-snug text-[var(--cdb-brown-dark)] break-words">
+        <p className="font-body text-[18px] leading-tight text-[#E2E6EC] break-words">
           {card.title}
         </p>
         <button
@@ -77,35 +75,36 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
           onPointerDown={(e) => e.stopPropagation()}
           onClick={() => onDelete(card.id)}
           title={t.kanban.deleteCard}
-          className="p-0.5 rounded opacity-0 group-hover/card:opacity-100 hover:bg-rose-500/15 text-rose-600 shrink-0"
+          className="p-0.5 opacity-0 group-hover/card:opacity-100 hover:text-[#E04F44] shrink-0"
         >
-          <Trash2 className="w-3 h-3" />
+          <PixelTrashIcon className="w-3 h-3" />
         </button>
       </div>
       {card.description && (
-        <p className="text-[11px] text-[var(--cdb-brown-muted)] mt-1 line-clamp-2">
+        <p className="font-body text-[16px] text-[#9BA3B0] mt-1 line-clamp-2 leading-tight">
           {card.description}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-1 mt-2">
         <div className="flex flex-wrap items-center gap-1">
           <span
-            className={`text-[10px] font-extrabold px-1.5 rounded-full ${PRIORITY_STYLE[card.priority]}`}
+            className={`font-label text-[9px] px-1.5 py-0.5 border border-black ${
+              PRIORITY_STYLE[card.priority]
+            }`}
           >
             {t.todo.priorities[card.priority]}
           </span>
-          <span className="text-[10px] font-bold px-1.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)]">
+          <span className="font-label text-[9px] px-1.5 py-0.5 bg-[#2F3642] text-[#E2E6EC] border border-black">
             {card.category}
           </span>
           {card.deadline && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] text-[var(--cdb-brown-muted)]">
-              <Calendar className="w-2.5 h-2.5" />
+            <span className="font-label text-[9px] text-[#9BA3B0] tabular-nums">
               {card.deadline}
             </span>
           )}
         </div>
         <div
-          className="flex items-center gap-0.5 opacity-70 group-hover/card:opacity-100"
+          className="flex items-center gap-0.5"
           onPointerDown={(e) => e.stopPropagation()}
         >
           {columnIndex > 0 && (
@@ -113,9 +112,9 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
               type="button"
               onClick={() => onMove(card.id, COLUMNS[columnIndex - 1].id)}
               title={t.kanban.moveLeft}
-              className="p-0.5 rounded hover:bg-black/10"
+              className="p-0.5 bg-[#2F3642] border border-black hover:bg-[#3A4250]"
             >
-              <ArrowLeft className="w-3 h-3" />
+              <PixelArrowLeftIcon className="w-3 h-3" />
             </button>
           )}
           {columnIndex < COLUMNS.length - 1 && (
@@ -123,9 +122,9 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
               type="button"
               onClick={() => onMove(card.id, COLUMNS[columnIndex + 1].id)}
               title={t.kanban.moveRight}
-              className="p-0.5 rounded hover:bg-black/10"
+              className="p-0.5 bg-[#2F3642] border border-black hover:bg-[#3A4250]"
             >
-              <ArrowRight className="w-3 h-3" />
+              <PixelArrowRightIcon className="w-3 h-3" />
             </button>
           )}
         </div>
@@ -136,7 +135,8 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
 
 interface DroppableColumnProps {
   colId: KanbanColumnId;
-  bgClass: string;
+  headerBg: string;
+  headerText: string;
   title: string;
   cards: KanbanCard[];
   colIndex: number;
@@ -146,7 +146,8 @@ interface DroppableColumnProps {
 
 const DroppableColumn: React.FC<DroppableColumnProps> = ({
   colId,
-  bgClass,
+  headerBg,
+  headerText,
   title,
   cards,
   colIndex,
@@ -159,21 +160,21 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
   return (
     <div
       ref={setNodeRef}
-      className={`min-w-[170px] flex-1 rounded-2xl border p-2 flex flex-col gap-2 transition-colors ${bgClass} ${
-        isOver ? 'border-[var(--cdb-brown-dark)] ring-2 ring-[var(--cdb-pink)]' : 'border-[var(--cdb-border)]'
+      className={`min-w-[175px] flex-1 border-2 flex flex-col bg-[#181B20] ${
+        isOver ? 'border-[#D9531E]' : 'border-black'
       }`}
     >
-      <div className="flex items-center justify-between px-1">
-        <span className="font-display text-xs font-semibold text-[var(--cdb-brown-dark)]">
-          {title}
-        </span>
-        <span className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-[var(--cdb-white)] border border-[var(--cdb-border)]">
+      <div
+        className={`flex items-center justify-between px-2 py-1.5 border-b-2 border-black ${headerBg} ${headerText}`}
+      >
+        <span className="font-label text-[10px] font-bold">{title}</span>
+        <span className="font-label text-[10px] px-1.5 bg-[#121417] text-[#E2E6EC] border border-black">
           {cards.length}
         </span>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto cute-scroll space-y-1.5 pr-0.5">
+      <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll space-y-2 p-2">
         {cards.length === 0 ? (
-          <p className="text-[11px] text-center text-[var(--cdb-brown-muted)] py-4">
+          <p className="font-body text-[17px] text-center text-[#9BA3B0] py-4">
             {t.kanban.emptyColumn}
           </p>
         ) : (
@@ -241,9 +242,10 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
     <WidgetContainer
       widget={widget}
       title={t.widgets.kanban}
-      headerBgClass="bg-[var(--cdb-lavender)]"
-      tapeTone="pink"
-      icon={<Kanban className="w-4 h-4 text-[var(--cdb-brown-dark)]" />}
+      headerBgClass="bg-[#2B4C7E]"
+      headerTextClass="text-[#EEF4FF]"
+      ditherTone="blue"
+      icon={<PixelKanbanIcon className="w-4 h-4 text-[#EEF4FF]" />}
       headerActions={
         <button
           type="button"
@@ -251,10 +253,9 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
             e.stopPropagation();
             setIsAdding((v) => !v);
           }}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/75 dark:bg-black/25 hover:bg-white text-[11px] font-bold"
+          className="pixel-bevel-btn px-2 py-0.5 bg-[#D9531E] text-[#121417] border-2 border-black font-label text-[10px]"
         >
-          <Plus className="w-3 h-3" />
-          <span className="hidden sm:inline">{t.kanban.addCard}</span>
+          {t.kanban.addCard}
         </button>
       }
     >
@@ -262,26 +263,26 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
         {isAdding && (
           <form
             onSubmit={handleCreate}
-            className="rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-cream)] p-2.5 flex flex-wrap items-center gap-2 text-xs"
+            className="border-2 border-black bg-[#1E2229] p-2.5 flex flex-wrap items-center gap-2"
           >
             <input
               type="text"
               placeholder={t.kanban.cardTitle}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] outline-none"
+              className="pixel-inset flex-1 min-w-[160px] px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
             />
             <input
               type="text"
               placeholder={t.kanban.description}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)] outline-none"
+              className="pixel-inset flex-1 min-w-[140px] px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
             />
             <select
               value={column}
               onChange={(e) => setColumn(e.target.value as KanbanColumnId)}
-              className="px-2 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]"
+              className="px-2 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
             >
               {COLUMNS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -292,7 +293,7 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as TodoPriority)}
-              className="px-2 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]"
+              className="px-2 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
             >
               <option value="low">{t.todo.priorities.low}</option>
               <option value="medium">{t.todo.priorities.medium}</option>
@@ -301,7 +302,7 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="px-2 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]"
+              className="px-2 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
             >
               {t.todo.categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -313,31 +314,32 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="px-2 py-1.5 rounded-xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]"
+              className="px-2 py-1 border-2 border-black bg-[#121417] font-label text-[10px] text-[#E2E6EC]"
             />
             <button
               type="submit"
-              className="px-3 py-1.5 rounded-xl bg-[var(--cdb-green)] font-extrabold"
+              className="pixel-bevel-btn px-3 py-1 bg-[#4A5D23] text-[#F2F7E6] border-2 border-black font-label text-[10px]"
             >
               {t.calendar.save}
             </button>
             <button
               type="button"
               onClick={() => setIsAdding(false)}
-              className="p-1.5 rounded-xl hover:bg-black/5"
+              className="p-1 border-2 border-black bg-[#2F3642]"
             >
-              <X className="w-3.5 h-3.5" />
+              <PixelCloseIcon className="w-3.5 h-3.5" />
             </button>
           </form>
         )}
 
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-          <div className="flex-1 min-h-0 flex gap-2 overflow-x-auto cute-scroll pb-1">
+          <div className="flex-1 min-h-0 flex gap-2 overflow-x-auto pixel-scroll pb-1">
             {COLUMNS.map((col, index) => (
               <DroppableColumn
                 key={col.id}
                 colId={col.id}
-                bgClass={col.bg}
+                headerBg={col.headerBg}
+                headerText={col.headerText}
                 title={t.kanban.columns[col.id]}
                 cards={kanbanCards.filter((c) => c.column === col.id)}
                 colIndex={index}

@@ -48,11 +48,12 @@ describe('Board Store & IndexedDB Persistence', () => {
     await resetDbAndStore();
   });
 
-  it('hydrates sample data on first run and persists across re-hydration', async () => {
+  it('hydrates Tactical Pixel HUD sample data and persists across re-hydration', async () => {
     await useBoardStore.getState().hydrate(1920, 1080);
 
     const initialState = useBoardStore.getState();
     expect(initialState.hydrated).toBe(true);
+    expect(initialState.settings.boardTheme).toBe('tactical-charcoal');
     expect(initialState.notes.length).toBeGreaterThanOrEqual(3);
     expect(initialState.todos.length).toBeGreaterThanOrEqual(3);
     expect(initialState.events.length).toBeGreaterThanOrEqual(3);
@@ -119,11 +120,10 @@ describe('Board Store & IndexedDB Persistence', () => {
     expect(calAfter.width).toBe(calBefore.width);
   });
 
-  it('supports Todo CRUD, reorder, Kanban cards, Whiteboard nodes, and Stickers', async () => {
+  it('supports Todo CRUD, reorder, Kanban cards, Whiteboard nodes, and Pixel Stickers', async () => {
     await useBoardStore.getState().hydrate(1366, 768);
     const store = useBoardStore.getState();
 
-    // Todo reorder
     const firstId = store.todos[0].id;
     const secondId = store.todos[1].id;
     store.reorderTodos(firstId, secondId);
@@ -132,7 +132,6 @@ describe('Board Store & IndexedDB Persistence', () => {
     );
     expect(reordered[0].id).toBe(secondId);
 
-    // Kanban move
     const card = store.addKanbanCard({
       title: 'Test Kanban',
       priority: 'high',
@@ -144,15 +143,13 @@ describe('Board Store & IndexedDB Persistence', () => {
       useBoardStore.getState().kanbanCards.find((c) => c.id === card.id)?.column
     ).toBe('done');
 
-    // Whiteboard node & zoom
     const prevNodes = useBoardStore.getState().whiteboard.nodes.length;
     useBoardStore.getState().addWhiteboardNode('mind', 'New Idea');
     useBoardStore.getState().setWhiteboardZoom(1.2);
     expect(useBoardStore.getState().whiteboard.nodes.length).toBe(prevNodes + 1);
     expect(useBoardStore.getState().whiteboard.zoom).toBe(1.2);
 
-    // Stickers
-    const stk = useBoardStore.getState().addSticker('cat');
+    const stk = useBoardStore.getState().addSticker('shield');
     useBoardStore.getState().moveSticker(stk.id, 300, 260);
     expect(
       useBoardStore.getState().stickers.find((s) => s.id === stk.id)?.x
@@ -195,7 +192,6 @@ describe('Board Store & IndexedDB Persistence', () => {
       expect(reminders.y + reminders.height).toBeLessThanOrEqual(vh - 70);
     }
 
-    // Narrow / split-screen (< 1024px)
     const mobileWidgets = computeDefaultWidgets(390, 844);
     const mCal = mobileWidgets.find((w) => w.type === 'calendar')!;
     const mTodo = mobileWidgets.find((w) => w.type === 'todo')!;
@@ -203,18 +199,18 @@ describe('Board Store & IndexedDB Persistence', () => {
     expect(mTodo.y).toBeGreaterThanOrEqual(mCal.y + mCal.height);
   });
 
-  it('applies Lively Wallpaper property updates including boardLocked and weatherCity', async () => {
+  it('applies Lively Wallpaper property updates for Tactical HUD themes and lock mode', async () => {
     await useBoardStore.getState().hydrate(1920, 1080);
     const cleanup = registerLivelyBridge();
 
-    applyLivelyProperty('boardTheme', 3);
+    applyLivelyProperty('boardTheme', 2);
     applyLivelyProperty('userName', 'Mustofa');
     applyLivelyProperty('weatherCity', 'Bandung');
     applyLivelyProperty('boardLocked', true);
     applyLivelyProperty('language', 1);
 
     const settings = useBoardStore.getState().settings;
-    expect(settings.boardTheme).toBe('matcha-desk');
+    expect(settings.boardTheme).toBe('steel-command');
     expect(settings.userName).toBe('Mustofa');
     expect(settings.weatherCity).toBe('Bandung');
     expect(settings.boardLocked).toBe(true);

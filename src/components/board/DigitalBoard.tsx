@@ -6,7 +6,6 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { Plus, Sparkles } from 'lucide-react';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { ClockWidget } from '@/modules/clock/ClockWidget';
@@ -20,6 +19,7 @@ import { LauncherWidget } from '@/modules/launcher/LauncherWidget';
 import { SystemMonitorWidget } from '@/modules/system-monitor/SystemMonitorWidget';
 import { StickyNoteCard } from '@/modules/notes/StickyNoteCard';
 import { SettingsModal } from '@/modules/settings/SettingsModal';
+import { PixelPlusIcon, PixelTargetIcon } from '@/components/ui/PixelIcons';
 import { BoardDecorations } from './BoardDecorations';
 import { BoardDock } from './BoardDock';
 import { BoardStickerItem } from './BoardStickerItem';
@@ -91,47 +91,46 @@ export const DigitalBoard: React.FC = () => {
   };
 
   const themeClass = `board-theme-${settings.boardTheme}`;
-  const darkClass = settings.darkMode ? 'dark-board' : '';
 
   return (
     <main
       data-testid="digital-board-root"
-      className={`relative w-screen h-screen overflow-hidden transition-colors duration-300 ${themeClass} ${darkClass}`}
+      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${themeClass}`}
     >
       <BoardDecorations />
       <ReminderToastLayer />
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-        {/* Interactive Draggable Stickers */}
+        {/* Interactive Draggable Pixel Stickers */}
         {stickers.map((sticker) => (
           <BoardStickerItem key={sticker.id} sticker={sticker} />
         ))}
 
-        {/* Free-floating Digital Sticky Notes */}
+        {/* Tactical Metal-Plate Sticky Notes */}
         {notes.map((note) => (
           <StickyNoteCard key={note.id} note={note} />
         ))}
 
         {/* Empty notes callout */}
         {notes.length === 0 && !settings.cleanWallpaperMode && (
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[2] max-w-xs text-center p-5 rounded-3xl border-2 border-dashed border-[var(--cdb-border)] bg-[var(--cdb-white)]/75 backdrop-blur-xs">
-            <Sparkles className="w-6 h-6 text-amber-500 mx-auto mb-1.5" />
-            <p className="font-display text-sm font-semibold">{t.notes.emptyTitle}</p>
-            <p className="text-xs text-[var(--cdb-brown-muted)] mt-1 mb-3">
+          <div className="pixel-window absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[2] max-w-xs text-center p-5 border-2 border-black bg-[#252A33]">
+            <PixelTargetIcon className="w-6 h-6 text-[#D9531E] mx-auto mb-2" />
+            <p className="font-headline text-[11px] text-[#E09F3E]">{t.notes.emptyTitle}</p>
+            <p className="font-body text-[18px] text-[#9BA3B0] mt-1 mb-3">
               {t.notes.emptyHint}
             </p>
             <button
               type="button"
               onClick={() => addNote()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--cdb-pink)] text-xs font-extrabold border border-[var(--cdb-border)]"
+              className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#D9531E] text-[#121417] font-label text-[10px] border-2 border-black"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <PixelPlusIcon className="w-3.5 h-3.5" />
               {t.notes.newNote}
             </button>
           </div>
         )}
 
-        {/* Modular Draggable & Resizable Widgets */}
+        {/* Modular Draggable & Resizable Tactical Windows */}
         {widgets.map(renderWidget)}
       </DndContext>
 
