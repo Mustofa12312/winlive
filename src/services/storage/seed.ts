@@ -10,7 +10,7 @@ import type {
   WhiteboardState,
 } from '@/types';
 import { formatISODate } from '@/utils/date';
-import { clamp, computeDefaultWidgets } from '@/utils/layout';
+import { clamp, computeDefaultWidgets, getDesktopBoardFrame } from '@/utils/layout';
 import { cacheThemeToLocalStorage, db } from './db';
 
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
@@ -90,12 +90,14 @@ export function createSampleStickers(
 ): BoardSticker[] {
   const vw = Math.max(360, viewportWidth);
   const vh = Math.max(540, viewportHeight);
+  const hasWideMargins = vw >= 1380;
+
   return [
     {
       id: 'stk-tank',
       stickerId: 'tank',
       x: 16,
-      y: 14,
+      y: 16,
       scale: 1,
       rotation: 0,
       zIndex: 3,
@@ -103,8 +105,8 @@ export function createSampleStickers(
     {
       id: 'stk-coffee',
       stickerId: 'coffee',
-      x: Math.max(24, vw - 86),
-      y: 14,
+      x: Math.max(24, vw - 76),
+      y: 16,
       scale: 1,
       rotation: 0,
       zIndex: 3,
@@ -112,8 +114,8 @@ export function createSampleStickers(
     {
       id: 'stk-radar',
       stickerId: 'radar',
-      x: 18,
-      y: Math.max(120, vh - 144),
+      x: hasWideMargins ? 24 : Math.round(vw * 0.28),
+      y: hasWideMargins ? Math.max(140, vh - 120) : Math.max(140, vh - 138),
       scale: 0.9,
       rotation: 0,
       zIndex: 3,
@@ -155,18 +157,17 @@ export function createSampleNotes(
     ];
   }
 
-  const pad = 24;
-  const leftW = clamp(Math.round(vw * 0.245), 310, 410);
-  const rightW = clamp(Math.round(vw * 0.245), 310, 410);
-  const centerX = pad + leftW + 24;
-  const centerW = Math.max(320, vw - pad - rightW - 24 - centerX);
-  const headerH = clamp(Math.round(vh * 0.135), 112, 146);
-  const topY = 18 + headerH + 22;
+  const { centerX, centerW } = getDesktopBoardFrame(vw);
+  const contentTop = 18 + 116 + 20;
+  const availableH = Math.max(420, vh - contentTop - 84);
 
-  const noteW = clamp(Math.round(centerW * 0.45), 220, 290);
-  const noteH = clamp(Math.round((vh - topY - 100) * 0.45), 185, 235);
-  const col2X = centerX + Math.min(noteW + 22, Math.max(180, centerW - noteW - 12));
-  const row2Y = topY + Math.min(noteH + 20, Math.max(180, vh - topY - 110 - noteH));
+  const gap = 20;
+  const noteW = Math.floor((centerW - gap) / 2);
+  const noteH = clamp(Math.round((availableH - 135) * 0.48), 186, 224);
+  const row2Y = contentTop + 8 + noteH + 20;
+  const note3W = Math.min(Math.round(centerW * 0.76), 470);
+  const note3X = centerX + Math.round((centerW - note3W) / 2);
+  const note3H = clamp(Math.round((availableH - 135) * 0.42), 160, 195);
 
   if (language === 'en') {
     return [
@@ -176,8 +177,8 @@ export function createSampleNotes(
         content:
           'Drag notes or widgets anywhere, resize from corners, and click text to edit. Auto-saved locally!',
         color: 'pink',
-        x: centerX + 6,
-        y: topY + 6,
+        x: centerX,
+        y: contentTop + 8,
         width: noteW,
         height: noteH,
         createdAt: now,
@@ -193,8 +194,8 @@ export function createSampleNotes(
         content:
           '- Organize command deck\n- Hydrate / brew black coffee\n- Check weekly focus targets',
         color: 'blue',
-        x: col2X,
-        y: topY + 18,
+        x: centerX + noteW + gap,
+        y: contentTop + 8,
         width: noteW,
         height: noteH,
         createdAt: now,
@@ -210,10 +211,10 @@ export function createSampleNotes(
         content:
           'Small consistent progress today beats grand delayed plans every single time.',
         color: 'green',
-        x: centerX + Math.round(centerW * 0.14),
+        x: note3X,
         y: row2Y,
-        width: Math.min(noteW + 40, centerW - 24),
-        height: Math.max(175, noteH - 15),
+        width: note3W,
+        height: note3H,
         createdAt: now,
         updatedAt: now,
         pinned: false,
@@ -231,8 +232,8 @@ export function createSampleNotes(
       content:
         'Geser catatan atau widget ke mana saja, tarik sudut untuk ubah ukuran, dan klik teks untuk mengedit. Tersimpan otomatis!',
       color: 'pink',
-      x: centerX + 6,
-      y: topY + 6,
+      x: centerX,
+      y: contentTop + 8,
       width: noteW,
       height: noteH,
       createdAt: now,
@@ -248,8 +249,8 @@ export function createSampleNotes(
       content:
         '- Rapikan meja kerja digital\n- Minum air putih / kopi hangat\n- Cek jadwal fokus minggu ini',
       color: 'blue',
-      x: col2X,
-      y: topY + 18,
+      x: centerX + noteW + gap,
+      y: contentTop + 8,
       width: noteW,
       height: noteH,
       createdAt: now,
@@ -265,10 +266,10 @@ export function createSampleNotes(
       content:
         'Langkah kecil yang konsisten hari ini jauh lebih berarti daripada rencana besar yang tertunda.',
       color: 'green',
-      x: centerX + Math.round(centerW * 0.14),
+      x: note3X,
       y: row2Y,
-      width: Math.min(noteW + 40, centerW - 24),
-      height: Math.max(175, noteH - 15),
+      width: note3W,
+      height: note3H,
       createdAt: now,
       updatedAt: now,
       pinned: false,

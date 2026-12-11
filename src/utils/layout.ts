@@ -11,6 +11,20 @@ export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(val, max));
 }
 
+export function getDesktopBoardFrame(viewportWidth: number) {
+  const vw = Math.max(1024, viewportWidth);
+  const boardW = Math.min(1440, vw - 48);
+  const boardLeft = Math.round((vw - boardW) / 2);
+  const leftW = clamp(Math.round(boardW * 0.24), 300, 344);
+  const rightW = clamp(Math.round(boardW * 0.245), 310, 356);
+  const colGap = 24;
+  const centerX = boardLeft + leftW + colGap;
+  const rightX = boardLeft + boardW - rightW;
+  const centerW = Math.max(320, rightX - colGap - centerX);
+
+  return { vw, boardW, boardLeft, leftW, rightW, colGap, centerX, rightX, centerW };
+}
+
 export function clampWidgetToViewport(
   widget: WidgetConfig,
   viewportWidth: number,
@@ -19,7 +33,7 @@ export function clampWidgetToViewport(
   const safeVw = Math.max(360, viewportWidth);
   const safeVh = Math.max(480, viewportHeight);
   const margin = 12;
-  const dockReserve = 80;
+  const dockReserve = 76;
 
   const width = clamp(
     widget.width,
@@ -47,8 +61,8 @@ export function clampNoteToViewport(
   const margin = 12;
   const dockReserve = 82;
 
-  const width = clamp(note.width, 180, Math.min(460, safeVw - margin * 2));
-  const height = clamp(note.height, 160, Math.min(460, safeVh - margin - dockReserve));
+  const width = clamp(note.width, 180, Math.min(480, safeVw - margin * 2));
+  const height = clamp(note.height, 150, Math.min(460, safeVh - margin - dockReserve));
   const x = clamp(note.x, margin, Math.max(margin, safeVw - width - margin));
   const y = clamp(note.y, margin, Math.max(margin, safeVh - height - dockReserve));
 
@@ -62,7 +76,7 @@ export function clampStickerToViewport(
 ): BoardSticker {
   const safeVw = Math.max(360, viewportWidth);
   const safeVh = Math.max(480, viewportHeight);
-  const size = Math.round(72 * sticker.scale);
+  const size = Math.round(56 * sticker.scale);
   return {
     ...sticker,
     x: clamp(sticker.x, 8, Math.max(8, safeVw - size - 8)),
@@ -82,7 +96,7 @@ export function computeDefaultWidgets(
     const fullW = vw - pad * 2;
     const halfW = vw >= 720 ? Math.floor((fullW - 14) / 2) : fullW;
     const col2X = vw >= 720 ? pad + halfW + 14 : pad;
-    const calTop = 152;
+    const calTop = 148;
     const cardH = clamp(Math.round((vh - calTop - 92) * 0.56), 240, 360);
 
     return [
@@ -93,7 +107,7 @@ export function computeDefaultWidgets(
         x: pad,
         y: 14,
         width: fullW,
-        height: 124,
+        height: 120,
         minWidth: 280,
         minHeight: 100,
         visible: true,
@@ -233,28 +247,23 @@ export function computeDefaultWidgets(
     ];
   }
 
-  const vw = viewportWidth;
   const vh = Math.max(660, viewportHeight);
-  const pad = 24;
-  const dockSpace = 88;
+  const { vw, boardW, boardLeft, leftW, rightW, centerX, rightX, centerW } =
+    getDesktopBoardFrame(viewportWidth);
 
-  const headerH = clamp(Math.round(vh * 0.135), 112, 146);
-  const headerW = Math.min(960, vw - pad * 2);
+  const dockSpace = 84;
+  const headerH = 116;
+  const headerW = Math.min(1160, Math.max(940, boardW - 120));
   const headerX = Math.round((vw - headerW) / 2);
   const headerY = 18;
 
-  const contentTop = headerY + headerH + 18;
+  const contentTop = headerY + headerH + 20;
   const availableH = Math.max(420, vh - contentTop - dockSpace);
 
-  const leftW = clamp(Math.round(vw * 0.245), 310, 410);
-  const rightW = clamp(Math.round(vw * 0.245), 310, 410);
-  const rightX = vw - pad - rightW;
-
-  const todoH = Math.round(availableH * 0.64);
-  const remindersH = Math.max(150, availableH - todoH - 16);
-
-  const centerX = pad + leftW + 24;
-  const centerW = Math.max(320, rightX - 24 - centerX);
+  // Proportional heights avoiding both cramped lists on 768p and dead empty boxes on 1080p/1440p
+  const calendarH = clamp(availableH, 480, 620);
+  const todoH = clamp(Math.round(availableH * 0.62), 320, 460);
+  const remindersH = clamp(availableH - todoH - 16, 172, 290);
 
   return [
     {
@@ -265,8 +274,8 @@ export function computeDefaultWidgets(
       y: headerY,
       width: headerW,
       height: headerH,
-      minWidth: 360,
-      minHeight: 104,
+      minWidth: 420,
+      minHeight: 106,
       visible: true,
       minimized: false,
       maximized: false,
@@ -277,12 +286,12 @@ export function computeDefaultWidgets(
       id: 'widget-calendar',
       name: 'Calendar & Agenda',
       type: 'calendar',
-      x: pad,
+      x: boardLeft,
       y: contentTop,
       width: leftW,
-      height: availableH,
+      height: calendarH,
       minWidth: 290,
-      minHeight: 340,
+      minHeight: 360,
       visible: true,
       minimized: false,
       maximized: false,
@@ -298,7 +307,7 @@ export function computeDefaultWidgets(
       width: rightW,
       height: todoH,
       minWidth: 280,
-      minHeight: 260,
+      minHeight: 280,
       visible: true,
       minimized: false,
       maximized: false,
@@ -314,7 +323,7 @@ export function computeDefaultWidgets(
       width: rightW,
       height: remindersH,
       minWidth: 260,
-      minHeight: 140,
+      minHeight: 150,
       visible: true,
       minimized: false,
       maximized: false,
@@ -341,7 +350,7 @@ export function computeDefaultWidgets(
       id: 'widget-kanban',
       name: 'Kanban Board',
       type: 'kanban',
-      x: Math.max(pad, Math.round((vw - Math.min(1040, vw - 80)) / 2)),
+      x: Math.max(24, Math.round((vw - Math.min(1040, vw - 80)) / 2)),
       y: contentTop,
       width: Math.min(1040, vw - 80),
       height: Math.min(540, availableH),
@@ -357,7 +366,7 @@ export function computeDefaultWidgets(
       id: 'widget-whiteboard',
       name: 'Digital Whiteboard',
       type: 'whiteboard',
-      x: Math.max(pad, Math.round((vw - Math.min(920, vw - 80)) / 2)),
+      x: Math.max(24, Math.round((vw - Math.min(920, vw - 80)) / 2)),
       y: contentTop + 12,
       width: Math.min(920, vw - 80),
       height: Math.min(520, availableH - 12),
