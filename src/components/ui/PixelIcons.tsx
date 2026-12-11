@@ -488,3 +488,13 @@ export const PixelZoomOutIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5
     <rect x="11" y="11" width="3" height="3" />
   </svg>
 );
+
+export const PixelWifiOffIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
+  <svg className={`pixel-icon ${className}`} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+    <rect x="3" y="4" width="10" height="2" />
+    <rect x="5" y="7" width="6" height="2" />
+    <rect x="7" y="10" width="2" height="2" />
+    <rect x="2" y="12" width="2" height="2" fill="#E04F44" />
+    <rect x="12" y="2" width="2" height="2" fill="#E04F44" />
+  </svg>
+);
