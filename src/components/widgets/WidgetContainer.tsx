@@ -77,6 +77,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   const effectiveX = isMaximized ? 16 : widget.x;
   const effectiveY = isMaximized ? 16 : widget.y;
 
+  const isCockpit = (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit';
   const opacityRatio = Math.max(0.75, Math.min(1, settings.widgetOpacity / 100));
 
   const style: React.CSSProperties = {
@@ -87,7 +88,9 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
     height: effectiveHeight,
     zIndex: isDragging ? widget.zIndex + 100 : widget.zIndex,
     transform: isMaximized ? undefined : CSS.Translate.toString(transform),
-    backgroundColor: `rgba(37, 42, 51, ${opacityRatio})`,
+    backgroundColor: isCockpit
+      ? `rgba(11, 19, 34, ${Math.max(0.7, Number((opacityRatio * 0.86).toFixed(2)))})`
+      : `rgba(37, 42, 51, ${opacityRatio})`,
   };
 
   const handleResizePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -146,12 +149,38 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
       aria-label={title}
       className="pixel-window border-2 border-black flex flex-col overflow-visible group"
     >
-      {/* Top pixel dither tab welded flush to window top border */}
+      {/* Top pixel dither tab OR glowing cockpit laser bar */}
       {settings.showDecorations && settings.decorationStyle !== 'none' && !isMaximized && (
         <div
           aria-hidden="true"
-          className={`${ditherClass} pointer-events-none absolute -top-[7px] left-1/2 -translate-x-1/2 h-2 w-20 border-2 border-black z-20`}
+          className={
+            isCockpit
+              ? `${ditherClass} pointer-events-none absolute -top-[2px] left-1/2 -translate-x-1/2 h-[3px] w-28 z-20`
+              : `${ditherClass} pointer-events-none absolute -top-[7px] left-1/2 -translate-x-1/2 h-2 w-20 border-2 border-black z-20`
+          }
         />
+      )}
+
+      {/* Cockpit Vector Corner Reticle Brackets */}
+      {isCockpit && settings.showDecorations && !isMaximized && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[1px] -left-[1px] w-2.5 h-2.5 border-t-[2px] border-l-[2px] border-[#22D3EE]/85 z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[1px] -right-[1px] w-2.5 h-2.5 border-t-[2px] border-r-[2px] border-[#22D3EE]/85 z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-[1px] -left-[1px] w-2.5 h-2.5 border-b-[2px] border-l-[2px] border-[#22D3EE]/85 z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-[1px] -right-[1px] w-2.5 h-2.5 border-b-[2px] border-r-[2px] border-[#22D3EE]/85 z-20"
+          />
+        </>
       )}
 
       {/* Window Title Bar */}

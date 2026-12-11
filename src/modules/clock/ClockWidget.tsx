@@ -227,8 +227,8 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
           </div>
         </div>
 
-        {/* Far Right: Live Digital Pixel Clock */}
-        <div className="flex items-center gap-2 bg-[#121417] border-2 border-black pixel-inset px-3 py-1.5 shrink-0">
+        {/* Far Right: Live Digital Pixel Clock / Cockpit Chrono */}
+        <div className="cockpit-chrono-glow flex items-center gap-2 bg-[#121417] border-2 border-black pixel-inset px-3 py-1.5 shrink-0">
           <PixelTargetIcon className="w-4 h-4 text-[#D9531E] shrink-0 hidden sm:block" />
           <time
             data-testid="digital-clock-time"

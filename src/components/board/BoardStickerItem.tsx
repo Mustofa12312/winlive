@@ -44,6 +44,7 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
   }
 
   const fileSlug = STICKER_FILE_MAP[sticker.stickerId] ?? 'tank';
+  const isCockpit = (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit';
   const baseTranslate = CSS.Translate.toString(transform);
 
   return (
@@ -70,8 +71,10 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
           src={`./stickers/${fileSlug}.svg`}
           alt={t.stickers.names[sticker.stickerId]}
           draggable={false}
-          style={{ imageRendering: 'pixelated' }}
-          className="w-10 h-10 object-contain pointer-events-none"
+          style={isCockpit ? undefined : { imageRendering: 'pixelated' }}
+          className={`w-10 h-10 object-contain pointer-events-none ${
+            isCockpit ? 'drop-shadow-[0_0_8px_rgba(34,211,238,0.42)]' : ''
+          }`}
         />
       </div>
 

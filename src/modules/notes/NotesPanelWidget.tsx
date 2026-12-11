@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS } from '@/utils/colors';
+import { getNoteColors } from '@/utils/colors';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
 import {
   PixelNoteIcon,
@@ -19,6 +19,8 @@ interface NotesPanelWidgetProps {
 export const NotesPanelWidget: React.FC<NotesPanelWidgetProps> = ({ widget }) => {
   const { t } = useTranslation();
   const notes = useBoardStore((s) => s.notes);
+  const uiStyle = useBoardStore((s) => s.settings.uiStyle);
+  const noteColors = getNoteColors(uiStyle);
   const addNote = useBoardStore((s) => s.addNote);
   const deleteNote = useBoardStore((s) => s.deleteNote);
   const togglePinNote = useBoardStore((s) => s.togglePinNote);
@@ -82,7 +84,7 @@ export const NotesPanelWidget: React.FC<NotesPanelWidgetProps> = ({ widget }) =>
             </div>
           ) : (
             filteredNotes.map((n) => {
-              const palette = NOTE_COLORS[n.color] ?? NOTE_COLORS.pink;
+              const palette = noteColors[n.color] ?? noteColors.pink;
               return (
                 <div
                   key={n.id}

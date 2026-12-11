@@ -100,13 +100,15 @@ export const DigitalBoard: React.FC = () => {
     }
   };
 
+  const uiStyleClass =
+    settings.uiStyle === 'tactical-pixel' ? 'ui-style-pixel' : 'ui-style-cockpit';
   const themeClass = `board-theme-${settings.boardTheme}`;
   const fontClass = `font-preset-${settings.fontPreset ?? 'tactical-cyber'}`;
 
   return (
     <main
       data-testid="digital-board-root"
-      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${themeClass} ${fontClass}`}
+      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${uiStyleClass} ${themeClass} ${fontClass}`}
     >
       <BoardDecorations />
       <ReminderToastLayer />

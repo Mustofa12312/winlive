@@ -11,7 +11,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { WhiteboardNode, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS } from '@/utils/colors';
+import { getNoteColors } from '@/utils/colors';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
 import {
   PixelLinkIcon,
@@ -40,11 +40,13 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
   onDelete,
 }) => {
   const { t } = useTranslation();
+  const uiStyle = useBoardStore((s) => s.settings.uiStyle);
+  const noteColors = getNoteColors(uiStyle);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: node.id,
   });
 
-  const palette = NOTE_COLORS[node.color] ?? NOTE_COLORS.yellow;
+  const palette = noteColors[node.color] ?? noteColors.yellow;
   const style: React.CSSProperties = {
     position: 'absolute',
     left: node.x,
@@ -52,7 +54,12 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
     width: 156,
     zIndex: isDragging ? 40 : 10,
     transform: CSS.Translate.toString(transform),
-    backgroundColor: node.kind === 'text' ? '#1E2229' : palette.cardBg,
+    backgroundColor:
+      node.kind === 'text'
+        ? uiStyle === 'tactical-pixel'
+          ? '#1E2229'
+          : 'rgba(8, 15, 28, 0.88)'
+        : palette.cardBg,
     color: palette.textColor,
   };
 
@@ -266,7 +273,7 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
                       y1={from.y + 30}
                       x2={to.x + 78}
                       y2={to.y + 30}
-                      stroke="#D9531E"
+                      stroke="#22D3EE"
                       strokeWidth="2"
                       strokeDasharray="4 4"
                     />

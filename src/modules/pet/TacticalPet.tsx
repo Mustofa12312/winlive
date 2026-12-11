@@ -228,7 +228,11 @@ export const TacticalPet: React.FC = () => {
           type={pet.type}
           pose={pose}
           facingLeft={facingLeft}
-          className="w-14 h-14 drop-shadow-[2px_2px_0px_#000000]"
+          className={`w-14 h-14 ${
+            (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+              ? 'drop-shadow-[0_0_8px_rgba(34,211,238,0.48)]'
+              : 'drop-shadow-[2px_2px_0px_#000000]'
+          }`}
         />
       </button>
 

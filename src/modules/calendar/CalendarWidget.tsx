@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import type { CalendarEvent, StickyNoteColor, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS, NOTE_COLOR_KEYS } from '@/utils/colors';
+import { NOTE_COLOR_KEYS, getNoteColors } from '@/utils/colors';
 import {
   formatISODate,
   getDateLocale,
@@ -45,6 +45,8 @@ const DAY_HOURS = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
   const { t, language } = useTranslation();
   const events = useBoardStore((s) => s.events);
+  const uiStyle = useBoardStore((s) => s.settings.uiStyle);
+  const noteColors = getNoteColors(uiStyle);
   const selectedDate = useBoardStore((s) => s.selectedDate);
   const setSelectedDate = useBoardStore((s) => s.setSelectedDate);
   const addEvent = useBoardStore((s) => s.addEvent);
@@ -188,7 +190,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
   };
 
   const renderEventCard = (evt: CalendarEvent) => {
-    const palette = NOTE_COLORS[evt.color] ?? NOTE_COLORS.blue;
+    const palette = noteColors[evt.color] ?? noteColors.blue;
     return (
       <div
         key={evt.id}
@@ -391,7 +393,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                     className={`w-4 h-4 border-2 ${
                       selectedColor === colorKey ? 'border-[#E09F3E] scale-110' : 'border-black'
                     }`}
-                    style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
+                    style={{ backgroundColor: noteColors[colorKey].dot }}
                     aria-label={colorKey}
                   />
                 ))}
@@ -461,7 +463,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
                           <span
                             key={evt.id}
                             className="w-1.5 h-1.5 block"
-                            style={{ backgroundColor: NOTE_COLORS[evt.color].dot }}
+                            style={{ backgroundColor: noteColors[evt.color].dot }}
                           />
                         ))}
                       </span>

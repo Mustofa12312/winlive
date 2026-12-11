@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { StickyNote, StickyNoteColor, TapeStyle } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS, NOTE_COLOR_KEYS, resolveDitherClass } from '@/utils/colors';
+import { NOTE_COLOR_KEYS, getNoteColors, resolveDitherClass } from '@/utils/colors';
 import {
   PixelCheckIcon,
   PixelCopyIcon,
@@ -59,7 +59,9 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
     },
   });
 
-  const palette = NOTE_COLORS[note.color] ?? NOTE_COLORS.pink;
+  const isCockpit = (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit';
+  const noteColors = getNoteColors(settings.uiStyle);
+  const palette = noteColors[note.color] ?? noteColors.pink;
   const width = resizeDraft?.width ?? note.width;
   const height = resizeDraft?.height ?? note.height;
 
@@ -131,19 +133,43 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
       }}
       className="pixel-card-shadow border-2 border-black flex flex-col group"
     >
-      {/* Top Pixel Dither Strip with metal rivets */}
+      {/* Top Strip: Telemetry LED Bar (Cockpit) or Pixel Dither Strip */}
       {showStrip && (
         <div
-          className={`h-3.5 w-full ${ditherClass} border-b-2 border-black flex items-center ${
-            note.tapeStyle === 'pin' ? 'justify-center' : 'justify-between px-2'
-          } shrink-0`}
+          className={
+            isCockpit
+              ? `h-2 w-full ${ditherClass} border-b border-black flex items-center ${
+                  note.tapeStyle === 'pin' ? 'justify-center' : 'justify-between px-2.5'
+                } shrink-0`
+              : `h-3.5 w-full ${ditherClass} border-b-2 border-black flex items-center ${
+                  note.tapeStyle === 'pin' ? 'justify-center' : 'justify-between px-2'
+                } shrink-0`
+          }
         >
           {note.tapeStyle === 'pin' ? (
-            <span className="w-3 h-3 bg-[#D9531E] border-2 border-black -mt-2 block" />
+            <span
+              className={
+                isCockpit
+                  ? 'w-2 h-2 bg-[#22D3EE] shadow-[0_0_8px_#22D3EE] block'
+                  : 'w-3 h-3 bg-[#D9531E] border-2 border-black -mt-2 block'
+              }
+            />
           ) : (
             <>
-              <span className="w-1.5 h-1.5 bg-black block" />
-              <span className="w-1.5 h-1.5 bg-black block" />
+              <span
+                className={
+                  isCockpit
+                    ? 'w-1.5 h-1.5 bg-[#22D3EE]/80 block'
+                    : 'w-1.5 h-1.5 bg-black block'
+                }
+              />
+              <span
+                className={
+                  isCockpit
+                    ? 'w-1.5 h-1.5 bg-[#F59E0B]/80 block'
+                    : 'w-1.5 h-1.5 bg-black block'
+                }
+              />
             </>
           )}
         </div>
@@ -270,7 +296,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
                       className={`w-4 h-4 border-2 ${
                         note.color === colorKey ? 'border-[#E09F3E] scale-110' : 'border-black'
                       }`}
-                      style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
+                      style={{ backgroundColor: noteColors[colorKey].dot }}
                     />
                   ))}
                 </div>
