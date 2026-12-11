@@ -1,6 +1,15 @@
 export type Language = 'id' | 'en';
 
-export type WidgetType = 'clock' | 'calendar' | 'todo' | 'reminders' | 'notes-panel';
+export type WidgetType =
+  | 'clock'
+  | 'calendar'
+  | 'todo'
+  | 'reminders'
+  | 'notes-panel'
+  | 'kanban'
+  | 'whiteboard'
+  | 'launcher'
+  | 'system-monitor';
 
 export type StickyNoteColor =
   | 'pink'
@@ -14,6 +23,7 @@ export type TapeStyle =
   | 'washi-pink'
   | 'washi-blue'
   | 'washi-mint'
+  | 'washi-yellow'
   | 'pin'
   | 'none';
 
@@ -44,6 +54,7 @@ export interface TodoItem {
   priority: TodoPriority;
   status: TodoStatus;
   deadline?: string; // YYYY-MM-DD
+  order?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -93,6 +104,76 @@ export interface QuickShortcut {
   url: string;
   icon: string;
   color: StickyNoteColor;
+  kind?: 'web' | 'protocol';
+}
+
+export type StickerKind = 'cloud' | 'matcha' | 'flower' | 'star' | 'cat' | 'heart';
+
+export interface BoardSticker {
+  id: string;
+  stickerId: StickerKind;
+  x: number;
+  y: number;
+  scale: number;
+  rotation: number;
+  zIndex: number;
+}
+
+export type KanbanColumnId =
+  | 'backlog'
+  | 'todo'
+  | 'in_progress'
+  | 'review'
+  | 'done';
+
+export interface KanbanCard {
+  id: string;
+  column: KanbanColumnId;
+  title: string;
+  description?: string;
+  priority: TodoPriority;
+  category: string;
+  deadline?: string;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WhiteboardNode {
+  id: string;
+  kind: 'note' | 'text' | 'mind';
+  text: string;
+  x: number;
+  y: number;
+  color: StickyNoteColor;
+}
+
+export interface WhiteboardEdge {
+  id: string;
+  fromId: string;
+  toId: string;
+}
+
+export interface WhiteboardState {
+  id: 'default';
+  nodes: WhiteboardNode[];
+  edges: WhiteboardEdge[];
+  zoom: number;
+}
+
+export interface WeatherSnapshot {
+  city: string;
+  temperatureC: number;
+  conditionCode: number;
+  updatedAt: string;
+}
+
+export interface IntegrationConfig {
+  googleClientId: string;
+  googleConnected: boolean;
+  googleAccountEmail?: string;
+  githubUsername: string;
+  companionUrl: string;
 }
 
 export interface ThemeSettings {
@@ -108,5 +189,11 @@ export interface ThemeSettings {
   showSeconds: boolean;
   language: Language;
   snapToGrid: boolean;
+  boardLocked: boolean;
+  cleanWallpaperMode: boolean;
+  customBackgroundId?: string;
+  weatherCity: string;
+  weatherEnabled: boolean;
   shortcuts: QuickShortcut[];
+  integrations: IntegrationConfig;
 }

@@ -1,9 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
+  BoardSticker,
   CalendarEvent,
+  KanbanCard,
   StickyNote,
   ThemeSettings,
   TodoItem,
+  WhiteboardState,
   WidgetConfig,
 } from '@/types';
 
@@ -13,6 +16,9 @@ export class CuteBoardDatabase extends Dexie {
   events!: EntityTable<CalendarEvent, 'id'>;
   widgets!: EntityTable<WidgetConfig, 'id'>;
   settings!: EntityTable<ThemeSettings, 'id'>;
+  stickers!: EntityTable<BoardSticker, 'id'>;
+  kanbanCards!: EntityTable<KanbanCard, 'id'>;
+  whiteboard!: EntityTable<WhiteboardState, 'id'>;
 
   constructor() {
     super('CuteDigitalBoardDB');
@@ -22,6 +28,17 @@ export class CuteBoardDatabase extends Dexie {
       events: 'id, date, startTime, createdAt',
       widgets: 'id, type, visible, zIndex',
       settings: 'id',
+    });
+
+    this.version(2).stores({
+      notes: 'id, pinned, color, createdAt, updatedAt, zIndex',
+      todos: 'id, status, priority, category, deadline, order, createdAt',
+      events: 'id, date, startTime, createdAt',
+      widgets: 'id, type, visible, zIndex',
+      settings: 'id',
+      stickers: 'id, stickerId, zIndex',
+      kanbanCards: 'id, column, priority, order, createdAt',
+      whiteboard: 'id',
     });
   }
 }

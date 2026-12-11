@@ -1,10 +1,13 @@
 import { addDays } from 'date-fns';
 import type {
+  BoardSticker,
   CalendarEvent,
+  KanbanCard,
   Language,
   StickyNote,
   ThemeSettings,
   TodoItem,
+  WhiteboardState,
 } from '@/types';
 import { formatISODate } from '@/utils/date';
 import { clamp, computeDefaultWidgets } from '@/utils/layout';
@@ -23,6 +26,11 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   showSeconds: true,
   language: 'id',
   snapToGrid: false,
+  boardLocked: false,
+  cleanWallpaperMode: false,
+  customBackgroundId: 'none',
+  weatherCity: 'Jakarta',
+  weatherEnabled: true,
   shortcuts: [
     {
       id: 'sc-google',
@@ -30,6 +38,7 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
       url: 'https://www.google.com',
       icon: 'search',
       color: 'blue',
+      kind: 'web',
     },
     {
       id: 'sc-calendar',
@@ -37,6 +46,7 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
       url: 'https://calendar.google.com',
       icon: 'calendar',
       color: 'green',
+      kind: 'web',
     },
     {
       id: 'sc-github',
@@ -44,6 +54,7 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
       url: 'https://github.com',
       icon: 'github',
       color: 'cream',
+      kind: 'web',
     },
     {
       id: 'sc-youtube',
@@ -51,17 +62,88 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
       url: 'https://www.youtube.com/results?search_query=lofi+study+beats',
       icon: 'music',
       color: 'pink',
+      kind: 'web',
     },
   ],
+  integrations: {
+    googleClientId: '',
+    googleConnected: false,
+    githubUsername: '',
+    companionUrl: 'http://localhost:4820',
+  },
 };
+
+export function createSampleStickers(
+  viewportWidth: number,
+  viewportHeight: number
+): BoardSticker[] {
+  const vw = Math.max(360, viewportWidth);
+  const vh = Math.max(540, viewportHeight);
+  return [
+    {
+      id: 'stk-cloud',
+      stickerId: 'cloud',
+      x: 18,
+      y: 16,
+      scale: 1,
+      rotation: -4,
+      zIndex: 3,
+    },
+    {
+      id: 'stk-matcha',
+      stickerId: 'matcha',
+      x: Math.max(24, vw - 92),
+      y: 18,
+      scale: 1,
+      rotation: 5,
+      zIndex: 3,
+    },
+    {
+      id: 'stk-flower',
+      stickerId: 'flower',
+      x: 20,
+      y: Math.max(120, vh - 148),
+      scale: 0.9,
+      rotation: -6,
+      zIndex: 3,
+    },
+  ];
+}
 
 export function createSampleNotes(
   viewportWidth: number,
   viewportHeight: number,
   language: Language = 'id'
 ): StickyNote[] {
-  const vw = Math.max(1024, viewportWidth);
-  const vh = Math.max(660, viewportHeight);
+  const isCompact = viewportWidth < 1024;
+  const vw = viewportWidth;
+  const vh = Math.max(600, viewportHeight);
+  const now = new Date().toISOString();
+
+  if (isCompact) {
+    return [
+      {
+        id: 'note-welcome',
+        title: language === 'en' ? 'Welcome!' : 'Selamat Datang!',
+        content:
+          language === 'en'
+            ? 'Drag notes or widgets, resize corners, and click text to edit.'
+            : 'Geser catatan atau widget, tarik sudut untuk ubah ukuran, dan klik teks untuk mengedit.',
+        color: 'pink',
+        x: 20,
+        y: Math.max(180, vh - 260),
+        width: Math.min(260, vw - 40),
+        height: 175,
+        createdAt: now,
+        updatedAt: now,
+        pinned: true,
+        rotation: -1,
+        tapeStyle: 'washi-pink',
+        zIndex: 14,
+      },
+    ];
+  }
+
   const pad = 24;
   const leftW = clamp(Math.round(vw * 0.245), 310, 410);
   const rightW = clamp(Math.round(vw * 0.245), 310, 410);
@@ -74,8 +156,6 @@ export function createSampleNotes(
   const noteH = clamp(Math.round((vh - topY - 100) * 0.45), 185, 235);
   const col2X = centerX + Math.min(noteW + 22, Math.max(180, centerW - noteW - 12));
   const row2Y = topY + Math.min(noteH + 20, Math.max(180, vh - topY - 110 - noteH));
-
-  const now = new Date().toISOString();
 
   if (language === 'en') {
     return [
@@ -203,6 +283,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
         priority: 'high',
         status: 'in_progress',
         deadline: todayStr,
+        order: 0,
         createdAt: isoNow,
         updatedAt: isoNow,
       },
@@ -213,6 +294,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
         priority: 'medium',
         status: 'pending',
         deadline: todayStr,
+        order: 1,
         createdAt: isoNow,
         updatedAt: isoNow,
       },
@@ -223,6 +305,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
         priority: 'low',
         status: 'completed',
         deadline: todayStr,
+        order: 2,
         createdAt: isoNow,
         updatedAt: isoNow,
       },
@@ -233,6 +316,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
         priority: 'medium',
         status: 'pending',
         deadline: tomorrowStr,
+        order: 3,
         createdAt: isoNow,
         updatedAt: isoNow,
       },
@@ -247,6 +331,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
       priority: 'high',
       status: 'in_progress',
       deadline: todayStr,
+      order: 0,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -257,6 +342,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
       priority: 'medium',
       status: 'pending',
       deadline: todayStr,
+      order: 1,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -267,6 +353,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
       priority: 'low',
       status: 'completed',
       deadline: todayStr,
+      order: 2,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -277,6 +364,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
       priority: 'medium',
       status: 'pending',
       deadline: tomorrowStr,
+      order: 3,
       createdAt: isoNow,
       updatedAt: isoNow,
     },
@@ -391,6 +479,162 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
   ];
 }
 
+export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[] {
+  const now = new Date().toISOString();
+  const todayStr = formatISODate(new Date());
+
+  if (language === 'en') {
+    return [
+      {
+        id: 'kb-1',
+        column: 'backlog',
+        title: 'Collect inspiring desktop stickers',
+        description: 'Pick cozy pastel icons for seasonal themes',
+        priority: 'low',
+        category: 'Personal',
+        order: 0,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: 'kb-2',
+        column: 'todo',
+        title: 'Organize weekly project sprint',
+        description: 'Break down top deliverables into clear steps',
+        priority: 'high',
+        category: 'Project',
+        deadline: todayStr,
+        order: 0,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: 'kb-3',
+        column: 'in_progress',
+        title: 'Build Cute Digital Board workflow',
+        priority: 'high',
+        category: 'Work',
+        order: 0,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: 'kb-4',
+        column: 'review',
+        title: 'Check Lively Wallpaper settings',
+        priority: 'medium',
+        category: 'Work',
+        order: 0,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: 'kb-5',
+        column: 'done',
+        title: 'Setup local-first IndexedDB storage',
+        priority: 'medium',
+        category: 'Project',
+        order: 0,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'kb-1',
+      column: 'backlog',
+      title: 'Kumpulkan stiker pastel favorit',
+      description: 'Pilih tema dekorasi meja kerja bulanan',
+      priority: 'low',
+      category: 'Pribadi',
+      order: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'kb-2',
+      column: 'todo',
+      title: 'Susun target proyek mingguan',
+      description: 'Pecah target utama menjadi langkah kecil',
+      priority: 'high',
+      category: 'Proyek',
+      deadline: todayStr,
+      order: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'kb-3',
+      column: 'in_progress',
+      title: 'Rapikan alur kerja Cute Digital Board',
+      priority: 'high',
+      category: 'Kerja',
+      order: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'kb-4',
+      column: 'review',
+      title: 'Cek tampilan pada Lively Wallpaper',
+      priority: 'medium',
+      category: 'Kerja',
+      order: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: 'kb-5',
+      column: 'done',
+      title: 'Aktifkan penyimpanan lokal IndexedDB',
+      priority: 'medium',
+      category: 'Proyek',
+      order: 0,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+}
+
+export function createSampleWhiteboard(language: Language = 'id'): WhiteboardState {
+  return {
+    id: 'default',
+    zoom: 1,
+    nodes: [
+      {
+        id: 'wb-1',
+        kind: 'mind',
+        text: language === 'en' ? 'Main Goal' : 'Ide Utama',
+        x: 240,
+        y: 120,
+        color: 'pink',
+      },
+      {
+        id: 'wb-2',
+        kind: 'note',
+        text: language === 'en' ? 'Focus Sprint' : 'Sesi Fokus',
+        x: 60,
+        y: 230,
+        color: 'yellow',
+      },
+      {
+        id: 'wb-3',
+        kind: 'text',
+        text: language === 'en' ? 'Creative Notes' : 'Catatan Kreatif',
+        x: 410,
+        y: 230,
+        color: 'green',
+      },
+    ],
+    edges: [
+      { id: 'wbe-1', fromId: 'wb-1', toId: 'wb-2' },
+      { id: 'wbe-2', fromId: 'wb-1', toId: 'wb-3' },
+    ],
+  };
+}
+
 export async function initializeDatabase(
   viewportWidth: number,
   viewportHeight: number
@@ -400,9 +644,13 @@ export async function initializeDatabase(
   todos: TodoItem[];
   events: CalendarEvent[];
   widgets: ReturnType<typeof computeDefaultWidgets>;
+  stickers: BoardSticker[];
+  kanbanCards: KanbanCard[];
+  whiteboard: WhiteboardState;
 }> {
   const existingSettings = await db.settings.get('default');
-  const existingWidgetsCount = await db.widgets.count();
+  const existingWidgets = await db.widgets.toArray();
+  const defaultWidgets = computeDefaultWidgets(viewportWidth, viewportHeight);
 
   if (!existingSettings) {
     const initialSettings: ThemeSettings = { ...DEFAULT_THEME_SETTINGS };
@@ -412,14 +660,23 @@ export async function initializeDatabase(
     const sampleNotes = createSampleNotes(viewportWidth, viewportHeight, initialSettings.language);
     const sampleTodos = createSampleTodos(initialSettings.language);
     const sampleEvents = createSampleEvents(initialSettings.language);
-    const defaultWidgets = computeDefaultWidgets(viewportWidth, viewportHeight);
+    const sampleStickers = createSampleStickers(viewportWidth, viewportHeight);
+    const sampleKanban = createSampleKanbanCards(initialSettings.language);
+    const sampleWhiteboard = createSampleWhiteboard(initialSettings.language);
 
-    await db.transaction('rw', [db.notes, db.todos, db.events, db.widgets], async () => {
-      await db.notes.bulkPut(sampleNotes);
-      await db.todos.bulkPut(sampleTodos);
-      await db.events.bulkPut(sampleEvents);
-      await db.widgets.bulkPut(defaultWidgets);
-    });
+    await db.transaction(
+      'rw',
+      [db.notes, db.todos, db.events, db.widgets, db.stickers, db.kanbanCards, db.whiteboard],
+      async () => {
+        await db.notes.bulkPut(sampleNotes);
+        await db.todos.bulkPut(sampleTodos);
+        await db.events.bulkPut(sampleEvents);
+        await db.widgets.bulkPut(defaultWidgets);
+        await db.stickers.bulkPut(sampleStickers);
+        await db.kanbanCards.bulkPut(sampleKanban);
+        await db.whiteboard.put(sampleWhiteboard);
+      }
+    );
 
     return {
       settings: initialSettings,
@@ -427,28 +684,68 @@ export async function initializeDatabase(
       todos: sampleTodos,
       events: sampleEvents,
       widgets: defaultWidgets,
+      stickers: sampleStickers,
+      kanbanCards: sampleKanban,
+      whiteboard: sampleWhiteboard,
     };
   }
 
-  let widgets = await db.widgets.toArray();
-  if (existingWidgetsCount === 0 || widgets.length === 0) {
-    widgets = computeDefaultWidgets(viewportWidth, viewportHeight);
-    await db.widgets.bulkPut(widgets);
+  // Merge any newly introduced PRD widgets (Kanban, Whiteboard, Launcher, System Monitor)
+  const mergedWidgets = [...existingWidgets];
+  const missingWidgets = defaultWidgets.filter(
+    (def) => !existingWidgets.some((ex) => ex.id === def.id)
+  );
+  if (missingWidgets.length > 0) {
+    await db.widgets.bulkPut(missingWidgets);
+    mergedWidgets.push(...missingWidgets);
   }
 
-  const [notes, todos, events] = await Promise.all([
-    db.notes.toArray(),
-    db.todos.toArray(),
-    db.events.toArray(),
-  ]);
+  const [notes, todos, events, existingStickers, existingKanban, existingWhiteboard] =
+    await Promise.all([
+      db.notes.toArray(),
+      db.todos.toArray(),
+      db.events.toArray(),
+      db.stickers.toArray(),
+      db.kanbanCards.toArray(),
+      db.whiteboard.get('default'),
+    ]);
 
-  cacheThemeToLocalStorage(existingSettings);
+  let stickers = existingStickers;
+  if (stickers.length === 0) {
+    stickers = createSampleStickers(viewportWidth, viewportHeight);
+    await db.stickers.bulkPut(stickers);
+  }
+
+  let kanbanCards = existingKanban;
+  if (kanbanCards.length === 0) {
+    kanbanCards = createSampleKanbanCards(existingSettings.language ?? 'id');
+    await db.kanbanCards.bulkPut(kanbanCards);
+  }
+
+  let whiteboard = existingWhiteboard;
+  if (!whiteboard) {
+    whiteboard = createSampleWhiteboard(existingSettings.language ?? 'id');
+    await db.whiteboard.put(whiteboard);
+  }
+
+  const normalizedSettings: ThemeSettings = {
+    ...DEFAULT_THEME_SETTINGS,
+    ...existingSettings,
+    integrations: {
+      ...DEFAULT_THEME_SETTINGS.integrations,
+      ...(existingSettings.integrations ?? {}),
+    },
+  };
+  cacheThemeToLocalStorage(normalizedSettings);
 
   return {
-    settings: existingSettings,
+    settings: normalizedSettings,
     notes,
     todos,
     events,
-    widgets,
+    widgets: mergedWidgets,
+    stickers,
+    kanbanCards,
+    whiteboard,
   };
 }

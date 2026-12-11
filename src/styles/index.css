@@ -67,14 +67,13 @@ body,
   font-family: "Caveat", "Comic Neue", cursive, sans-serif;
 }
 
-/* Allow text selection inside editable inputs and sticky note textareas */
 input,
 textarea,
 [contenteditable="true"] {
   user-select: text;
 }
 
-/* Board Background Themes */
+/* Light Board Background Themes */
 .board-theme-cream-cork {
   background-color: #FFF8EC;
   background-image:
@@ -125,11 +124,61 @@ textarea,
   background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px;
 }
 
+/* Dark Mode Overrides for EVERY Board Theme */
+.dark-board.board-theme-cream-cork {
+  background-color: #2B221C;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(128, 86, 105, 0.22) 0%, transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(76, 102, 136, 0.22) 0%, transparent 36%),
+    radial-gradient(rgba(232, 217, 197, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(196, 164, 126, 0.07) 1.2px, transparent 1.2px);
+  background-size: 100% 100%, 100% 100%, 24px 24px, 37px 37px;
+  background-position: 0 0, 0 0, 0 0, 11px 13px;
+}
+
+.dark-board.board-theme-pastel-scrapbook {
+  background-color: #291F24;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(145, 112, 78, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 85% 75%, rgba(78, 96, 136, 0.22) 0%, transparent 42%),
+    radial-gradient(rgba(246, 221, 233, 0.09) 1.5px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+.dark-board.board-theme-notebook-grid {
+  background-color: #1F2329;
+  background-image:
+    linear-gradient(to right, rgba(232, 217, 197, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 217, 197, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(232, 217, 197, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 217, 197, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+
+.dark-board.board-theme-matcha-desk {
+  background-color: #1E2620;
+  background-image:
+    radial-gradient(circle at 12% 80%, rgba(132, 118, 72, 0.18) 0%, transparent 38%),
+    radial-gradient(circle at 86% 24%, rgba(88, 122, 82, 0.22) 0%, transparent 42%),
+    radial-gradient(rgba(228, 239, 217, 0.08) 1.3px, transparent 1.3px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+}
+
+/* Visual snap-to-grid guide overlay */
+.snap-grid-overlay {
+  background-image: radial-gradient(rgba(128, 107, 87, 0.22) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark-board .snap-grid-overlay {
+  background-image: radial-gradient(rgba(248, 237, 201, 0.14) 1px, transparent 1px);
+}
+
 /* Washi Tape Decorations */
 .washi-tape {
   position: relative;
-  opacity: 0.88;
-  box-shadow: 0 2px 4px rgba(92, 74, 57, 0.12);
+  opacity: 0.9;
+  box-shadow: 0 2px 4px rgba(92, 74, 57, 0.14);
 }
 
 .washi-pink {

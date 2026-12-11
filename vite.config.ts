@@ -15,5 +15,16 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'motion-vendor': ['framer-motion'],
+          'dnd-vendor': ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
+          'storage-vendor': ['dexie', 'dexie-react-hooks', 'zustand'],
+          'ui-vendor': ['lucide-react', 'date-fns', 'react-hook-form'],
+        },
+      },
+    },
   },
 });
