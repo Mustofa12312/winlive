@@ -1,0 +1,13 @@
+{
+  "AppVersion": "1.0.0.0",
+  "Title": "Cute Digital Board",
+  "Thumbnail": "assets/thumbnail.png",
+  "Preview": "assets/thumbnail.png",
+  "Desc": "Interactive cute pastel corkboard & digital workspace wallpaper for Windows 10/11 with sticky notes, calendar, to-do list, and customizable widgets.",
+  "Author": "Cute Digital Board",
+  "License": "MIT",
+  "Contact": "",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": ""
+}

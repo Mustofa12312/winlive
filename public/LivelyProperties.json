@@ -1,0 +1,55 @@
+{
+  "boardTheme": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Tema Papan / Board Theme",
+    "items": [
+      "Cream Corkboard",
+      "Pastel Scrapbook",
+      "Grid Study Paper",
+      "Matcha Desk",
+      "Cozy Night"
+    ]
+  },
+  "darkMode": {
+    "type": "checkbox",
+    "value": false,
+    "text": "Mode Gelap / Dark Mode"
+  },
+  "userName": {
+    "type": "textbox",
+    "value": "Sahabat",
+    "text": "Nama Sapaan / Greeting Name"
+  },
+  "clock24h": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Format Jam 24 Jam / 24-Hour Clock"
+  },
+  "showDecorations": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Tampilkan Stiker & Washi Tape / Show Stickers"
+  },
+  "widgetOpacity": {
+    "type": "slider",
+    "min": 65,
+    "max": 100,
+    "step": 5,
+    "value": 96,
+    "text": "Opasitas Widget / Widget Opacity (%)"
+  },
+  "language": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Bahasa / Language",
+    "items": [
+      "Indonesia",
+      "English"
+    ]
+  },
+  "resetLayout": {
+    "type": "button",
+    "text": "Reset Posisi Widget / Reset Layout"
+  }
+}
