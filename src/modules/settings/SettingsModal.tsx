@@ -6,11 +6,12 @@ import type {
   PetMode,
   PetType,
   StickyNoteColor,
+  UiStyleId,
 } from '@/types';
 import { PetSprite } from '@/modules/pet/PetSprites';
 import { useBoardStore, type BoardBackupPayload } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { NOTE_COLORS, NOTE_COLOR_KEYS } from '@/utils/colors';
+import { NOTE_COLOR_KEYS, getNoteColors } from '@/utils/colors';
 import { formatISODate } from '@/utils/date';
 import {
   PixelCloseIcon,
@@ -23,6 +24,11 @@ import {
   PixelShieldIcon,
   PixelUploadIcon,
 } from '@/components/ui/PixelIcons';
+
+const UI_STYLES: { id: UiStyleId; primary: string; secondary: string }[] = [
+  { id: 'sci-fi-cockpit', primary: '#22D3EE', secondary: '#F59E0B' },
+  { id: 'tactical-pixel', primary: '#D9531E', secondary: '#4A5D23' },
+];
 
 const BOARD_THEMES: { id: BoardThemeId; swatch: string }[] = [
   { id: 'tactical-charcoal', swatch: '#121417' },
@@ -204,6 +210,51 @@ export const SettingsModal: React.FC = () => {
         <div className="flex-1 overflow-y-auto pixel-scroll p-5 space-y-5">
           {activeTab === 'appearance' && (
             <>
+              {/* HUD Visual Style Switcher */}
+              <section>
+                <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
+                  {t.settings.uiStyle}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {UI_STYLES.map((item) => {
+                    const active = (settings.uiStyle ?? 'sci-fi-cockpit') === item.id;
+                    const info = t.settings.uiStyles[item.id];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-testid={`ui-style-option-${item.id}`}
+                        onClick={() => updateSettings({ uiStyle: item.id })}
+                        className={`p-2.5 border-2 text-left flex items-center gap-3 ${
+                          active
+                            ? 'border-[#D9531E] bg-[#1E2229] pixel-shadow-sm'
+                            : 'border-black bg-[#181B20] hover:bg-[#1E2229]'
+                        }`}
+                      >
+                        <div className="flex flex-col gap-1 shrink-0">
+                          <span
+                            className="w-5 h-2.5 border border-black block"
+                            style={{ backgroundColor: item.primary }}
+                          />
+                          <span
+                            className="w-5 h-2.5 border border-black block"
+                            style={{ backgroundColor: item.secondary }}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <span className="block font-headline text-[13px] text-[#E2E6EC] leading-tight">
+                            {info.name}
+                          </span>
+                          <span className="block font-body text-[11.5px] text-[#9BA3B0] leading-snug mt-0.5">
+                            {info.desc}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
               {/* Board Themes */}
               <section>
                 <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
@@ -475,7 +526,7 @@ export const SettingsModal: React.FC = () => {
                     >
                       <span
                         className="w-3 h-3 border border-black"
-                        style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
+                        style={{ backgroundColor: getNoteColors(settings.uiStyle)[colorKey].dot }}
                       />
                       {t.notes.colorNames[colorKey]}
                     </button>

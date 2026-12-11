@@ -53,6 +53,9 @@ describe('Tactical Pixel HUD UI Integration', () => {
       expect(screen.getByTestId('digital-clock-time')).toBeInTheDocument();
     });
 
+    expect(screen.getByTestId('digital-board-root').className).toContain(
+      'ui-style-cockpit'
+    );
     expect(screen.getByTestId('widget-clock')).toBeInTheDocument();
     expect(screen.getByTestId('widget-calendar')).toBeInTheDocument();
     expect(screen.getByTestId('widget-todo')).toBeInTheDocument();
@@ -123,5 +126,14 @@ describe('Tactical Pixel HUD UI Integration', () => {
     expect(screen.getByTestId('digital-board-root').className).toContain(
       'font-preset-sleek-terminal'
     );
+
+    // Switch HUD visual style between Modern Sci-Fi Cockpit and Tactical Pixel (16-Bit)
+    await user.click(screen.getByTestId('ui-style-option-tactical-pixel'));
+    expect(useBoardStore.getState().settings.uiStyle).toBe('tactical-pixel');
+    expect(screen.getByTestId('digital-board-root').className).toContain('ui-style-pixel');
+
+    await user.click(screen.getByTestId('ui-style-option-sci-fi-cockpit'));
+    expect(useBoardStore.getState().settings.uiStyle).toBe('sci-fi-cockpit');
+    expect(screen.getByTestId('digital-board-root').className).toContain('ui-style-cockpit');
   });
 });

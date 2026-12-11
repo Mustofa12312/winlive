@@ -109,6 +109,7 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
 
 export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => {
   const { t } = useTranslation();
+  const uiStyle = useBoardStore((s) => s.settings.uiStyle);
   const whiteboard = useBoardStore((s) => s.whiteboard);
   const addWhiteboardNode = useBoardStore((s) => s.addWhiteboardNode);
   const updateWhiteboardNode = useBoardStore((s) => s.updateWhiteboardNode);
@@ -260,7 +261,7 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
                 width="900"
                 height="600"
                 className="pointer-events-none absolute inset-0 z-[1]"
-                shapeRendering="crispEdges"
+                shapeRendering={uiStyle === 'tactical-pixel' ? 'crispEdges' : 'geometricPrecision'}
               >
                 {whiteboard.edges.map((edge) => {
                   const from = whiteboard.nodes.find((n) => n.id === edge.fromId);
@@ -273,7 +274,7 @@ export const WhiteboardWidget: React.FC<{ widget: WidgetConfig }> = ({ widget })
                       y1={from.y + 30}
                       x2={to.x + 78}
                       y2={to.y + 30}
-                      stroke="#22D3EE"
+                      stroke={uiStyle === 'tactical-pixel' ? '#D9531E' : '#22D3EE'}
                       strokeWidth="2"
                       strokeDasharray="4 4"
                     />

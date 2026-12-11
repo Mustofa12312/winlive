@@ -219,7 +219,27 @@ export const BoardDock: React.FC = () => {
               </button>
             ))}
           </div>
-          <div className="flex items-center justify-center gap-2 pt-2 border-t border-[#323844]">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2 border-t border-[#323844]">
+            <button
+              type="button"
+              data-testid="dock-toggle-ui-style"
+              onClick={() =>
+                updateSettings({
+                  uiStyle:
+                    (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+                      ? 'tactical-pixel'
+                      : 'sci-fi-cockpit',
+                })
+              }
+              className="pixel-bevel-btn inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[10px]"
+            >
+              <PixelPaletteIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
+              <span>
+                {(settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+                  ? t.settings.uiStyles['sci-fi-cockpit'].name
+                  : t.settings.uiStyles['tactical-pixel'].name}
+              </span>
+            </button>
             <button
               type="button"
               onClick={() => setOpenMenu('stickers')}

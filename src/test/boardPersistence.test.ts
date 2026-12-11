@@ -54,6 +54,7 @@ describe('Board Store & IndexedDB Persistence', () => {
 
     const initialState = useBoardStore.getState();
     expect(initialState.hydrated).toBe(true);
+    expect(initialState.settings.uiStyle).toBe('sci-fi-cockpit');
     expect(initialState.settings.boardTheme).toBe('tactical-charcoal');
     expect(initialState.notes.length).toBeGreaterThanOrEqual(3);
     expect(initialState.todos.length).toBeGreaterThanOrEqual(3);
@@ -223,6 +224,7 @@ describe('Board Store & IndexedDB Persistence', () => {
     await useBoardStore.getState().hydrate(1920, 1080);
     const cleanup = registerLivelyBridge();
 
+    applyLivelyProperty('uiStyle', 1);
     applyLivelyProperty('boardTheme', 2);
     applyLivelyProperty('fontPreset', 1);
     applyLivelyProperty('petType', 1);
@@ -233,6 +235,7 @@ describe('Board Store & IndexedDB Persistence', () => {
     applyLivelyProperty('language', 1);
 
     const settings = useBoardStore.getState().settings;
+    expect(settings.uiStyle).toBe('tactical-pixel');
     expect(settings.boardTheme).toBe('steel-command');
     expect(settings.fontPreset).toBe('modern-pixel');
     expect(settings.pet.type).toBe('drone');
