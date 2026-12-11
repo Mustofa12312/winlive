@@ -16,6 +16,7 @@ import { cacheThemeToLocalStorage, db } from './db';
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   id: 'default',
   boardTheme: 'tactical-charcoal',
+  fontPreset: 'tactical-cyber',
   darkMode: true,
   defaultNoteColor: 'pink',
   widgetOpacity: 100,

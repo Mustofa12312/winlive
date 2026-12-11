@@ -107,6 +107,8 @@ export type BoardThemeId =
 
 export type DecorationStyle = 'full' | 'minimal' | 'none';
 
+export type FontPresetId = 'tactical-cyber' | 'modern-pixel' | 'sleek-terminal';
+
 export interface QuickShortcut {
   id: string;
   label: string;
@@ -200,6 +202,7 @@ export interface IntegrationConfig {
 export interface ThemeSettings {
   id: 'default';
   boardTheme: BoardThemeId;
+  fontPreset: FontPresetId;
   darkMode: boolean;
   defaultNoteColor: StickyNoteColor;
   widgetOpacity: number; // 75 - 100

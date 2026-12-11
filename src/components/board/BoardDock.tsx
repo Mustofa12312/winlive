@@ -278,14 +278,14 @@ export const BoardDock: React.FC = () => {
                 placeholder={t.dock.shortcutName}
                 value={newLabel}
                 onChange={(e) => setNewLabel(e.target.value)}
-                className="pixel-inset px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+                className="pixel-inset px-2 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
               />
               <input
                 type="text"
                 placeholder="https://..."
                 value={newUrl}
                 onChange={(e) => setNewUrl(e.target.value)}
-                className="pixel-inset px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+                className="pixel-inset px-2 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
               />
             </div>
             <button

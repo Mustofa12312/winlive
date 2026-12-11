@@ -1,7 +1,23 @@
-@import "@fontsource/press-start-2p/400.css";
-@import "@fontsource/silkscreen/400.css";
-@import "@fontsource/silkscreen/700.css";
-@import "@fontsource/vt323/400.css";
+@import "@fontsource/chakra-petch/600.css";
+@import "@fontsource/chakra-petch/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/pixelify-sans/400.css";
+@import "@fontsource/pixelify-sans/500.css";
+@import "@fontsource/pixelify-sans/600.css";
+@import "@fontsource/pixelify-sans/700.css";
+@import "@fontsource/oxanium/600.css";
+@import "@fontsource/oxanium/700.css";
+@import "@fontsource/space-grotesk/400.css";
+@import "@fontsource/space-grotesk/500.css";
+@import "@fontsource/space-grotesk/600.css";
+@import "@fontsource/space-grotesk/700.css";
 @import "tailwindcss";
 
 :root {
@@ -32,6 +48,29 @@
   --tph-success: #6E9B3B;
   --tph-error: #E04F44;
   --tph-black: #000000;
+
+  /* Default Font Preset: Tactical Cyber HUD */
+  --tph-font-display: "Chakra Petch", sans-serif;
+  --tph-font-title: "JetBrains Mono", monospace;
+  --tph-font-body: "IBM Plex Sans", sans-serif;
+}
+
+.font-preset-tactical-cyber {
+  --tph-font-display: "Chakra Petch", sans-serif;
+  --tph-font-title: "JetBrains Mono", monospace;
+  --tph-font-body: "IBM Plex Sans", sans-serif;
+}
+
+.font-preset-modern-pixel {
+  --tph-font-display: "Pixelify Sans", monospace;
+  --tph-font-title: "Pixelify Sans", "JetBrains Mono", monospace;
+  --tph-font-body: "JetBrains Mono", monospace;
+}
+
+.font-preset-sleek-terminal {
+  --tph-font-display: "Oxanium", sans-serif;
+  --tph-font-title: "JetBrains Mono", monospace;
+  --tph-font-body: "Space Grotesk", sans-serif;
 }
 
 * {
@@ -47,11 +86,12 @@ body,
   margin: 0;
   padding: 0;
   overflow: hidden;
-  font-family: "VT323", "Silkscreen", monospace;
+  font-family: var(--tph-font-body);
   color: var(--tph-on-surface);
   background-color: var(--tph-bg);
   user-select: none;
-  -webkit-font-smoothing: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 input,
@@ -66,19 +106,23 @@ svg.pixel-icon {
   shape-rendering: crispEdges;
 }
 
-/* Three-tier Pixel Typography Hierarchy */
+/* Three-tier Tactical Font Hierarchy */
 .font-display,
 .font-headline {
-  font-family: "Press Start 2P", monospace;
+  font-family: var(--tph-font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .font-title,
 .font-label {
-  font-family: "Silkscreen", monospace;
+  font-family: var(--tph-font-title);
+  font-weight: 600;
 }
 
 .font-body {
-  font-family: "VT323", monospace;
+  font-family: var(--tph-font-body);
+  font-weight: 500;
 }
 
 /* Tactical Pixel HUD Board Background Themes (all crisp dark mode) */

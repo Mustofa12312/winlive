@@ -53,7 +53,7 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
       <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll p-3 space-y-3">
         {upcomingEvents.length === 0 && urgentTodos.length === 0 ? (
           <div className="min-h-[76px] flex items-center justify-center text-center bg-[#1E2229] border-2 border-dashed border-[#4E5766] p-3">
-            <p className="font-body text-[18px] text-[#9BA3B0]">{t.reminders.nothingDue}</p>
+            <p className="font-body text-[13px] text-[#9BA3B0]">{t.reminders.nothingDue}</p>
           </div>
         ) : (
           <>
@@ -70,7 +70,7 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
                         onClick={() => setSelectedDate(evt.date)}
                         className="w-full text-left bg-[#1E2229] hover:bg-[#2F3642] border-2 border-black px-2.5 py-1.5 flex items-center justify-between gap-2"
                       >
-                        <span className="font-body text-[18px] text-[#E2E6EC] truncate">
+                        <span className="font-body text-[13px] text-[#E2E6EC] truncate">
                           {evt.title}
                         </span>
                         <span className="font-label text-[10px] text-[#9BA3B0] shrink-0 tabular-nums">
@@ -101,7 +101,7 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
                       >
                         <span className="inline-flex items-center gap-2 min-w-0">
                           <span className="w-2 h-2 bg-[#D9531E] border border-black shrink-0 block" />
-                          <span className="font-body text-[18px] text-[#FFDBCF] truncate">
+                          <span className="font-body text-[13px] text-[#FFDBCF] truncate">
                             {task.title}
                           </span>
                         </span>

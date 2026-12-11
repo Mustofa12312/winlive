@@ -60,7 +60,7 @@ export const ReminderToastLayer: React.FC = () => {
           <div className="min-w-0 flex-1">
             <p className="font-label text-[10px] text-[#E09F3E]">{t.calendar.reminderAlertTitle}</p>
             <p className="font-title text-[12px] truncate">{alert.title}</p>
-            <p className="font-body text-[18px] leading-tight">
+            <p className="font-body text-[13px] leading-snug">
               {alert.startTime} ({alert.minutesLeft}m)
             </p>
           </div>

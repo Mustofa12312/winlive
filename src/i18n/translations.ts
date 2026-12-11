@@ -1,5 +1,6 @@
 import type {
   BoardThemeId,
+  FontPresetId,
   KanbanColumnId,
   Language,
   StickerKind,
@@ -193,6 +194,8 @@ export interface TranslationDictionary {
     tabBackup: string;
     tabIntegrations: string;
     boardTheme: string;
+    fontPreset: string;
+    fontPresets: Record<FontPresetId, { name: string; desc: string }>;
     customBackground: string;
     bgNone: string;
     bgScanlines: string;
@@ -488,6 +491,21 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabBackup: 'Backup',
       tabIntegrations: 'Integrasi',
       boardTheme: 'Tema Latar Pixel Grid',
+      fontPreset: 'Gaya Font Taktis (Mudah Dibaca)',
+      fontPresets: {
+        'tactical-cyber': {
+          name: 'Tactical Cyber HUD',
+          desc: 'Chakra Petch + JetBrains Mono + IBM Plex Sans',
+        },
+        'modern-pixel': {
+          name: 'Modern Readable Pixel',
+          desc: 'Pixelify Sans + JetBrains Mono',
+        },
+        'sleek-terminal': {
+          name: 'Sleek Developer Terminal',
+          desc: 'Oxanium + JetBrains Mono + Space Grotesk',
+        },
+      },
       customBackground: 'Overlay Pattern HUD',
       bgNone: 'Grid Standar',
       bgScanlines: 'CRT Scanlines',
@@ -756,6 +774,21 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabBackup: 'Backup',
       tabIntegrations: 'Integrations',
       boardTheme: 'Pixel Grid Theme',
+      fontPreset: 'Tactical Font Preset',
+      fontPresets: {
+        'tactical-cyber': {
+          name: 'Tactical Cyber HUD',
+          desc: 'Chakra Petch + JetBrains Mono + IBM Plex Sans',
+        },
+        'modern-pixel': {
+          name: 'Modern Readable Pixel',
+          desc: 'Pixelify Sans + JetBrains Mono',
+        },
+        'sleek-terminal': {
+          name: 'Sleek Developer Terminal',
+          desc: 'Oxanium + JetBrains Mono + Space Grotesk',
+        },
+      },
       customBackground: 'HUD Pattern Overlay',
       bgNone: 'Standard Grid',
       bgScanlines: 'CRT Scanlines',

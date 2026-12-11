@@ -94,7 +94,7 @@ const DraggableNode: React.FC<DraggableNodeProps> = ({
         type="text"
         value={node.text}
         onChange={(e) => onChangeText(node.id, e.target.value)}
-        className="w-full bg-transparent font-body text-[18px] text-[#E2E6EC] outline-none"
+        className="w-full bg-transparent font-body text-[13px] text-[#E2E6EC] outline-none"
       />
     </div>
   );

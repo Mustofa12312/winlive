@@ -68,7 +68,7 @@ export const NotesPanelWidget: React.FC<NotesPanelWidgetProps> = ({ widget }) =>
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.notes.searchNotes}
-            className="pixel-inset w-full pl-8 pr-3 py-1 bg-[#121417] border-2 border-black font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+            className="pixel-inset w-full pl-8 pr-3 py-1.5 bg-[#121417] border-2 border-black font-body text-[13px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
           />
         </div>
 
@@ -76,7 +76,7 @@ export const NotesPanelWidget: React.FC<NotesPanelWidgetProps> = ({ widget }) =>
           {filteredNotes.length === 0 ? (
             <div className="p-4 text-center bg-[#1E2229] border-2 border-dashed border-[#4E5766]">
               <p className="font-title text-[12px] text-[#E2E6EC]">{t.notes.emptyTitle}</p>
-              <p className="font-body text-[17px] text-[#9BA3B0] mt-0.5">
+              <p className="font-body text-[13px] text-[#9BA3B0] mt-1">
                 {t.notes.emptyHint}
               </p>
             </div>
@@ -92,12 +92,12 @@ export const NotesPanelWidget: React.FC<NotesPanelWidgetProps> = ({ widget }) =>
                 >
                   <div className="min-w-0 flex-1">
                     <p
-                      className="font-title text-[12px] truncate"
+                      className="font-headline text-[13px] truncate"
                       style={{ color: palette.headlineColor }}
                     >
                       {n.title || t.notes.titlePlaceholder}
                     </p>
-                    <p className="font-body text-[18px] line-clamp-2 mt-0.5 leading-tight opacity-90">
+                    <p className="font-body text-[13px] line-clamp-2 mt-0.5 leading-snug opacity-90">
                       {n.content || t.notes.contentPlaceholder}
                     </p>
                   </div>

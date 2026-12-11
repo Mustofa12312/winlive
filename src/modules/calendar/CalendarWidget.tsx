@@ -235,7 +235,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
           </div>
         )}
         {evt.description && (
-          <p className="font-body text-[18px] leading-tight opacity-95">{evt.description}</p>
+          <p className="font-body text-[13px] leading-snug opacity-95">{evt.description}</p>
         )}
       </div>
     );
@@ -348,7 +348,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
               type="text"
               placeholder={t.calendar.eventTitle}
               {...register('title', { required: true })}
-              className="pixel-inset w-full px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+              className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
             />
             <div className="grid grid-cols-3 gap-1.5">
               <input
@@ -401,7 +401,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
               type="text"
               placeholder={t.calendar.description}
               {...register('description')}
-              className="pixel-inset w-full px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none"
+              className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
             />
             <div className="flex justify-end gap-1.5">
               <button
@@ -591,7 +591,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
             <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll space-y-2 pr-1">
               {selectedDayEvents.length === 0 ? (
                 <div className="min-h-[64px] flex items-center justify-center text-center px-3 py-2 bg-[#1E2229] border-2 border-dashed border-[#4E5766]">
-                  <p className="font-body text-[18px] text-[#9BA3B0]">
+                  <p className="font-body text-[13px] text-[#9BA3B0]">
                     {t.calendar.noEvents}
                   </p>
                 </div>

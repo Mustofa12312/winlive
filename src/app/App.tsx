@@ -22,8 +22,9 @@ export const App: React.FC = () => {
   if (!hydrated) {
     const cached = readCachedThemeFromLocalStorage();
     const themeClass = `board-theme-${cached?.boardTheme ?? 'tactical-charcoal'}`;
+    const fontClass = `font-preset-${cached?.fontPreset ?? 'tactical-cyber'}`;
     return (
-      <div className={`w-screen h-screen flex items-center justify-center ${themeClass}`}>
+      <div className={`w-screen h-screen flex items-center justify-center ${themeClass} ${fontClass}`}>
         <div className="pixel-window px-6 py-3 bg-[#252A33] border-2 border-black font-label text-[12px] text-[#E09F3E]">
           BOOTING TACTICAL PIXEL HUD...
         </div>

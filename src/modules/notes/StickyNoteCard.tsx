@@ -301,7 +301,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
           )}
         </div>
 
-        {/* Editable Pixel Headline */}
+        {/* Editable Tactical Headline */}
         <input
           type="text"
           value={note.title}
@@ -309,16 +309,16 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
           placeholder={t.notes.titlePlaceholder}
           aria-label={t.notes.titlePlaceholder}
           style={{ color: palette.headlineColor }}
-          className="w-full bg-transparent font-headline text-[12px] leading-snug placeholder:text-[#9BA3B0]/50 outline-none border-b border-transparent focus:border-[#4E5766] pb-1"
+          className="w-full bg-transparent font-headline text-[15px] leading-snug placeholder:text-[#9BA3B0]/50 outline-none border-b border-transparent focus:border-[#4E5766] pb-1"
         />
 
-        {/* Editable VT323 Terminal Body */}
+        {/* Editable Terminal Body */}
         <textarea
           value={note.content}
           onChange={(e) => handleFieldChange({ content: e.target.value })}
           placeholder={t.notes.contentPlaceholder}
           aria-label={t.notes.contentPlaceholder}
-          className="flex-1 w-full bg-transparent resize-none font-body text-[20px] leading-snug placeholder:text-[#9BA3B0]/50 outline-none pixel-scroll"
+          className="flex-1 w-full bg-transparent resize-none font-body text-[13.5px] leading-relaxed placeholder:text-[#9BA3B0]/50 outline-none pixel-scroll"
         />
       </div>
 

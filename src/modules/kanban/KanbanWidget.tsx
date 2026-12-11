@@ -67,7 +67,7 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
       className="border-2 border-black bg-[#1E2229] pixel-shadow-sm p-2 cursor-grab active:cursor-grabbing group/card"
     >
       <div className="flex items-start justify-between gap-1">
-        <p className="font-body text-[18px] leading-tight text-[#E2E6EC] break-words">
+        <p className="font-body text-[13px] leading-snug text-[#E2E6EC] break-words">
           {card.title}
         </p>
         <button
@@ -81,7 +81,7 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
         </button>
       </div>
       {card.description && (
-        <p className="font-body text-[16px] text-[#9BA3B0] mt-1 line-clamp-2 leading-tight">
+        <p className="font-body text-[12px] text-[#9BA3B0] mt-1 line-clamp-2 leading-snug">
           {card.description}
         </p>
       )}
@@ -174,7 +174,7 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll space-y-2 p-2">
         {cards.length === 0 ? (
-          <p className="font-body text-[17px] text-center text-[#9BA3B0] py-4">
+          <p className="font-body text-[12.5px] text-center text-[#9BA3B0] py-4">
             {t.kanban.emptyColumn}
           </p>
         ) : (
@@ -270,14 +270,14 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
               placeholder={t.kanban.cardTitle}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="pixel-inset flex-1 min-w-[160px] px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+              className="pixel-inset flex-1 min-w-[160px] px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
             />
             <input
               type="text"
               placeholder={t.kanban.description}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="pixel-inset flex-1 min-w-[140px] px-2.5 py-1 border-2 border-black bg-[#121417] font-body text-[18px] text-[#E2E6EC] outline-none"
+              className="pixel-inset flex-1 min-w-[140px] px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
             />
             <select
               value={column}

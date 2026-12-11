@@ -164,7 +164,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-headline text-[12px] text-[#E2E6EC] leading-snug">
+              <span className="font-headline text-[15px] text-[#E2E6EC] leading-snug">
                 {greeting},
               </span>
               {editingName ? (
@@ -182,7 +182,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
                       setEditingName(false);
                     }
                   }}
-                  className="pixel-inset px-2 py-0.5 border-2 border-[#D9531E] bg-[#121417] font-title text-[12px] text-[#E09F3E] outline-none w-32"
+                  className="pixel-inset px-2 py-0.5 border-2 border-[#D9531E] bg-[#121417] font-title text-[13px] text-[#E09F3E] outline-none w-32"
                 />
               ) : (
                 <button
@@ -191,14 +191,14 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
                   className="pixel-inset bg-[#121417] border-2 border-[#4E5766] px-2.5 py-0.5 inline-flex items-center gap-1.5 hover:border-[#D9531E]"
                   title={t.settings.userName}
                 >
-                  <span className="font-title text-[12px] text-[#E09F3E]">
+                  <span className="font-title text-[13px] text-[#E09F3E]">
                     {settings.userName}!
                   </span>
                   <PixelPencilIcon className="w-3.5 h-3.5 text-[#9BA3B0]" />
                 </button>
               )}
             </div>
-            <p className="font-body text-[18px] text-[#9BA3B0] capitalize leading-tight mt-0.5">
+            <p className="font-body text-[13px] text-[#9BA3B0] capitalize leading-tight mt-0.5">
               {formattedDate}
             </p>
           </div>
@@ -232,7 +232,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
           <PixelTargetIcon className="w-5 h-5 text-[#D9531E] shrink-0 hidden sm:block" />
           <time
             data-testid="digital-clock-time"
-            className="font-display text-[20px] sm:text-[26px] lg:text-[28px] text-[#E2E6EC] tabular-nums tracking-[1px]"
+            className="font-display text-[24px] sm:text-[28px] lg:text-[32px] text-[#E2E6EC] tabular-nums tracking-[0.04em] leading-none"
           >
             {formattedTime}
           </time>

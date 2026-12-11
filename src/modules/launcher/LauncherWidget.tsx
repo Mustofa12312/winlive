@@ -148,14 +148,14 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
             placeholder={t.dock.shortcutName}
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="pixel-inset w-24 px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none"
+            className="pixel-inset w-24 px-2 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
           />
           <input
             type="text"
             placeholder="https://... / vscode://"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            className="pixel-inset flex-1 min-w-0 px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none"
+            className="pixel-inset flex-1 min-w-0 px-2 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
           />
           <button
             type="submit"
@@ -166,7 +166,7 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
           </button>
         </form>
 
-        <div className="p-2 bg-[#1E2229] border-2 border-black font-body text-[16px] text-[#9BA3B0] leading-tight">
+        <div className="p-2.5 bg-[#1E2229] border-2 border-black font-body text-[12px] text-[#9BA3B0] leading-snug">
           {t.launcher.companionNote}
         </div>
       </div>

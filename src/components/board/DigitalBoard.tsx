@@ -91,11 +91,12 @@ export const DigitalBoard: React.FC = () => {
   };
 
   const themeClass = `board-theme-${settings.boardTheme}`;
+  const fontClass = `font-preset-${settings.fontPreset ?? 'tactical-cyber'}`;
 
   return (
     <main
       data-testid="digital-board-root"
-      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${themeClass}`}
+      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${themeClass} ${fontClass}`}
     >
       <BoardDecorations />
       <ReminderToastLayer />
@@ -115,8 +116,8 @@ export const DigitalBoard: React.FC = () => {
         {notes.length === 0 && !settings.cleanWallpaperMode && (
           <div className="pixel-window absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[2] max-w-xs text-center p-5 border-2 border-black bg-[#252A33]">
             <PixelTargetIcon className="w-6 h-6 text-[#D9531E] mx-auto mb-2" />
-            <p className="font-headline text-[11px] text-[#E09F3E]">{t.notes.emptyTitle}</p>
-            <p className="font-body text-[18px] text-[#9BA3B0] mt-1 mb-3">
+            <p className="font-headline text-[14px] text-[#E09F3E]">{t.notes.emptyTitle}</p>
+            <p className="font-body text-[13px] text-[#9BA3B0] mt-1 mb-3">
               {t.notes.emptyHint}
             </p>
             <button

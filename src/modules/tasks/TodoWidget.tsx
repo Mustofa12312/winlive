@@ -117,7 +117,7 @@ const SortableTaskRow: React.FC<SortableTaskRowProps> = ({
 
       <div className="min-w-0 flex-1 space-y-1">
         <p
-          className={`font-body text-[19px] leading-tight break-words ${
+          className={`font-body text-[13.5px] leading-snug break-words ${
             isDone ? 'line-through text-[#9BA3B0]' : 'text-[#E2E6EC]'
           }`}
         >
@@ -353,7 +353,7 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
               type="text"
               placeholder={t.todo.addTaskPlaceholder}
               {...register('title', { required: true })}
-              className="pixel-inset flex-1 min-w-0 bg-[#121417] border-2 border-black px-2.5 py-1 font-body text-[18px] text-[#E2E6EC] placeholder-[#9BA3B0] outline-none focus:border-[#D9531E]"
+              className="pixel-inset flex-1 min-w-0 bg-[#121417] border-2 border-black px-2.5 py-1.5 font-body text-[13px] text-[#E2E6EC] placeholder-[#9BA3B0] outline-none focus:border-[#D9531E]"
             />
             <button
               type="button"
@@ -470,7 +470,7 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
         <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll pr-1">
           {filteredTodos.length === 0 ? (
             <div className="h-24 flex items-center justify-center bg-[#1E2229] border-2 border-dashed border-[#4E5766]">
-              <p className="font-body text-[18px] text-[#9BA3B0]">{t.todo.emptyList}</p>
+              <p className="font-body text-[13px] text-[#9BA3B0]">{t.todo.emptyList}</p>
             </div>
           ) : (
             <DndContext
