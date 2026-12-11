@@ -1,26 +1,24 @@
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import {
-  CalendarCheck2,
-  CheckCircle2,
-  Clock3,
-  Cloud,
-  CloudLightning,
-  CloudRain,
-  Moon,
-  Pencil,
-  StickyNote as StickyNoteIcon,
-  Sun,
-  Sunrise,
-  Sunset,
-  WifiOff,
-} from 'lucide-react';
 import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { fetchWeatherForCity, readCachedWeather } from '@/services/weather/weatherService';
 import { getDateLocale, getTodayISO } from '@/utils/date';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
+import {
+  PixelCalendarIcon,
+  PixelClockIcon,
+  PixelCloudIcon,
+  PixelMoonIcon,
+  PixelNoteIcon,
+  PixelPencilIcon,
+  PixelRainIcon,
+  PixelSunIcon,
+  PixelTargetIcon,
+  PixelTaskListIcon,
+  PixelWifiOffIcon,
+} from '@/components/ui/PixelIcons';
 
 interface ClockWidgetProps {
   widget: WidgetConfig;
@@ -78,16 +76,12 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
 
   const hour = now.getHours();
   let greeting = t.greetings.morning;
-  let GreetingIcon = Sunrise;
-  if (hour >= 11 && hour < 15) {
-    greeting = t.greetings.afternoon;
-    GreetingIcon = Sun;
-  } else if (hour >= 15 && hour < 19) {
-    greeting = t.greetings.evening;
-    GreetingIcon = Sunset;
-  } else if (hour >= 19 || hour < 5) {
+  let isNight = false;
+  if (hour >= 11 && hour < 15) greeting = t.greetings.afternoon;
+  else if (hour >= 15 && hour < 19) greeting = t.greetings.evening;
+  else if (hour >= 19 || hour < 5) {
     greeting = t.greetings.night;
-    GreetingIcon = Moon;
+    isNight = true;
   }
 
   const timePattern = settings.clock24h
@@ -110,11 +104,8 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
 
   const commitName = () => {
     const trimmed = nameDraft.trim();
-    if (trimmed) {
-      updateSettings({ userName: trimmed });
-    } else {
-      setNameDraft(settings.userName);
-    }
+    if (trimmed) updateSettings({ userName: trimmed });
+    else setNameDraft(settings.userName);
     setEditingName(false);
   };
 
@@ -124,37 +115,29 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
       return (
         <div
           data-testid="weather-chip"
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)] text-xs font-bold text-[var(--cdb-brown-muted)]"
+          className="pixel-shadow-sm bg-[#1E2229] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5"
         >
-          <WifiOff className="w-3.5 h-3.5" />
-          <span>{settings.weatherCity}</span>
+          <PixelWifiOffIcon className="w-3.5 h-3.5 text-[#9BA3B0]" />
+          <span className="font-label text-[10px] text-[#9BA3B0]">
+            {settings.weatherCity}
+          </span>
         </div>
       );
     }
 
     const code = weather.conditionCode;
-    let WeatherIcon = Sun;
-    let label = t.clock.weatherClear;
-    if (code >= 95) {
-      WeatherIcon = CloudLightning;
-      label = t.clock.weatherStorm;
-    } else if (code >= 51) {
-      WeatherIcon = CloudRain;
-      label = t.clock.weatherRain;
-    } else if (code >= 1) {
-      WeatherIcon = Cloud;
-      label = t.clock.weatherCloudy;
-    }
+    let WeatherIcon = PixelSunIcon;
+    if (code >= 51) WeatherIcon = PixelRainIcon;
+    else if (code >= 1) WeatherIcon = PixelCloudIcon;
 
     return (
       <div
         data-testid="weather-chip"
-        title={label}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--cdb-yellow)]/80 border border-[var(--cdb-border)] text-xs font-bold text-[var(--cdb-brown-dark)]"
+        className="pixel-shadow-sm bg-[#1E2229] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5"
       >
-        <WeatherIcon className="w-3.5 h-3.5" />
-        <span>
-          {weather.city} · {weather.temperatureC}°C
+        <WeatherIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
+        <span className="font-label text-[10px] text-[#E2E6EC]">
+          {weather.city} {weather.temperatureC}°C
         </span>
       </div>
     );
@@ -164,80 +147,92 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
     <WidgetContainer
       widget={widget}
       title={t.widgets.clock}
-      headerBgClass="bg-[var(--cdb-cream)]"
-      tapeTone="yellow"
-      icon={<Clock3 className="w-4 h-4 text-[var(--cdb-brown)]" />}
+      headerBgClass="bg-[#2F3642]"
+      headerTextClass="text-[#E2E6EC]"
+      ditherTone="orange"
+      icon={<PixelClockIcon className="w-4 h-4 text-[#D9531E]" />}
     >
-      <div className="flex-1 flex flex-wrap items-center justify-between gap-2.5 px-5 py-2 overflow-y-auto cute-scroll">
+      <div className="flex-1 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 overflow-y-auto pixel-scroll">
         {/* Left: Greeting + Date */}
-        <div className="min-w-[190px] flex-1">
-          <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-[var(--cdb-brown-dark)]">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-[var(--cdb-yellow)] border border-[var(--cdb-border)]">
-              <GreetingIcon className="w-4 h-4 text-[var(--cdb-brown-dark)]" />
-            </span>
-            <span>{greeting},</span>
-            {editingName ? (
-              <input
-                type="text"
-                value={nameDraft}
-                autoFocus
-                maxLength={24}
-                onChange={(e) => setNameDraft(e.target.value)}
-                onBlur={commitName}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitName();
-                  if (e.key === 'Escape') {
-                    setNameDraft(settings.userName);
-                    setEditingName(false);
-                  }
-                }}
-                className="px-2 py-0.5 rounded-lg border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-[var(--cdb-brown-dark)] font-bold outline-none w-32 text-sm"
-              />
+        <div className="flex items-center gap-3 min-w-[210px] flex-1">
+          <div className="w-10 h-10 bg-[#2B4C7E] border-2 border-black pixel-shadow-sm flex items-center justify-center shrink-0">
+            {isNight ? (
+              <PixelMoonIcon className="w-6 h-6 text-[#E09F3E]" />
             ) : (
-              <button
-                type="button"
-                onClick={() => setEditingName(true)}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl bg-[var(--cdb-pink)]/65 hover:bg-[var(--cdb-pink)] transition-colors text-[var(--cdb-brown-dark)]"
-                title={t.settings.userName}
-              >
-                <span>{settings.userName}!</span>
-                <Pencil className="w-3 h-3 opacity-60" />
-              </button>
+              <PixelSunIcon className="w-6 h-6 text-[#E09F3E]" />
             )}
           </div>
-          <p className="mt-0.5 text-xs sm:text-sm font-semibold text-[var(--cdb-brown-muted)] capitalize">
-            {formattedDate}
-          </p>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-headline text-[12px] text-[#E2E6EC] leading-snug">
+                {greeting},
+              </span>
+              {editingName ? (
+                <input
+                  type="text"
+                  value={nameDraft}
+                  autoFocus
+                  maxLength={24}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  onBlur={commitName}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitName();
+                    if (e.key === 'Escape') {
+                      setNameDraft(settings.userName);
+                      setEditingName(false);
+                    }
+                  }}
+                  className="pixel-inset px-2 py-0.5 border-2 border-[#D9531E] bg-[#121417] font-title text-[12px] text-[#E09F3E] outline-none w-32"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setEditingName(true)}
+                  className="pixel-inset bg-[#121417] border-2 border-[#4E5766] px-2.5 py-0.5 inline-flex items-center gap-1.5 hover:border-[#D9531E]"
+                  title={t.settings.userName}
+                >
+                  <span className="font-title text-[12px] text-[#E09F3E]">
+                    {settings.userName}!
+                  </span>
+                  <PixelPencilIcon className="w-3.5 h-3.5 text-[#9BA3B0]" />
+                </button>
+              )}
+            </div>
+            <p className="font-body text-[18px] text-[#9BA3B0] capitalize leading-tight mt-0.5">
+              {formattedDate}
+            </p>
+          </div>
         </div>
 
-        {/* Center: Summary & Weather Pills */}
+        {/* Center: Telemetry Status Chips */}
         <div className="flex flex-wrap items-center gap-1.5">
           {renderWeatherBadge()}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--cdb-green)]/80 border border-[var(--cdb-border)] text-xs font-bold text-[var(--cdb-brown-dark)]">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>
+          <div className="pixel-shadow-sm bg-[#2D3A14] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5">
+            <PixelTaskListIcon className="w-3.5 h-3.5 text-[#D4ECA2]" />
+            <span className="font-label text-[10px] text-[#D4ECA2]">
               {activeTasksCount} {t.clock.tasksRemaining}
             </span>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--cdb-blue)]/85 border border-[var(--cdb-border)] text-xs font-bold text-[var(--cdb-brown-dark)]">
-            <CalendarCheck2 className="w-3.5 h-3.5" />
-            <span>
+          <div className="pixel-shadow-sm bg-[#1B3154] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5">
+            <PixelCalendarIcon className="w-3.5 h-3.5 text-[#D6E3FF]" />
+            <span className="font-label text-[10px] text-[#D6E3FF]">
               {todayEventsCount} {t.clock.eventsToday}
             </span>
           </div>
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--cdb-pink)]/80 border border-[var(--cdb-border)] text-xs font-bold text-[var(--cdb-brown-dark)]">
-            <StickyNoteIcon className="w-3.5 h-3.5" />
-            <span>
+          <div className="hidden sm:inline-flex pixel-shadow-sm bg-[#822700] border-2 border-black px-2 py-1 items-center gap-1.5">
+            <PixelNoteIcon className="w-3.5 h-3.5 text-[#FFDBCF]" />
+            <span className="font-label text-[10px] text-[#FFDBCF]">
               {notesCount} {t.clock.notesCount}
             </span>
           </div>
         </div>
 
-        {/* Far Right: Real-time Digital Clock */}
-        <div className="flex items-center gap-2 pl-2 border-l border-[var(--cdb-border)]">
+        {/* Far Right: Live Digital Pixel Clock */}
+        <div className="flex items-center gap-2.5 bg-[#121417] border-2 border-black pixel-inset px-3 py-1.5">
+          <PixelTargetIcon className="w-5 h-5 text-[#D9531E] shrink-0 hidden sm:block" />
           <time
             data-testid="digital-clock-time"
-            className="font-display text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-[var(--cdb-brown-dark)]"
+            className="font-display text-[20px] sm:text-[26px] lg:text-[28px] text-[#E2E6EC] tabular-nums tracking-[1px]"
           >
             {formattedTime}
           </time>

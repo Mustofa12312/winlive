@@ -1,39 +1,40 @@
 import React, { useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import { motion } from 'framer-motion';
-import {
-  EyeOff,
-  GripHorizontal,
-  Lock,
-  Maximize2,
-  Minimize2,
-  Minus,
-  Plus,
-  RotateCcw,
-} from 'lucide-react';
 import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import {
+  PixelEyeOffIcon,
+  PixelGripIcon,
+  PixelLockIcon,
+  PixelMaximizeIcon,
+  PixelMinimizeIcon,
+  PixelPlusIcon,
+  PixelResetIcon,
+  PixelRestoreIcon,
+} from '@/components/ui/PixelIcons';
 
 interface WidgetContainerProps {
   widget: WidgetConfig;
   title: string;
   headerBgClass?: string;
+  headerTextClass?: string;
   icon?: React.ReactNode;
   children: React.ReactNode;
   headerActions?: React.ReactNode;
-  tapeTone?: 'pink' | 'blue' | 'mint' | 'yellow';
+  ditherTone?: 'orange' | 'blue' | 'olive' | 'steel';
 }
 
 export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   widget,
   title,
-  headerBgClass = 'bg-[var(--cdb-cream)]',
+  headerBgClass = 'bg-[#2F3642]',
+  headerTextClass = 'text-[#E2E6EC]',
   icon,
   children,
   headerActions,
-  tapeTone = 'blue',
+  ditherTone = 'orange',
 }) => {
   const { t } = useTranslation();
   const viewport = useBoardStore((s) => s.viewport);
@@ -65,18 +66,18 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   if (!widget.visible) return null;
 
   const effectiveWidth = isMaximized
-    ? Math.max(320, viewport.width - 40)
+    ? Math.max(320, viewport.width - 32)
     : resizeDraft?.width ?? widget.width;
   const effectiveHeight = isMaximized
-    ? Math.max(280, viewport.height - 100)
+    ? Math.max(280, viewport.height - 96)
     : widget.minimized
-      ? 46
+      ? 42
       : resizeDraft?.height ?? widget.height;
 
-  const effectiveX = isMaximized ? 20 : widget.x;
+  const effectiveX = isMaximized ? 16 : widget.x;
   const effectiveY = isMaximized ? 16 : widget.y;
 
-  const opacityRatio = Math.max(0.65, Math.min(1, settings.widgetOpacity / 100));
+  const opacityRatio = Math.max(0.75, Math.min(1, settings.widgetOpacity / 100));
 
   const style: React.CSSProperties = {
     position: 'absolute',
@@ -86,14 +87,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
     height: effectiveHeight,
     zIndex: isDragging ? widget.zIndex + 100 : widget.zIndex,
     transform: isMaximized ? undefined : CSS.Translate.toString(transform),
-    opacity: isDragging ? 0.94 : 1,
-    backgroundColor: settings.darkMode
-      ? `rgba(54, 44, 38, ${opacityRatio})`
-      : `rgba(255, 255, 255, ${opacityRatio})`,
-    boxShadow: isDragging
-      ? '0 20px 40px -10px rgba(92, 74, 57, 0.28)'
-      : 'var(--cdb-shadow)',
-    transition: isDragging || resizingRef.current ? 'none' : 'box-shadow 180ms ease',
+    backgroundColor: `rgba(37, 42, 51, ${opacityRatio})`,
   };
 
   const handleResizePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -134,61 +128,58 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
     window.addEventListener('pointerup', onPointerUp);
   };
 
-  const tapeClass =
-    tapeTone === 'pink'
-      ? 'washi-pink'
-      : tapeTone === 'mint'
-        ? 'washi-mint'
-        : tapeTone === 'yellow'
-          ? 'washi-yellow'
-          : 'washi-blue';
+  const ditherClass =
+    ditherTone === 'blue'
+      ? 'dither-blue'
+      : ditherTone === 'olive'
+        ? 'dither-olive'
+        : ditherTone === 'steel'
+          ? 'dither-steel'
+          : 'dither-orange';
 
   return (
-    <motion.section
+    <section
       ref={setNodeRef}
       style={style}
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: isDragging ? 0.94 : 1, scale: 1 }}
-      transition={{ duration: 0.2 }}
       onPointerDown={() => bringWidgetToFront(widget.id)}
       data-testid={`widget-${widget.type}`}
       aria-label={title}
-      className="rounded-3xl border border-[var(--cdb-border)] backdrop-blur-md flex flex-col overflow-visible group"
+      className="pixel-window border-2 border-black flex flex-col overflow-visible group"
     >
-      {/* Decorative top washi tape */}
+      {/* Top pixel dither tab matching ui/tampiln.html */}
       {settings.showDecorations && settings.decorationStyle !== 'none' && !isMaximized && (
         <div
           aria-hidden="true"
-          className={`washi-tape ${tapeClass} pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-4 w-20 rounded-sm -rotate-1 z-20`}
+          className={`${ditherClass} pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-2 w-20 border-2 border-black z-20`}
         />
       )}
 
-      {/* Widget Header / Drag Handle */}
+      {/* Window Title Bar */}
       <header
-        className={`flex items-center justify-between gap-1.5 px-3 py-2 border-b border-[var(--cdb-border)] ${headerBgClass} ${
-          widget.minimized ? 'rounded-3xl border-b-0' : 'rounded-t-3xl'
-        } transition-colors`}
+        className={`flex items-center justify-between gap-2 px-3 py-1.5 border-b-2 border-black ${headerBgClass} ${headerTextClass} ${
+          widget.minimized ? 'border-b-0' : ''
+        }`}
       >
         <div
           {...(isMaximized || isLocked ? {} : attributes)}
           {...(isMaximized || isLocked ? {} : listeners)}
           title={isLocked ? t.widgets.boardLockedHint : t.widgets.dragHint}
-          className={`flex items-center gap-1.5 min-w-0 flex-1 ${
+          className={`flex items-center gap-2 min-w-0 flex-1 ${
             isMaximized || isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
           {isLocked ? (
-            <Lock className="w-3.5 h-3.5 shrink-0 text-[var(--cdb-brown-muted)] opacity-70" />
+            <PixelLockIcon className="w-3 h-3 shrink-0 opacity-80" />
           ) : (
-            <GripHorizontal className="w-4 h-4 shrink-0 text-[var(--cdb-brown-muted)] opacity-70" />
+            <PixelGripIcon className="w-3 h-3 shrink-0 opacity-75" />
           )}
           {icon && <span className="shrink-0">{icon}</span>}
-          <h2 className="font-display text-sm font-semibold tracking-tight text-[var(--cdb-brown-dark)] truncate">
+          <h2 className="font-title text-[12px] font-bold tracking-normal truncate">
             {title}
           </h2>
         </div>
 
-        <div className="flex items-center gap-0.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {headerActions}
           {!isLocked && (
             <button
@@ -199,9 +190,9 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
               }}
               title={t.widgets.resetPosition}
               aria-label={t.widgets.resetPosition}
-              className="p-1 rounded-full text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+              className="p-1 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <PixelResetIcon className="w-3.5 h-3.5" />
             </button>
           )}
           <button
@@ -212,12 +203,12 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
             }}
             title={widget.minimized ? t.widgets.restore : t.widgets.minimize}
             aria-label={widget.minimized ? t.widgets.restore : t.widgets.minimize}
-            className="p-1 rounded-full text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="p-1 hover:text-[#E09F3E]"
           >
             {widget.minimized ? (
-              <Plus className="w-3.5 h-3.5" />
+              <PixelPlusIcon className="w-3.5 h-3.5" />
             ) : (
-              <Minus className="w-3.5 h-3.5" />
+              <PixelMinimizeIcon className="w-3.5 h-3.5" />
             )}
           </button>
           <button
@@ -228,12 +219,12 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
             }}
             title={isMaximized ? t.widgets.restore : t.widgets.maximize}
             aria-label={isMaximized ? t.widgets.restore : t.widgets.maximize}
-            className="p-1 rounded-full text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+            className="p-1 hover:text-[#E09F3E]"
           >
             {isMaximized ? (
-              <Minimize2 className="w-3.5 h-3.5" />
+              <PixelRestoreIcon className="w-3.5 h-3.5" />
             ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
+              <PixelMaximizeIcon className="w-3.5 h-3.5" />
             )}
           </button>
           <button
@@ -244,44 +235,38 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
             }}
             title={t.widgets.hide}
             aria-label={t.widgets.hide}
-            className="p-1 rounded-full text-[var(--cdb-brown-muted)] hover:text-rose-600 hover:bg-rose-500/10 transition-colors"
+            className="p-1 hover:text-[#E04F44]"
           >
-            <EyeOff className="w-3.5 h-3.5" />
+            <PixelEyeOffIcon className="w-3.5 h-3.5" />
           </button>
         </div>
       </header>
 
       {/* Body */}
       {!widget.minimized && (
-        <div className="flex-1 min-h-0 overflow-hidden rounded-b-3xl flex flex-col">
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
           {children}
         </div>
       )}
 
-      {/* Resize corner handle */}
+      {/* Pixel Resize corner handle */}
       {!widget.minimized && !isMaximized && !isLocked && (
         <div
           onPointerDown={handleResizePointerDown}
           title={t.widgets.resizeHint}
           data-testid={`resize-handle-${widget.type}`}
-          className="absolute bottom-1 right-1 w-5 h-5 cursor-nwse-resize flex items-end justify-end p-1 opacity-40 group-hover:opacity-90 transition-opacity z-20"
+          className="absolute bottom-1 right-1 w-4 h-4 cursor-nwse-resize flex items-end justify-end p-0.5 opacity-45 group-hover:opacity-100 z-20"
         >
-          <svg
-            width="10"
-            height="10"
-            viewBox="0 0 10 10"
-            className="text-[var(--cdb-brown)]"
-            fill="none"
-          >
-            <path
-              d="M9 1L1 9M9 5L5 9"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
+          <svg className="pixel-icon w-2.5 h-2.5 text-[#E09F3E]" viewBox="0 0 8 8" fill="currentColor">
+            <rect x="6" y="0" width="2" height="2" />
+            <rect x="3" y="3" width="2" height="2" />
+            <rect x="6" y="3" width="2" height="2" />
+            <rect x="0" y="6" width="2" height="2" />
+            <rect x="3" y="6" width="2" height="2" />
+            <rect x="6" y="6" width="2" height="2" />
           </svg>
         </div>
       )}
-    </motion.section>
+    </section>
   );
 };

@@ -1,9 +1,7 @@
 import React, { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { BellRing, X } from 'lucide-react';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { getTodayISO } from '@/utils/date';
+import { PixelBellIcon, PixelCloseIcon } from '@/components/ui/PixelIcons';
 
 export const ReminderToastLayer: React.FC = () => {
   const { t } = useTranslation();
@@ -15,7 +13,9 @@ export const ReminderToastLayer: React.FC = () => {
   useEffect(() => {
     const checkReminders = () => {
       const now = new Date();
-      const todayISO = getTodayISO();
+      const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+        now.getDate()
+      ).padStart(2, '0')}`;
       const nowMinutes = now.getHours() * 60 + now.getMinutes();
 
       for (const evt of events) {
@@ -44,42 +44,36 @@ export const ReminderToastLayer: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [events, pushReminderAlert]);
 
+  if (alerts.length === 0) return null;
+
   return (
     <div
       aria-live="polite"
       className="fixed top-4 right-4 z-[220] flex flex-col gap-2 max-w-xs w-full pointer-events-none"
     >
-      <AnimatePresence>
-        {alerts.map((alert) => (
-          <motion.div
-            key={alert.eventId}
-            initial={{ opacity: 0, y: -16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.96 }}
-            transition={{ duration: 0.22 }}
-            className="pointer-events-auto rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-yellow)] text-[var(--cdb-brown-dark)] shadow-xl px-3.5 py-2.5 flex items-start gap-2.5"
+      {alerts.map((alert) => (
+        <div
+          key={alert.eventId}
+          className="pointer-events-auto pixel-window border-2 border-black bg-[#822700] text-[#FFDBCF] px-3 py-2.5 flex items-start gap-2.5"
+        >
+          <PixelBellIcon className="w-4 h-4 shrink-0 mt-0.5 text-[#E09F3E]" />
+          <div className="min-w-0 flex-1">
+            <p className="font-label text-[10px] text-[#E09F3E]">{t.calendar.reminderAlertTitle}</p>
+            <p className="font-title text-[12px] truncate">{alert.title}</p>
+            <p className="font-body text-[18px] leading-tight">
+              {alert.startTime} ({alert.minutesLeft}m)
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => dismissReminderAlert(alert.eventId)}
+            aria-label={t.calendar.dismiss}
+            className="p-1 hover:text-[#E09F3E]"
           >
-            <BellRing className="w-4 h-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-300" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-extrabold uppercase tracking-wide opacity-75">
-                {t.calendar.reminderAlertTitle}
-              </p>
-              <p className="text-xs font-extrabold truncate">{alert.title}</p>
-              <p className="text-[11px] font-semibold opacity-80">
-                {alert.startTime} ({alert.minutesLeft}m)
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => dismissReminderAlert(alert.eventId)}
-              aria-label={t.calendar.dismiss}
-              className="p-1 rounded-full hover:bg-black/10"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+            <PixelCloseIcon className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      ))}
     </div>
   );
 };

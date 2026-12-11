@@ -143,7 +143,13 @@ interface BoardState {
   importBackup: (payload: BoardBackupPayload) => Promise<void>;
 }
 
-const TAPE_STYLES: TapeStyle[] = ['washi-pink', 'washi-blue', 'washi-mint', 'washi-yellow', 'pin'];
+const TAPE_STYLES: TapeStyle[] = [
+  'dither-orange',
+  'dither-blue',
+  'dither-olive',
+  'dither-steel',
+  'pin',
+];
 
 export const useBoardStore = create<BoardState>((set, get) => ({
   hydrated: false,
@@ -408,7 +414,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       createdAt: now,
       updatedAt: now,
       pinned: partial?.pinned ?? false,
-      rotation: partial?.rotation ?? Number((((notes.length % 5) - 2) * 0.7).toFixed(1)),
+      rotation: 0,
       tapeStyle: partial?.tapeStyle ?? TAPE_STYLES[notes.length % TAPE_STYLES.length],
       zIndex: maxZ + 1,
     };

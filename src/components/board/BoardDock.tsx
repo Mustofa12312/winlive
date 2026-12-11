@@ -1,58 +1,55 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Activity,
-  BellRing,
-  Calendar,
-  Clock3,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  FolderGit2,
-  Globe,
-  Kanban,
-  LayoutGrid,
-  ListTodo,
-  Lock,
-  Music,
-  Palette,
-  PenTool,
-  Plus,
-  Rocket,
-  RotateCcw,
-  Search,
-  Sparkles,
-  StickyNote,
-  Trash2,
-  Unlock,
-} from 'lucide-react';
 import type { StickerKind } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { createId } from '@/utils/id';
-import { NOTE_COLORS } from '@/utils/colors';
+import {
+  PixelActivityIcon,
+  PixelBellIcon,
+  PixelCalendarIcon,
+  PixelClockIcon,
+  PixelEyeIcon,
+  PixelEyeOffIcon,
+  PixelGithubIcon,
+  PixelGlobeIcon,
+  PixelGridIcon,
+  PixelKanbanIcon,
+  PixelLockIcon,
+  PixelMusicIcon,
+  PixelNoteIcon,
+  PixelPaletteIcon,
+  PixelPenToolIcon,
+  PixelPlusIcon,
+  PixelResetIcon,
+  PixelRocketIcon,
+  PixelSearchIcon,
+  PixelStarIcon,
+  PixelTaskListIcon,
+  PixelTrashIcon,
+  PixelUnlockIcon,
+} from '@/components/ui/PixelIcons';
 
 const STICKER_KINDS: StickerKind[] = [
-  'cloud',
-  'matcha',
-  'flower',
-  'star',
-  'cat',
-  'heart',
+  'tank',
+  'coffee',
+  'radar',
+  'shield',
+  'sword',
+  'medal',
 ];
 
 function renderShortcutIcon(iconName: string) {
   switch (iconName) {
     case 'search':
-      return <Search className="w-3.5 h-3.5" />;
+      return <PixelSearchIcon className="w-3.5 h-3.5" />;
     case 'calendar':
-      return <Calendar className="w-3.5 h-3.5" />;
+      return <PixelCalendarIcon className="w-3.5 h-3.5" />;
     case 'github':
-      return <FolderGit2 className="w-3.5 h-3.5" />;
+      return <PixelGithubIcon className="w-3.5 h-3.5" />;
     case 'music':
-      return <Music className="w-3.5 h-3.5" />;
+      return <PixelMusicIcon className="w-3.5 h-3.5 text-[#D9531E]" />;
     default:
-      return <Globe className="w-3.5 h-3.5" />;
+      return <PixelGlobeIcon className="w-3.5 h-3.5" />;
   }
 }
 
@@ -96,9 +93,9 @@ export const BoardDock: React.FC = () => {
         onClick={() => updateSettings({ cleanWallpaperMode: false })}
         title={t.dock.exitCleanMode}
         aria-label={t.dock.exitCleanMode}
-        className="fixed bottom-3 right-3 z-[150] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--cdb-border)] bg-[var(--cdb-white)]/80 backdrop-blur-md shadow-md text-xs font-bold opacity-70 hover:opacity-100 transition-opacity"
+        className="pixel-bevel-btn fixed bottom-3 right-3 z-[150] inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#2F3642] border-2 border-black text-[#E2E6EC] font-label text-[10px]"
       >
-        <Eye className="w-3.5 h-3.5" />
+        <PixelEyeIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
         <span>{t.dock.exitCleanMode}</span>
       </button>
     );
@@ -107,25 +104,25 @@ export const BoardDock: React.FC = () => {
   const getWidgetIcon = (type: string) => {
     switch (type) {
       case 'clock':
-        return <Clock3 className="w-3.5 h-3.5" />;
+        return <PixelClockIcon className="w-3.5 h-3.5" />;
       case 'calendar':
-        return <Calendar className="w-3.5 h-3.5" />;
+        return <PixelCalendarIcon className="w-3.5 h-3.5" />;
       case 'todo':
-        return <ListTodo className="w-3.5 h-3.5" />;
+        return <PixelTaskListIcon className="w-3.5 h-3.5" />;
       case 'reminders':
-        return <BellRing className="w-3.5 h-3.5" />;
+        return <PixelBellIcon className="w-3.5 h-3.5" />;
       case 'notes-panel':
-        return <StickyNote className="w-3.5 h-3.5" />;
+        return <PixelNoteIcon className="w-3.5 h-3.5" />;
       case 'kanban':
-        return <Kanban className="w-3.5 h-3.5" />;
+        return <PixelKanbanIcon className="w-3.5 h-3.5" />;
       case 'whiteboard':
-        return <PenTool className="w-3.5 h-3.5" />;
+        return <PixelPenToolIcon className="w-3.5 h-3.5" />;
       case 'launcher':
-        return <Rocket className="w-3.5 h-3.5" />;
+        return <PixelRocketIcon className="w-3.5 h-3.5" />;
       case 'system-monitor':
-        return <Activity className="w-3.5 h-3.5" />;
+        return <PixelActivityIcon className="w-3.5 h-3.5" />;
       default:
-        return <LayoutGrid className="w-3.5 h-3.5" />;
+        return <PixelGridIcon className="w-3.5 h-3.5" />;
     }
   };
 
@@ -183,142 +180,133 @@ export const BoardDock: React.FC = () => {
     });
   };
 
+  const shortcutBtnClass = (scId: string) => {
+    if (scId === 'sc-google') return 'bg-[#2B4C7E] text-[#EEF4FF]';
+    if (scId === 'sc-calendar') return 'bg-[#4A5D23] text-[#F2F7E6]';
+    return 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]';
+  };
+
   return (
     <nav
       ref={navRef}
-      aria-label="Board Dock"
+      aria-label="Dock Navigasi Taktis"
       className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[150] max-w-[96vw]"
     >
-      <AnimatePresence>
-        {openMenu === 'widgets' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.16 }}
-            className="mb-2 p-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]/95 backdrop-blur-md shadow-xl flex flex-wrap gap-1.5 justify-center max-w-xl"
-          >
-            {widgets.map((w) => (
-              <button
-                key={w.id}
-                type="button"
-                onClick={() => toggleWidgetVisibility(w.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  w.visible
-                    ? 'bg-[var(--cdb-green)] border-[var(--cdb-brown)]/30 text-[var(--cdb-brown-dark)]'
-                    : 'bg-[var(--cdb-cream)] border-[var(--cdb-border)] text-[var(--cdb-brown-muted)] opacity-75'
-                }`}
-              >
-                {getWidgetIcon(w.type)}
-                <span>{getWidgetLabel(w.type)}</span>
-              </button>
-            ))}
-          </motion.div>
-        )}
+      {/* Widgets Popover */}
+      {openMenu === 'widgets' && (
+        <div className="pixel-window mb-2 p-2.5 border-2 border-black bg-[#252A33] flex flex-wrap gap-2 justify-center max-w-2xl">
+          {widgets.map((w) => (
+            <button
+              key={w.id}
+              type="button"
+              onClick={() => toggleWidgetVisibility(w.id)}
+              className={`pixel-bevel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 border-2 border-black font-label text-[10px] ${
+                w.visible
+                  ? 'bg-[#4A5D23] text-[#F2F7E6]'
+                  : 'bg-[#1E2229] text-[#9BA3B0] hover:text-[#E2E6EC]'
+              }`}
+            >
+              {getWidgetIcon(w.type)}
+              <span>{getWidgetLabel(w.type)}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
-        {openMenu === 'stickers' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.16 }}
-            className="mb-2 p-2.5 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]/95 backdrop-blur-md shadow-xl flex flex-wrap gap-2 justify-center"
-          >
-            {STICKER_KINDS.map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => {
-                  addSticker(kind);
-                  setOpenMenu(null);
-                }}
-                className="flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--cdb-cream)] hover:bg-[var(--cdb-pink)]/60 border border-[var(--cdb-border)] transition-colors"
-              >
-                <img
-                  src={`./stickers/${kind}.svg`}
-                  alt={t.stickers.names[kind]}
-                  className="w-8 h-8 object-contain"
-                />
-                <span className="text-[10px] font-bold">{t.stickers.names[kind]}</span>
-              </button>
-            ))}
-          </motion.div>
-        )}
+      {/* Pixel Stickers Popover */}
+      {openMenu === 'stickers' && (
+        <div className="pixel-window mb-2 p-2.5 border-2 border-black bg-[#252A33] flex flex-wrap gap-2 justify-center">
+          {STICKER_KINDS.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              onClick={() => {
+                addSticker(kind);
+                setOpenMenu(null);
+              }}
+              className="pixel-bevel-btn flex flex-col items-center gap-1 px-2.5 py-1.5 bg-[#1E2229] hover:bg-[#2F3642] border-2 border-black"
+            >
+              <img
+                src={`./stickers/${kind}.svg`}
+                alt={t.stickers.names[kind]}
+                style={{ imageRendering: 'pixelated' }}
+                className="w-7 h-7 object-contain"
+              />
+              <span className="font-label text-[10px] text-[#E2E6EC]">
+                {t.stickers.names[kind]}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
-        {openMenu === 'shortcuts' && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            transition={{ duration: 0.16 }}
-            className="mb-2 p-3 rounded-2xl border border-[var(--cdb-border)] bg-[var(--cdb-white)]/95 backdrop-blur-md shadow-xl w-80 max-w-[90vw] mx-auto"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-extrabold">{t.dock.shortcuts}</span>
-            </div>
-            <div className="space-y-1 max-h-32 overflow-y-auto cute-scroll mb-2">
-              {settings.shortcuts.map((sc) => (
-                <div
-                  key={sc.id}
-                  className="flex items-center justify-between gap-2 px-2 py-1 rounded-xl bg-[var(--cdb-cream)] text-xs"
+      {/* Shortcuts Popover */}
+      {openMenu === 'shortcuts' && (
+        <div className="pixel-window mb-2 p-3 border-2 border-black bg-[#252A33] w-80 max-w-[92vw] mx-auto">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-label text-[11px] text-[#E09F3E]">{t.dock.shortcuts}</span>
+          </div>
+          <div className="space-y-1.5 max-h-36 overflow-y-auto pixel-scroll mb-2">
+            {settings.shortcuts.map((sc) => (
+              <div
+                key={sc.id}
+                className="flex items-center justify-between gap-2 px-2 py-1 bg-[#1E2229] border-2 border-black"
+              >
+                <a
+                  href={sc.url}
+                  target={sc.url.startsWith('http') ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-label text-[10px] text-[#E2E6EC] truncate hover:text-[#E09F3E]"
                 >
-                  <a
-                    href={sc.url}
-                    target={sc.url.startsWith('http') ? '_blank' : undefined}
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 font-bold truncate hover:underline"
-                  >
-                    {renderShortcutIcon(sc.icon)}
-                    <span className="truncate">{sc.label}</span>
-                    <ExternalLink className="w-2.5 h-2.5 opacity-60 shrink-0" />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveShortcut(sc.id)}
-                    className="p-1 rounded-lg hover:bg-rose-500/15 text-rose-600"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <form onSubmit={handleAddShortcut} className="flex flex-col gap-1.5">
-              <div className="grid grid-cols-2 gap-1.5">
-                <input
-                  type="text"
-                  placeholder={t.dock.shortcutName}
-                  value={newLabel}
-                  onChange={(e) => setNewLabel(e.target.value)}
-                  className="px-2 py-1 rounded-lg border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
-                />
-                <input
-                  type="text"
-                  placeholder="https://..."
-                  value={newUrl}
-                  onChange={(e) => setNewUrl(e.target.value)}
-                  className="px-2 py-1 rounded-lg border border-[var(--cdb-border)] bg-[var(--cdb-cream)] text-xs outline-none"
-                />
+                  {renderShortcutIcon(sc.icon)}
+                  <span className="truncate">{sc.label}</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveShortcut(sc.id)}
+                  className="p-1 hover:text-[#E04F44]"
+                >
+                  <PixelTrashIcon className="w-3 h-3" />
+                </button>
               </div>
-              <button
-                type="submit"
-                className="py-1 rounded-lg bg-[var(--cdb-blue)] text-xs font-extrabold"
-              >
-                + {t.dock.addShortcut}
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            ))}
+          </div>
+          <form onSubmit={handleAddShortcut} className="flex flex-col gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
+              <input
+                type="text"
+                placeholder={t.dock.shortcutName}
+                value={newLabel}
+                onChange={(e) => setNewLabel(e.target.value)}
+                className="pixel-inset px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+              />
+              <input
+                type="text"
+                placeholder="https://..."
+                value={newUrl}
+                onChange={(e) => setNewUrl(e.target.value)}
+                className="pixel-inset px-2 py-1 border-2 border-black bg-[#121417] font-body text-[17px] text-[#E2E6EC] outline-none focus:border-[#D9531E]"
+              />
+            </div>
+            <button
+              type="submit"
+              className="pixel-bevel-btn py-1 bg-[#D9531E] text-[#121417] border-2 border-black font-label text-[10px]"
+            >
+              + {t.dock.addShortcut}
+            </button>
+          </form>
+        </div>
+      )}
 
-      {/* Main Dock Bar */}
-      <div className="flex items-center gap-1.5 sm:gap-2 px-3 py-2 rounded-full border border-[var(--cdb-border)] bg-[var(--cdb-white)]/92 backdrop-blur-md shadow-lg overflow-x-auto cute-scroll">
+      {/* Main Dock Bar matching ui/tampiln.html */}
+      <div className="pixel-window bg-[#252A33] border-2 border-black px-2.5 py-2 flex items-center gap-2 overflow-x-auto pixel-scroll">
         <button
           type="button"
           onClick={() => addNote()}
           data-testid="dock-add-note"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--cdb-pink)] hover:brightness-95 text-xs font-extrabold text-[var(--cdb-brown-dark)] border border-[var(--cdb-border)] shrink-0 transition-transform active:scale-95"
+          className="pixel-bevel-btn bg-[#D9531E] text-[#121417] border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <PixelPlusIcon className="w-3.5 h-3.5" />
           <span>{t.dock.addStickyNote}</span>
         </button>
 
@@ -326,83 +314,85 @@ export const BoardDock: React.FC = () => {
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'widgets' ? null : 'widgets'))}
           data-testid="dock-manage-widgets"
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-[var(--cdb-border)] shrink-0 transition-colors ${
+          className={`pixel-bevel-btn border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 ${
             openMenu === 'widgets'
-              ? 'bg-[var(--cdb-green)]'
-              : 'bg-[var(--cdb-cream)] hover:brightness-95'
+              ? 'bg-[#4A5D23] text-[#F2F7E6]'
+              : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
           }`}
         >
-          <LayoutGrid className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">{t.dock.manageWidgets}</span>
+          <PixelGridIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
+          <span>{t.dock.manageWidgets}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'stickers' ? null : 'stickers'))}
           title={t.dock.addStickers}
-          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border border-[var(--cdb-border)] shrink-0 transition-colors ${
+          className={`pixel-bevel-btn border-2 border-black px-2.5 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 ${
             openMenu === 'stickers'
-              ? 'bg-[var(--cdb-pink)]'
-              : 'bg-[var(--cdb-cream)] hover:brightness-95'
+              ? 'bg-[#2B4C7E] text-[#EEF4FF]'
+              : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5" />
+          <PixelStarIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
           <span className="hidden lg:inline">{t.dock.addStickers}</span>
         </button>
 
-        {/* Quick Web Shortcuts */}
-        <div className="hidden xl:flex items-center gap-1 pl-1 border-l border-[var(--cdb-border)]">
-          {settings.shortcuts.slice(0, 3).map((sc) => {
-            const palette = NOTE_COLORS[sc.color] ?? NOTE_COLORS.blue;
-            return (
-              <a
-                key={sc.id}
-                href={sc.url}
-                target={sc.url.startsWith('http') ? '_blank' : undefined}
-                rel="noopener noreferrer"
-                title={sc.label}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold border border-[var(--cdb-border)] hover:scale-105 transition-transform shrink-0"
-                style={{
-                  backgroundColor: settings.darkMode ? palette.bgDark : palette.bg,
-                }}
-              >
-                {renderShortcutIcon(sc.icon)}
-                <span>{sc.label}</span>
-              </a>
-            );
-          })}
+        {/* Quick Shortcuts matching ui/tampiln.html */}
+        <div className="hidden xl:flex items-center gap-2">
+          {settings.shortcuts.slice(0, 4).map((sc) => (
+            <a
+              key={sc.id}
+              href={sc.url}
+              target={sc.url.startsWith('http') ? '_blank' : undefined}
+              rel="noopener noreferrer"
+              className={`pixel-bevel-btn border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 ${shortcutBtnClass(
+                sc.id
+              )}`}
+            >
+              {renderShortcutIcon(sc.icon)}
+              <span>{sc.label}</span>
+            </a>
+          ))}
         </div>
 
         <button
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'shortcuts' ? null : 'shortcuts'))}
           title={t.dock.shortcuts}
-          className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold border border-[var(--cdb-border)] shrink-0 transition-colors ${
-            openMenu === 'shortcuts'
-              ? 'bg-[var(--cdb-blue)]'
-              : 'bg-[var(--cdb-cream)] hover:brightness-95'
-          }`}
+          className="pixel-bevel-btn xl:hidden bg-[#2F3642] text-[#E2E6EC] border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0"
         >
-          <Globe className="w-3.5 h-3.5" />
+          <PixelGlobeIcon className="w-3.5 h-3.5" />
         </button>
 
-        {/* Lock / Unlock Board */}
+        {/* Language Quick Switch */}
+        <button
+          type="button"
+          onClick={() => updateSettings({ language: language === 'id' ? 'en' : 'id' })}
+          title={t.settings.language}
+          className="pixel-bevel-btn bg-[#2F3642] text-[#E2E6EC] border-2 border-black px-2.5 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 hover:bg-[#3A4250]"
+        >
+          <PixelGlobeIcon className="w-3.5 h-3.5 text-[#9BA3B0]" />
+          <span>{language.toUpperCase()}</span>
+        </button>
+
+        {/* Lock / Unlock HUD */}
         <button
           type="button"
           onClick={() => updateSettings({ boardLocked: !settings.boardLocked })}
           data-testid="dock-lock-board"
           title={settings.boardLocked ? t.dock.unlockBoard : t.dock.lockBoard}
           aria-label={settings.boardLocked ? t.dock.unlockBoard : t.dock.lockBoard}
-          className={`p-1.5 rounded-full border border-[var(--cdb-border)] shrink-0 transition-colors ${
+          className={`pixel-bevel-btn border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0 ${
             settings.boardLocked
-              ? 'bg-amber-200 text-amber-950'
-              : 'bg-[var(--cdb-cream)] hover:brightness-95'
+              ? 'bg-[#E09F3E] text-[#121417]'
+              : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
           }`}
         >
           {settings.boardLocked ? (
-            <Lock className="w-3.5 h-3.5" />
+            <PixelLockIcon className="w-3.5 h-3.5" />
           ) : (
-            <Unlock className="w-3.5 h-3.5" />
+            <PixelUnlockIcon className="w-3.5 h-3.5" />
           )}
         </button>
 
@@ -412,19 +402,9 @@ export const BoardDock: React.FC = () => {
           onClick={() => updateSettings({ cleanWallpaperMode: true })}
           title={t.dock.cleanMode}
           aria-label={t.dock.cleanMode}
-          className="p-1.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)] hover:brightness-95 shrink-0"
+          className="pixel-bevel-btn bg-[#2F3642] text-[#E2E6EC] border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
         >
-          <EyeOff className="w-3.5 h-3.5" />
-        </button>
-
-        {/* Language Quick Toggle */}
-        <button
-          type="button"
-          onClick={() => updateSettings({ language: language === 'id' ? 'en' : 'id' })}
-          title={t.settings.language}
-          className="px-2.5 py-1.5 rounded-full text-[11px] font-extrabold bg-[var(--cdb-cream)] border border-[var(--cdb-border)] hover:brightness-95 shrink-0"
-        >
-          {language.toUpperCase()}
+          <PixelEyeOffIcon className="w-3.5 h-3.5" />
         </button>
 
         {/* Reset Layout */}
@@ -433,19 +413,19 @@ export const BoardDock: React.FC = () => {
           onClick={() => resetAllLayouts()}
           title={t.dock.resetLayout}
           aria-label={t.dock.resetLayout}
-          className="p-1.5 rounded-full bg-[var(--cdb-cream)] border border-[var(--cdb-border)] hover:bg-[var(--cdb-blue)]/60 shrink-0"
+          className="pixel-bevel-btn bg-[#2F3642] text-[#E2E6EC] border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <PixelResetIcon className="w-4 h-4" />
         </button>
 
-        {/* Theme & Customize */}
+        {/* Theme & Settings */}
         <button
           type="button"
           onClick={() => setSettingsOpen(true)}
           data-testid="dock-open-settings"
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--cdb-yellow)] hover:brightness-95 text-xs font-extrabold text-[var(--cdb-brown-dark)] border border-[var(--cdb-border)] shrink-0"
+          className="pixel-bevel-btn bg-[#E09F3E] text-[#121417] border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0"
         >
-          <Palette className="w-3.5 h-3.5" />
+          <PixelPaletteIcon className="w-3.5 h-3.5" />
           <span>{t.dock.customizeTheme}</span>
         </button>
       </div>

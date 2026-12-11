@@ -1,10 +1,25 @@
 import React from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
-import { X } from 'lucide-react';
-import type { BoardSticker } from '@/types';
+import type { BoardSticker, StickerKind } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
+import { PixelCloseIcon } from '@/components/ui/PixelIcons';
+
+const STICKER_FILE_MAP: Record<StickerKind, string> = {
+  tank: 'tank',
+  coffee: 'coffee',
+  radar: 'radar',
+  shield: 'shield',
+  sword: 'sword',
+  medal: 'medal',
+  cloud: 'radar',
+  matcha: 'coffee',
+  flower: 'shield',
+  star: 'medal',
+  cat: 'tank',
+  heart: 'sword',
+};
 
 interface BoardStickerItemProps {
   sticker: BoardSticker;
@@ -28,10 +43,8 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
     return null;
   }
 
+  const fileSlug = STICKER_FILE_MAP[sticker.stickerId] ?? 'tank';
   const baseTranslate = CSS.Translate.toString(transform);
-  const combinedTransform = baseTranslate
-    ? `${baseTranslate} rotate(${sticker.rotation}deg) scale(${sticker.scale})`
-    : `rotate(${sticker.rotation}deg) scale(${sticker.scale})`;
 
   return (
     <div
@@ -41,8 +54,7 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
         left: sticker.x,
         top: sticker.y,
         zIndex: isDragging ? 95 : sticker.zIndex,
-        transform: combinedTransform,
-        transition: isDragging ? 'none' : 'transform 160ms ease',
+        transform: baseTranslate || undefined,
       }}
       className={`group select-none ${
         settings.boardLocked ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing'
@@ -52,13 +64,14 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
         {...(settings.boardLocked ? {} : attributes)}
         {...(settings.boardLocked ? {} : listeners)}
         title={t.stickers.names[sticker.stickerId]}
-        className="relative w-16 h-16 flex items-center justify-center drop-shadow-sm"
+        className="relative w-12 h-12 flex items-center justify-center opacity-80 hover:opacity-100"
       >
         <img
-          src={`./stickers/${sticker.stickerId}.svg`}
+          src={`./stickers/${fileSlug}.svg`}
           alt={t.stickers.names[sticker.stickerId]}
           draggable={false}
-          className="w-16 h-16 object-contain pointer-events-none"
+          style={{ imageRendering: 'pixelated' }}
+          className="w-10 h-10 object-contain pointer-events-none"
         />
       </div>
 
@@ -71,9 +84,9 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
           }}
           title={t.stickers.removeSticker}
           aria-label={t.stickers.removeSticker}
-          className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[var(--cdb-white)] border border-[var(--cdb-border)] shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 hover:text-rose-600 transition-opacity"
+          className="absolute -top-1 -right-1 w-5 h-5 bg-[#252A33] border-2 border-black pixel-shadow-sm flex items-center justify-center opacity-0 group-hover:opacity-100 hover:text-[#E04F44]"
         >
-          <X className="w-3 h-3" />
+          <PixelCloseIcon className="w-3 h-3" />
         </button>
       )}
     </div>

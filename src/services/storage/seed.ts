@@ -15,10 +15,10 @@ import { cacheThemeToLocalStorage, db } from './db';
 
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   id: 'default',
-  boardTheme: 'cream-cork',
-  darkMode: false,
+  boardTheme: 'tactical-charcoal',
+  darkMode: true,
   defaultNoteColor: 'pink',
-  widgetOpacity: 96,
+  widgetOpacity: 100,
   showDecorations: true,
   decorationStyle: 'full',
   userName: 'Sahabat',
@@ -81,30 +81,30 @@ export function createSampleStickers(
   const vh = Math.max(540, viewportHeight);
   return [
     {
-      id: 'stk-cloud',
-      stickerId: 'cloud',
+      id: 'stk-tank',
+      stickerId: 'tank',
+      x: 16,
+      y: 14,
+      scale: 1,
+      rotation: 0,
+      zIndex: 3,
+    },
+    {
+      id: 'stk-coffee',
+      stickerId: 'coffee',
+      x: Math.max(24, vw - 86),
+      y: 14,
+      scale: 1,
+      rotation: 0,
+      zIndex: 3,
+    },
+    {
+      id: 'stk-radar',
+      stickerId: 'radar',
       x: 18,
-      y: 16,
-      scale: 1,
-      rotation: -4,
-      zIndex: 3,
-    },
-    {
-      id: 'stk-matcha',
-      stickerId: 'matcha',
-      x: Math.max(24, vw - 92),
-      y: 18,
-      scale: 1,
-      rotation: 5,
-      zIndex: 3,
-    },
-    {
-      id: 'stk-flower',
-      stickerId: 'flower',
-      x: 20,
-      y: Math.max(120, vh - 148),
+      y: Math.max(120, vh - 144),
       scale: 0.9,
-      rotation: -6,
+      rotation: 0,
       zIndex: 3,
     },
   ];
@@ -127,8 +127,8 @@ export function createSampleNotes(
         title: language === 'en' ? 'Welcome!' : 'Selamat Datang!',
         content:
           language === 'en'
-            ? 'Drag notes or widgets, resize corners, and click text to edit.'
-            : 'Geser catatan atau widget, tarik sudut untuk ubah ukuran, dan klik teks untuk mengedit.',
+            ? 'Drag notes or widgets anywhere, resize corners, and click text to edit.'
+            : 'Geser catatan atau widget ke mana saja, tarik sudut untuk ubah ukuran, dan klik teks untuk mengedit.',
         color: 'pink',
         x: 20,
         y: Math.max(180, vh - 260),
@@ -137,8 +137,8 @@ export function createSampleNotes(
         createdAt: now,
         updatedAt: now,
         pinned: true,
-        rotation: -1,
-        tapeStyle: 'washi-pink',
+        rotation: 0,
+        tapeStyle: 'dither-orange',
         zIndex: 14,
       },
     ];
@@ -152,7 +152,7 @@ export function createSampleNotes(
   const headerH = clamp(Math.round(vh * 0.135), 112, 146);
   const topY = 18 + headerH + 22;
 
-  const noteW = clamp(Math.round(centerW * 0.45), 210, 270);
+  const noteW = clamp(Math.round(centerW * 0.45), 220, 290);
   const noteH = clamp(Math.round((vh - topY - 100) * 0.45), 185, 235);
   const col2X = centerX + Math.min(noteW + 22, Math.max(180, centerW - noteW - 12));
   const row2Y = topY + Math.min(noteH + 20, Math.max(180, vh - topY - 110 - noteH));
@@ -161,9 +161,9 @@ export function createSampleNotes(
     return [
       {
         id: 'note-welcome',
-        title: 'Welcome to Your Board!',
+        title: 'Welcome!',
         content:
-          'Drag notes or widgets anywhere, resize from corners, and click text to edit. Everything saves automatically!',
+          'Drag notes or widgets anywhere, resize from corners, and click text to edit. Auto-saved locally!',
         color: 'pink',
         x: centerX + 6,
         y: topY + 6,
@@ -172,16 +172,16 @@ export function createSampleNotes(
         createdAt: now,
         updatedAt: now,
         pinned: true,
-        rotation: -1.5,
-        tapeStyle: 'washi-pink',
+        rotation: 0,
+        tapeStyle: 'dither-orange',
         zIndex: 6,
       },
       {
         id: 'note-ideas',
-        title: 'Quick Ideas',
+        title: 'Quick Briefing',
         content:
-          '- Tidy up desktop workspace\n- Drink warm matcha / water\n- Review weekly goals',
-        color: 'yellow',
+          '- Organize command deck\n- Hydrate / brew black coffee\n- Check weekly focus targets',
+        color: 'blue',
         x: col2X,
         y: topY + 18,
         width: noteW,
@@ -189,25 +189,25 @@ export function createSampleNotes(
         createdAt: now,
         updatedAt: now,
         pinned: false,
-        rotation: 1.4,
-        tapeStyle: 'pin',
+        rotation: 0,
+        tapeStyle: 'dither-blue',
         zIndex: 5,
       },
       {
         id: 'note-quote',
-        title: 'Daily Mantra',
+        title: 'Quest Log',
         content:
-          'Small steps every day build big calm progress. Keep going at your own pace!',
+          'Small consistent progress today beats grand delayed plans every single time.',
         color: 'green',
-        x: centerX + Math.round(centerW * 0.16),
+        x: centerX + Math.round(centerW * 0.14),
         y: row2Y,
-        width: Math.min(noteW + 30, centerW - 24),
+        width: Math.min(noteW + 40, centerW - 24),
         height: Math.max(175, noteH - 15),
         createdAt: now,
         updatedAt: now,
         pinned: false,
-        rotation: -0.8,
-        tapeStyle: 'washi-mint',
+        rotation: 0,
+        tapeStyle: 'dither-olive',
         zIndex: 4,
       },
     ];
@@ -227,16 +227,16 @@ export function createSampleNotes(
       createdAt: now,
       updatedAt: now,
       pinned: true,
-      rotation: -1.5,
-      tapeStyle: 'washi-pink',
+      rotation: 0,
+      tapeStyle: 'dither-orange',
       zIndex: 6,
     },
     {
       id: 'note-ideas',
       title: 'Ide & Catatan Cepat',
       content:
-        '- Rapikan meja kerja digital\n- Minum air putih / teh hangat\n- Cek jadwal fokus minggu ini',
-      color: 'yellow',
+        '- Rapikan meja kerja digital\n- Minum air putih / kopi hangat\n- Cek jadwal fokus minggu ini',
+      color: 'blue',
       x: col2X,
       y: topY + 18,
       width: noteW,
@@ -244,25 +244,25 @@ export function createSampleNotes(
       createdAt: now,
       updatedAt: now,
       pinned: false,
-      rotation: 1.4,
-      tapeStyle: 'pin',
+      rotation: 0,
+      tapeStyle: 'dither-blue',
       zIndex: 5,
     },
     {
       id: 'note-quote',
-      title: 'Pengingat Manis',
+      title: 'Pengingat Fokus',
       content:
         'Langkah kecil yang konsisten hari ini jauh lebih berarti daripada rencana besar yang tertunda.',
       color: 'green',
-      x: centerX + Math.round(centerW * 0.16),
+      x: centerX + Math.round(centerW * 0.14),
       y: row2Y,
-      width: Math.min(noteW + 30, centerW - 24),
+      width: Math.min(noteW + 40, centerW - 24),
       height: Math.max(175, noteH - 15),
       createdAt: now,
       updatedAt: now,
       pinned: false,
-      rotation: -0.8,
-      tapeStyle: 'washi-mint',
+      rotation: 0,
+      tapeStyle: 'dither-olive',
       zIndex: 4,
     },
   ];
@@ -278,7 +278,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
     return [
       {
         id: 'todo-1',
-        title: 'Customize board theme & greeting name',
+        title: 'Configure tactical HUD theme & callsign',
         category: 'Personal',
         priority: 'high',
         status: 'in_progress',
@@ -300,7 +300,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
       },
       {
         id: 'todo-3',
-        title: 'Write top 3 goals on sticky notes',
+        title: 'Write top 3 targets on quest plates',
         category: 'Project',
         priority: 'low',
         status: 'completed',
@@ -311,7 +311,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
       },
       {
         id: 'todo-4',
-        title: 'Plan tomorrow deep work session',
+        title: 'Prepare tomorrow morning deep focus',
         category: 'Study',
         priority: 'medium',
         status: 'pending',
@@ -348,7 +348,7 @@ export function createSampleTodos(language: Language = 'id'): TodoItem[] {
     },
     {
       id: 'todo-3',
-      title: 'Tulis 3 target utama di sticky note',
+      title: 'Tulis 3 target utama di catatan taktis',
       category: 'Proyek',
       priority: 'low',
       status: 'completed',
@@ -383,7 +383,7 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
       {
         id: 'evt-1',
         title: 'Morning Focus Block',
-        description: 'Deep work without distractions',
+        description: 'Execute top priority without distractions',
         date: todayStr,
         startTime: '09:00',
         endTime: '10:30',
@@ -394,8 +394,8 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
       },
       {
         id: 'evt-2',
-        title: 'Tea & Stretch Break',
-        description: 'Step away from screen for 15 mins',
+        title: 'Coffee & Tactical Break',
+        description: 'Rest eyes for 15 minutes',
         date: todayStr,
         startTime: '15:00',
         endTime: '15:15',
@@ -406,8 +406,8 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
       },
       {
         id: 'evt-3',
-        title: 'Weekly Review & Planning',
-        description: 'Check completed tasks and next milestones',
+        title: 'Weekly Review & Ops Planning',
+        description: 'Audit completed tasks and next sprint',
         date: tomorrowStr,
         startTime: '10:00',
         endTime: '11:00',
@@ -418,7 +418,7 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
       },
       {
         id: 'evt-4',
-        title: 'Creative Reading Hour',
+        title: 'Technical Reading Hour',
         date: twoDaysStr,
         startTime: '19:30',
         endTime: '20:30',
@@ -444,7 +444,7 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
     },
     {
       id: 'evt-2',
-      title: 'Istirahat Teh & Stretching',
+      title: 'Istirahat Kopi & Stretching',
       description: 'Istirahatkan mata 15 menit',
       date: todayStr,
       startTime: '15:00',
@@ -468,7 +468,7 @@ export function createSampleEvents(language: Language = 'id'): CalendarEvent[] {
     },
     {
       id: 'evt-4',
-      title: 'Waktu Baca Santai',
+      title: 'Waktu Baca Teknis',
       date: twoDaysStr,
       startTime: '19:30',
       endTime: '20:30',
@@ -488,8 +488,8 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
       {
         id: 'kb-1',
         column: 'backlog',
-        title: 'Collect inspiring desktop stickers',
-        description: 'Pick cozy pastel icons for seasonal themes',
+        title: 'Collect retro pixel HUD icons',
+        description: 'Choose sharp 16-bit icons for command dock',
         priority: 'low',
         category: 'Personal',
         order: 0,
@@ -499,7 +499,7 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
       {
         id: 'kb-2',
         column: 'todo',
-        title: 'Organize weekly project sprint',
+        title: 'Organize weekly mission sprint',
         description: 'Break down top deliverables into clear steps',
         priority: 'high',
         category: 'Project',
@@ -511,7 +511,7 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
       {
         id: 'kb-3',
         column: 'in_progress',
-        title: 'Build Cute Digital Board workflow',
+        title: 'Run Tactical Pixel HUD workflow',
         priority: 'high',
         category: 'Work',
         order: 0,
@@ -521,7 +521,7 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
       {
         id: 'kb-4',
         column: 'review',
-        title: 'Check Lively Wallpaper settings',
+        title: 'Verify Lively Wallpaper properties',
         priority: 'medium',
         category: 'Work',
         order: 0,
@@ -545,8 +545,8 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
     {
       id: 'kb-1',
       column: 'backlog',
-      title: 'Kumpulkan stiker pastel favorit',
-      description: 'Pilih tema dekorasi meja kerja bulanan',
+      title: 'Kumpulkan ikon pixel HUD favorit',
+      description: 'Pilih tema komando 16-bit untuk desktop',
       priority: 'low',
       category: 'Pribadi',
       order: 0,
@@ -557,7 +557,7 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
       id: 'kb-2',
       column: 'todo',
       title: 'Susun target proyek mingguan',
-      description: 'Pecah target utama menjadi langkah kecil',
+      description: 'Pecah target utama menjadi langkah taktis',
       priority: 'high',
       category: 'Proyek',
       deadline: todayStr,
@@ -568,7 +568,7 @@ export function createSampleKanbanCards(language: Language = 'id'): KanbanCard[]
     {
       id: 'kb-3',
       column: 'in_progress',
-      title: 'Rapikan alur kerja Cute Digital Board',
+      title: 'Jalankan alur Tactical Pixel HUD',
       priority: 'high',
       category: 'Kerja',
       order: 0,
@@ -606,7 +606,7 @@ export function createSampleWhiteboard(language: Language = 'id'): WhiteboardSta
       {
         id: 'wb-1',
         kind: 'mind',
-        text: language === 'en' ? 'Main Goal' : 'Ide Utama',
+        text: language === 'en' ? 'Main Mission' : 'Misi Utama',
         x: 240,
         y: 120,
         color: 'pink',
@@ -622,7 +622,7 @@ export function createSampleWhiteboard(language: Language = 'id'): WhiteboardSta
       {
         id: 'wb-3',
         kind: 'text',
-        text: language === 'en' ? 'Creative Notes' : 'Catatan Kreatif',
+        text: language === 'en' ? 'Field Log' : 'Catatan Taktis',
         x: 410,
         y: 230,
         color: 'green',
@@ -690,7 +690,6 @@ export async function initializeDatabase(
     };
   }
 
-  // Merge any newly introduced PRD widgets (Kanban, Whiteboard, Launcher, System Monitor)
   const mergedWidgets = [...existingWidgets];
   const missingWidgets = defaultWidgets.filter(
     (def) => !existingWidgets.some((ex) => ex.id === def.id)
@@ -731,6 +730,7 @@ export async function initializeDatabase(
   const normalizedSettings: ThemeSettings = {
     ...DEFAULT_THEME_SETTINGS,
     ...existingSettings,
+    darkMode: true,
     integrations: {
       ...DEFAULT_THEME_SETTINGS.integrations,
       ...(existingSettings.integrations ?? {}),
