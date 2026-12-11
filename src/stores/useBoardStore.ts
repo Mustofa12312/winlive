@@ -1,17 +1,28 @@
 import { create } from 'zustand';
 import type {
+  BoardSticker,
   CalendarEvent,
+  KanbanCard,
+  KanbanColumnId,
+  StickerKind,
   StickyNote,
   TapeStyle,
   ThemeSettings,
   TodoItem,
+  WeatherSnapshot,
+  WhiteboardEdge,
+  WhiteboardNode,
+  WhiteboardState,
   WidgetConfig,
 } from '@/types';
 import { cacheThemeToLocalStorage, db } from '@/services/storage/db';
 import {
   createSampleEvents,
+  createSampleKanbanCards,
   createSampleNotes,
+  createSampleStickers,
   createSampleTodos,
+  createSampleWhiteboard,
   DEFAULT_THEME_SETTINGS,
   initializeDatabase,
 } from '@/services/storage/seed';
@@ -19,10 +30,31 @@ import { getTodayISO } from '@/utils/date';
 import { createId } from '@/utils/id';
 import {
   clampNoteToViewport,
+  clampStickerToViewport,
   clampWidgetToViewport,
   computeDefaultWidgets,
   snapValue,
 } from '@/utils/layout';
+
+export interface ActiveReminderAlert {
+  eventId: string;
+  title: string;
+  startTime: string;
+  minutesLeft: number;
+}
+
+export interface BoardBackupPayload {
+  version: 2;
+  exportedAt: string;
+  notes: StickyNote[];
+  todos: TodoItem[];
+  events: CalendarEvent[];
+  widgets: WidgetConfig[];
+  stickers: BoardSticker[];
+  kanbanCards: KanbanCard[];
+  whiteboard: WhiteboardState;
+  settings: ThemeSettings;
+}
 
 interface BoardState {
   hydrated: boolean;
@@ -31,6 +63,12 @@ interface BoardState {
   notes: StickyNote[];
   todos: TodoItem[];
   events: CalendarEvent[];
+  stickers: BoardSticker[];
+  kanbanCards: KanbanCard[];
+  whiteboard: WhiteboardState;
+  weather: WeatherSnapshot | null;
+  activeReminderAlerts: ActiveReminderAlert[];
+  dismissedAlertIds: string[];
   selectedDate: string;
   settings: ThemeSettings;
   isSettingsOpen: boolean;
@@ -39,6 +77,9 @@ interface BoardState {
   setViewport: (vw: number, vh: number) => void;
   setSettingsOpen: (open: boolean) => void;
   setSelectedDate: (dateStr: string) => void;
+  setWeather: (weather: WeatherSnapshot | null) => void;
+  pushReminderAlert: (alert: ActiveReminderAlert) => void;
+  dismissReminderAlert: (eventId: string) => void;
 
   // Widgets
   moveWidget: (id: string, x: number, y: number) => void;
@@ -53,6 +94,7 @@ interface BoardState {
 
   // Sticky Notes
   addNote: (partial?: Partial<StickyNote>) => StickyNote;
+  duplicateNote: (id: string) => StickyNote | null;
   updateNote: (id: string, patch: Partial<StickyNote>) => void;
   deleteNote: (id: string) => void;
   moveNote: (id: string, x: number, y: number) => void;
@@ -60,10 +102,16 @@ interface BoardState {
   togglePinNote: (id: string) => void;
   bringNoteToFront: (id: string) => void;
 
+  // Stickers
+  addSticker: (stickerId: StickerKind) => BoardSticker;
+  moveSticker: (id: string, x: number, y: number) => void;
+  deleteSticker: (id: string) => void;
+
   // Todos
   addTodo: (input: Omit<TodoItem, 'id' | 'createdAt' | 'updatedAt'>) => TodoItem;
   updateTodo: (id: string, patch: Partial<TodoItem>) => void;
   toggleTodoStatus: (id: string) => void;
+  reorderTodos: (activeId: string, overId: string) => void;
   deleteTodo: (id: string) => void;
 
   // Calendar Events
@@ -71,12 +119,31 @@ interface BoardState {
   updateEvent: (id: string, patch: Partial<CalendarEvent>) => void;
   deleteEvent: (id: string) => void;
 
-  // Settings
+  // Kanban
+  addKanbanCard: (
+    input: Omit<KanbanCard, 'id' | 'order' | 'createdAt' | 'updatedAt'>
+  ) => KanbanCard;
+  updateKanbanCard: (id: string, patch: Partial<KanbanCard>) => void;
+  moveKanbanCard: (id: string, targetColumn: KanbanColumnId) => void;
+  deleteKanbanCard: (id: string) => void;
+
+  // Whiteboard
+  addWhiteboardNode: (kind: WhiteboardNode['kind'], text: string) => void;
+  updateWhiteboardNode: (id: string, patch: Partial<WhiteboardNode>) => void;
+  moveWhiteboardNode: (id: string, x: number, y: number) => void;
+  deleteWhiteboardNode: (id: string) => void;
+  addWhiteboardEdge: (fromId: string, toId: string) => void;
+  clearWhiteboardEdges: () => void;
+  setWhiteboardZoom: (zoom: number) => void;
+
+  // Settings & Backup
   updateSettings: (patch: Partial<ThemeSettings>) => void;
   restoreSampleData: () => Promise<void>;
+  exportBackup: () => BoardBackupPayload;
+  importBackup: (payload: BoardBackupPayload) => Promise<void>;
 }
 
-const TAPE_STYLES: TapeStyle[] = ['washi-pink', 'washi-blue', 'washi-mint', 'pin'];
+const TAPE_STYLES: TapeStyle[] = ['washi-pink', 'washi-blue', 'washi-mint', 'washi-yellow', 'pin'];
 
 export const useBoardStore = create<BoardState>((set, get) => ({
   hydrated: false,
@@ -88,6 +155,12 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   notes: [],
   todos: [],
   events: [],
+  stickers: [],
+  kanbanCards: [],
+  whiteboard: createSampleWhiteboard('id'),
+  weather: null,
+  activeReminderAlerts: [],
+  dismissedAlertIds: [],
   selectedDate: getTodayISO(),
   settings: DEFAULT_THEME_SETTINGS,
   isSettingsOpen: false,
@@ -96,6 +169,8 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const data = await initializeDatabase(vw, vh);
     const clampedWidgets = data.widgets.map((w) => clampWidgetToViewport(w, vw, vh));
     const clampedNotes = data.notes.map((n) => clampNoteToViewport(n, vw, vh));
+    const clampedStickers = data.stickers.map((s) => clampStickerToViewport(s, vw, vh));
+
     set({
       hydrated: true,
       viewport: { width: vw, height: vh },
@@ -104,6 +179,9 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       notes: clampedNotes,
       todos: data.todos,
       events: data.events,
+      stickers: clampedStickers,
+      kanbanCards: data.kanbanCards,
+      whiteboard: data.whiteboard,
     });
   },
 
@@ -112,6 +190,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
       viewport: { width: vw, height: vh },
       widgets: state.widgets.map((w) => clampWidgetToViewport(w, vw, vh)),
       notes: state.notes.map((n) => clampNoteToViewport(n, vw, vh)),
+      stickers: state.stickers.map((s) => clampStickerToViewport(s, vw, vh)),
     }));
   },
 
@@ -119,8 +198,32 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   setSelectedDate: (dateStr) => set({ selectedDate: dateStr }),
 
+  setWeather: (weather) => set({ weather }),
+
+  pushReminderAlert: (alert) => {
+    set((state) => {
+      if (
+        state.dismissedAlertIds.includes(alert.eventId) ||
+        state.activeReminderAlerts.some((a) => a.eventId === alert.eventId)
+      ) {
+        return state;
+      }
+      return {
+        activeReminderAlerts: [...state.activeReminderAlerts, alert],
+      };
+    });
+  },
+
+  dismissReminderAlert: (eventId) => {
+    set((state) => ({
+      activeReminderAlerts: state.activeReminderAlerts.filter((a) => a.eventId !== eventId),
+      dismissedAlertIds: [...state.dismissedAlertIds, eventId],
+    }));
+  },
+
   moveWidget: (id, x, y) => {
     const { viewport, settings } = get();
+    if (settings.boardLocked) return;
     const snappedX = snapValue(x, settings.snapToGrid);
     const snappedY = snapValue(y, settings.snapToGrid);
 
@@ -141,6 +244,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   resizeWidget: (id, width, height) => {
     const { viewport, settings } = get();
+    if (settings.boardLocked) return;
     const snappedW = snapValue(width, settings.snapToGrid);
     const snappedH = snapValue(height, settings.snapToGrid);
 
@@ -253,7 +357,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const merged = defaults.map((def) => {
       const existing = widgets.find((w) => w.id === def.id);
       return existing
-        ? { ...def, visible: def.type !== 'notes-panel', config: existing.config }
+        ? { ...def, visible: existing.visible, config: existing.config }
         : def;
     });
     void db.widgets.bulkPut(merged);
@@ -276,17 +380,29 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const { viewport, notes, settings } = get();
     const now = new Date().toISOString();
     const maxZ = notes.reduce((acc, n) => Math.max(acc, n.zIndex), 4);
-    const offset = (notes.length % 6) * 22;
 
-    const baseX = Math.round(viewport.width * 0.36) + offset;
-    const baseY = Math.round(viewport.height * 0.24) + offset;
+    // Smart cascade placement avoiding exact overlap with existing notes
+    const baseCol = notes.length % 3;
+    const baseRow = Math.floor(notes.length / 3) % 3;
+    const centerStart = viewport.width >= 1024 ? Math.round(viewport.width * 0.3) : 24;
+    let candidateX = partial?.x ?? centerStart + baseCol * 56 + (notes.length % 4) * 14;
+    let candidateY = partial?.y ?? Math.round(viewport.height * 0.2) + baseRow * 48;
+
+    while (
+      partial?.x === undefined &&
+      notes.some((n) => Math.abs(n.x - candidateX) < 20 && Math.abs(n.y - candidateY) < 20)
+    ) {
+      candidateX += 26;
+      candidateY += 22;
+    }
+
     const rawNote: StickyNote = {
       id: createId('note'),
       title: partial?.title ?? '',
       content: partial?.content ?? '',
       color: partial?.color ?? settings.defaultNoteColor,
-      x: partial?.x ?? baseX,
-      y: partial?.y ?? baseY,
+      x: candidateX,
+      y: candidateY,
       width: partial?.width ?? 248,
       height: partial?.height ?? 215,
       createdAt: now,
@@ -301,6 +417,21 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     set((state) => ({ notes: [...state.notes, note] }));
     void db.notes.put(note);
     return note;
+  },
+
+  duplicateNote: (id) => {
+    const target = get().notes.find((n) => n.id === id);
+    if (!target) return null;
+    return get().addNote({
+      title: target.title ? `${target.title} (2)` : '',
+      content: target.content,
+      color: target.color,
+      x: target.x + 28,
+      y: target.y + 28,
+      width: target.width,
+      height: target.height,
+      tapeStyle: target.tapeStyle,
+    });
   },
 
   updateNote: (id, patch) => {
@@ -325,6 +456,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   moveNote: (id, x, y) => {
     const { viewport, settings } = get();
+    if (settings.boardLocked) return;
     const snappedX = snapValue(x, settings.snapToGrid);
     const snappedY = snapValue(y, settings.snapToGrid);
     const now = new Date().toISOString();
@@ -346,6 +478,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   resizeNote: (id, width, height) => {
     const { viewport, settings } = get();
+    if (settings.boardLocked) return;
     const snappedW = snapValue(width, settings.snapToGrid);
     const snappedH = snapValue(height, settings.snapToGrid);
     const now = new Date().toISOString();
@@ -401,11 +534,56 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     });
   },
 
+  addSticker: (stickerId) => {
+    const { viewport, stickers } = get();
+    const offset = (stickers.length % 6) * 26;
+    const raw: BoardSticker = {
+      id: createId('stk'),
+      stickerId,
+      x: Math.round(viewport.width * 0.45) + offset,
+      y: Math.round(viewport.height * 0.28) + offset,
+      scale: 1,
+      rotation: ((stickers.length % 5) - 2) * 5,
+      zIndex: 8,
+    };
+    const sticker = clampStickerToViewport(raw, viewport.width, viewport.height);
+    set((state) => ({ stickers: [...state.stickers, sticker] }));
+    void db.stickers.put(sticker);
+    return sticker;
+  },
+
+  moveSticker: (id, x, y) => {
+    const { viewport, settings } = get();
+    if (settings.boardLocked) return;
+    set((state) => {
+      const updated = state.stickers.map((stk) => {
+        if (stk.id !== id) return stk;
+        const next = clampStickerToViewport(
+          { ...stk, x: Math.round(x), y: Math.round(y) },
+          viewport.width,
+          viewport.height
+        );
+        void db.stickers.put(next);
+        return next;
+      });
+      return { stickers: updated };
+    });
+  },
+
+  deleteSticker: (id) => {
+    set((state) => ({
+      stickers: state.stickers.filter((s) => s.id !== id),
+    }));
+    void db.stickers.delete(id);
+  },
+
   addTodo: (input) => {
     const now = new Date().toISOString();
+    const minOrder = get().todos.reduce((min, t) => Math.min(min, t.order ?? 0), 0);
     const todo: TodoItem = {
       ...input,
       id: createId('todo'),
+      order: minOrder - 1,
       createdAt: now,
       updatedAt: now,
     };
@@ -432,8 +610,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     set((state) => {
       const updated = state.todos.map((item) => {
         if (item.id !== id) return item;
-        const nextStatus =
-          item.status === 'completed' ? 'pending' : 'completed';
+        const nextStatus = item.status === 'completed' ? 'pending' : 'completed';
         const next: TodoItem = {
           ...item,
           status: nextStatus,
@@ -443,6 +620,25 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         return next;
       });
       return { todos: updated };
+    });
+  },
+
+  reorderTodos: (activeId, overId) => {
+    if (activeId === overId) return;
+    set((state) => {
+      const sorted = [...state.todos].sort(
+        (a, b) => (a.order ?? 0) - (b.order ?? 0)
+      );
+      const oldIndex = sorted.findIndex((t) => t.id === activeId);
+      const newIndex = sorted.findIndex((t) => t.id === overId);
+      if (oldIndex === -1 || newIndex === -1) return state;
+
+      const [moved] = sorted.splice(oldIndex, 1);
+      sorted.splice(newIndex, 0, moved);
+
+      const reindexed = sorted.map((t, index) => ({ ...t, order: index }));
+      void db.todos.bulkPut(reindexed);
+      return { todos: reindexed };
     });
   },
 
@@ -486,9 +682,162 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     void db.events.delete(id);
   },
 
+  addKanbanCard: (input) => {
+    const now = new Date().toISOString();
+    const colCards = get().kanbanCards.filter((c) => c.column === input.column);
+    const card: KanbanCard = {
+      ...input,
+      id: createId('kb'),
+      order: colCards.length,
+      createdAt: now,
+      updatedAt: now,
+    };
+    set((state) => ({ kanbanCards: [...state.kanbanCards, card] }));
+    void db.kanbanCards.put(card);
+    return card;
+  },
+
+  updateKanbanCard: (id, patch) => {
+    const now = new Date().toISOString();
+    set((state) => {
+      const updated = state.kanbanCards.map((c) => {
+        if (c.id !== id) return c;
+        const next = { ...c, ...patch, updatedAt: now };
+        void db.kanbanCards.put(next);
+        return next;
+      });
+      return { kanbanCards: updated };
+    });
+  },
+
+  moveKanbanCard: (id, targetColumn) => {
+    const now = new Date().toISOString();
+    set((state) => {
+      const targetCount = state.kanbanCards.filter((c) => c.column === targetColumn).length;
+      const updated = state.kanbanCards.map((c) => {
+        if (c.id !== id) return c;
+        const next: KanbanCard = {
+          ...c,
+          column: targetColumn,
+          order: targetCount,
+          updatedAt: now,
+        };
+        void db.kanbanCards.put(next);
+        return next;
+      });
+      return { kanbanCards: updated };
+    });
+  },
+
+  deleteKanbanCard: (id) => {
+    set((state) => ({
+      kanbanCards: state.kanbanCards.filter((c) => c.id !== id),
+    }));
+    void db.kanbanCards.delete(id);
+  },
+
+  addWhiteboardNode: (kind, text) => {
+    set((state) => {
+      const count = state.whiteboard.nodes.length;
+      const newNode: WhiteboardNode = {
+        id: createId('wb'),
+        kind,
+        text,
+        x: 60 + (count % 4) * 140,
+        y: 60 + Math.floor(count / 4) * 90,
+        color: kind === 'mind' ? 'pink' : kind === 'note' ? 'yellow' : 'blue',
+      };
+      const next: WhiteboardState = {
+        ...state.whiteboard,
+        nodes: [...state.whiteboard.nodes, newNode],
+      };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
+  updateWhiteboardNode: (id, patch) => {
+    set((state) => {
+      const next: WhiteboardState = {
+        ...state.whiteboard,
+        nodes: state.whiteboard.nodes.map((n) => (n.id === id ? { ...n, ...patch } : n)),
+      };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
+  moveWhiteboardNode: (id, x, y) => {
+    set((state) => {
+      const next: WhiteboardState = {
+        ...state.whiteboard,
+        nodes: state.whiteboard.nodes.map((n) =>
+          n.id === id ? { ...n, x: Math.max(8, x), y: Math.max(8, y) } : n
+        ),
+      };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
+  deleteWhiteboardNode: (id) => {
+    set((state) => {
+      const next: WhiteboardState = {
+        ...state.whiteboard,
+        nodes: state.whiteboard.nodes.filter((n) => n.id !== id),
+        edges: state.whiteboard.edges.filter((e) => e.fromId !== id && e.toId !== id),
+      };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
+  addWhiteboardEdge: (fromId, toId) => {
+    if (fromId === toId) return;
+    set((state) => {
+      const exists = state.whiteboard.edges.some(
+        (e) =>
+          (e.fromId === fromId && e.toId === toId) ||
+          (e.fromId === toId && e.toId === fromId)
+      );
+      if (exists) return state;
+      const edge: WhiteboardEdge = { id: createId('wbe'), fromId, toId };
+      const next: WhiteboardState = {
+        ...state.whiteboard,
+        edges: [...state.whiteboard.edges, edge],
+      };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
+  clearWhiteboardEdges: () => {
+    set((state) => {
+      const next: WhiteboardState = { ...state.whiteboard, edges: [] };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
+  setWhiteboardZoom: (zoom) => {
+    set((state) => {
+      const clamped = Math.max(0.6, Math.min(1.6, Number(zoom.toFixed(2))));
+      const next: WhiteboardState = { ...state.whiteboard, zoom: clamped };
+      void db.whiteboard.put(next);
+      return { whiteboard: next };
+    });
+  },
+
   updateSettings: (patch) => {
     set((state) => {
-      const next: ThemeSettings = { ...state.settings, ...patch, id: 'default' };
+      const next: ThemeSettings = {
+        ...state.settings,
+        ...patch,
+        integrations: patch.integrations
+          ? { ...state.settings.integrations, ...patch.integrations }
+          : state.settings.integrations,
+        id: 'default',
+      };
       void db.settings.put(next);
       cacheThemeToLocalStorage(next);
       return { settings: next };
@@ -504,24 +853,124 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     );
     const sampleTodos = createSampleTodos(settings.language);
     const sampleEvents = createSampleEvents(settings.language);
+    const sampleStickers = createSampleStickers(viewport.width, viewport.height);
+    const sampleKanban = createSampleKanbanCards(settings.language);
+    const sampleWhiteboard = createSampleWhiteboard(settings.language);
     const defaultWidgets = computeDefaultWidgets(viewport.width, viewport.height);
 
-    await db.transaction('rw', [db.notes, db.todos, db.events, db.widgets], async () => {
-      await db.notes.clear();
-      await db.todos.clear();
-      await db.events.clear();
-      await db.widgets.clear();
-      await db.notes.bulkPut(sampleNotes);
-      await db.todos.bulkPut(sampleTodos);
-      await db.events.bulkPut(sampleEvents);
-      await db.widgets.bulkPut(defaultWidgets);
-    });
+    await db.transaction(
+      'rw',
+      [db.notes, db.todos, db.events, db.widgets, db.stickers, db.kanbanCards, db.whiteboard],
+      async () => {
+        await db.notes.clear();
+        await db.todos.clear();
+        await db.events.clear();
+        await db.widgets.clear();
+        await db.stickers.clear();
+        await db.kanbanCards.clear();
+        await db.notes.bulkPut(sampleNotes);
+        await db.todos.bulkPut(sampleTodos);
+        await db.events.bulkPut(sampleEvents);
+        await db.widgets.bulkPut(defaultWidgets);
+        await db.stickers.bulkPut(sampleStickers);
+        await db.kanbanCards.bulkPut(sampleKanban);
+        await db.whiteboard.put(sampleWhiteboard);
+      }
+    );
 
     set({
       notes: sampleNotes,
       todos: sampleTodos,
       events: sampleEvents,
       widgets: defaultWidgets,
+      stickers: sampleStickers,
+      kanbanCards: sampleKanban,
+      whiteboard: sampleWhiteboard,
+    });
+  },
+
+  exportBackup: () => {
+    const state = get();
+    return {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      notes: state.notes,
+      todos: state.todos,
+      events: state.events,
+      widgets: state.widgets,
+      stickers: state.stickers,
+      kanbanCards: state.kanbanCards,
+      whiteboard: state.whiteboard,
+      settings: state.settings,
+    };
+  },
+
+  importBackup: async (payload) => {
+    if (!payload || typeof payload !== 'object' || !Array.isArray(payload.notes)) {
+      throw new Error('Invalid backup format');
+    }
+    const { viewport } = get();
+    const nextSettings: ThemeSettings = {
+      ...DEFAULT_THEME_SETTINGS,
+      ...(payload.settings ?? {}),
+      id: 'default',
+    };
+    const notes = (payload.notes ?? []).map((n) =>
+      clampNoteToViewport(n, viewport.width, viewport.height)
+    );
+    const todos = payload.todos ?? [];
+    const events = payload.events ?? [];
+    const stickers = (payload.stickers ?? []).map((s) =>
+      clampStickerToViewport(s, viewport.width, viewport.height)
+    );
+    const kanbanCards = payload.kanbanCards ?? [];
+    const whiteboard = payload.whiteboard ?? createSampleWhiteboard(nextSettings.language);
+    const widgets = (
+      payload.widgets?.length
+        ? payload.widgets
+        : computeDefaultWidgets(viewport.width, viewport.height)
+    ).map((w) => clampWidgetToViewport(w, viewport.width, viewport.height));
+
+    await db.transaction(
+      'rw',
+      [
+        db.notes,
+        db.todos,
+        db.events,
+        db.widgets,
+        db.stickers,
+        db.kanbanCards,
+        db.whiteboard,
+        db.settings,
+      ],
+      async () => {
+        await db.notes.clear();
+        await db.todos.clear();
+        await db.events.clear();
+        await db.widgets.clear();
+        await db.stickers.clear();
+        await db.kanbanCards.clear();
+        await db.notes.bulkPut(notes);
+        await db.todos.bulkPut(todos);
+        await db.events.bulkPut(events);
+        await db.widgets.bulkPut(widgets);
+        await db.stickers.bulkPut(stickers);
+        await db.kanbanCards.bulkPut(kanbanCards);
+        await db.whiteboard.put(whiteboard);
+        await db.settings.put(nextSettings);
+      }
+    );
+
+    cacheThemeToLocalStorage(nextSettings);
+    set({
+      notes,
+      todos,
+      events,
+      widgets,
+      stickers,
+      kanbanCards,
+      whiteboard,
+      settings: nextSettings,
     });
   },
 }));

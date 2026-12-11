@@ -1,4 +1,12 @@
-import type { Language, StickyNoteColor, TodoPriority, TodoStatus } from '@/types';
+import type {
+  KanbanColumnId,
+  Language,
+  StickerKind,
+  StickyNoteColor,
+  TapeStyle,
+  TodoPriority,
+  TodoStatus,
+} from '@/types';
 
 export interface TranslationDictionary {
   appName: string;
@@ -15,6 +23,10 @@ export interface TranslationDictionary {
     todo: string;
     reminders: string;
     notesPanel: string;
+    kanban: string;
+    whiteboard: string;
+    launcher: string;
+    systemMonitor: string;
     minimize: string;
     maximize: string;
     restore: string;
@@ -22,13 +34,19 @@ export interface TranslationDictionary {
     resetPosition: string;
     dragHint: string;
     resizeHint: string;
+    boardLockedHint: string;
   };
   clock: {
     todaySummary: string;
     tasksRemaining: string;
     eventsToday: string;
     notesCount: string;
-    focusStatus: string;
+    weatherOffline: string;
+    weatherLoading: string;
+    weatherClear: string;
+    weatherCloudy: string;
+    weatherRain: string;
+    weatherStorm: string;
   };
   notes: {
     newNote: string;
@@ -38,14 +56,21 @@ export interface TranslationDictionary {
     unpin: string;
     pinnedBadge: string;
     deleteNote: string;
+    duplicateNote: string;
     changeColor: string;
+    changeTape: string;
     emptyTitle: string;
     emptyHint: string;
     autoSaved: string;
     totalNotes: string;
     searchNotes: string;
-    bringToFront: string;
+    tapeNames: Record<TapeStyle, string>;
     colorNames: Record<StickyNoteColor, string>;
+  };
+  stickers: {
+    addSticker: string;
+    removeSticker: string;
+    names: Record<StickerKind, string>;
   };
   calendar: {
     monthView: string;
@@ -67,6 +92,10 @@ export interface TranslationDictionary {
     save: string;
     cancel: string;
     upcomingAgenda: string;
+    dayTimeline: string;
+    allDay: string;
+    reminderAlertTitle: string;
+    dismiss: string;
     weekdaysShort: string[];
   };
   todo: {
@@ -75,6 +104,7 @@ export interface TranslationDictionary {
     editTask: string;
     deleteTask: string;
     all: string;
+    allCategories: string;
     pending: string;
     inProgress: string;
     completed: string;
@@ -83,6 +113,7 @@ export interface TranslationDictionary {
     deadline: string;
     dailyProgress: string;
     emptyList: string;
+    dragReorder: string;
     priorities: Record<TodoPriority, string>;
     statuses: Record<TodoStatus, string>;
     categories: string[];
@@ -95,21 +126,76 @@ export interface TranslationDictionary {
     overdue: string;
     dueToday: string;
   };
+  kanban: {
+    addCard: string;
+    cardTitle: string;
+    description: string;
+    moveLeft: string;
+    moveRight: string;
+    deleteCard: string;
+    emptyColumn: string;
+    columns: Record<KanbanColumnId, string>;
+  };
+  whiteboard: {
+    addSticky: string;
+    addText: string;
+    addMindNode: string;
+    connectNodes: string;
+    connectingHint: string;
+    zoomIn: string;
+    zoomOut: string;
+    resetZoom: string;
+    clearEdges: string;
+    deleteNode: string;
+  };
+  launcher: {
+    title: string;
+    subtitle: string;
+    openLink: string;
+    companionNote: string;
+    addShortcut: string;
+    protocolPresets: string;
+  };
+  systemMonitor: {
+    title: string;
+    networkOnline: string;
+    networkOffline: string;
+    cpuCores: string;
+    deviceMemory: string;
+    browserStorage: string;
+    battery: string;
+    batteryUnavailable: string;
+    companionStatus: string;
+    companionDisconnected: string;
+    companionConnected: string;
+  };
   dock: {
     addStickyNote: string;
     manageWidgets: string;
+    addStickers: string;
     customizeTheme: string;
     resetLayout: string;
     shortcuts: string;
     addShortcut: string;
     shortcutName: string;
     shortcutUrl: string;
-    livelyReady: string;
+    lockBoard: string;
+    unlockBoard: string;
+    cleanMode: string;
+    exitCleanMode: string;
   };
   settings: {
     title: string;
     subtitle: string;
+    tabAppearance: string;
+    tabWidgets: string;
+    tabBackup: string;
+    tabIntegrations: string;
     boardTheme: string;
+    customBackground: string;
+    bgNone: string;
+    bgWaves: string;
+    bgGingham: string;
     themes: {
       'cream-cork': string;
       'pastel-scrapbook': string;
@@ -119,7 +205,8 @@ export interface TranslationDictionary {
     };
     darkMode: string;
     userName: string;
-    clockFormat: string;
+    weatherCity: string;
+    weatherEnabled: string;
     clock24h: string;
     showSeconds: string;
     widgetOpacity: string;
@@ -131,11 +218,21 @@ export interface TranslationDictionary {
     };
     defaultNoteColor: string;
     snapToGrid: string;
+    boardLocked: string;
     language: string;
     widgetVisibility: string;
     resetAllLayout: string;
     resetSampleData: string;
-    resetConfirm: string;
+    exportBackup: string;
+    importBackup: string;
+    backupSuccess: string;
+    backupError: string;
+    googleClientId: string;
+    githubUsername: string;
+    companionUrl: string;
+    integrationSecurityNote: string;
+    connectDemo: string;
+    disconnect: string;
     close: string;
   };
 }
@@ -156,6 +253,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       todo: 'Daftar Tugas',
       reminders: 'Pengingat Hari Ini',
       notesPanel: 'Indeks Catatan',
+      kanban: 'Papan Kanban',
+      whiteboard: 'Papan Tulis Ide',
+      launcher: 'Peluncur Pintasan',
+      systemMonitor: 'Monitor Sistem',
       minimize: 'Kecilkan',
       maximize: 'Perbesar',
       restore: 'Pulihkan ukuran',
@@ -163,13 +264,19 @@ export const translations: Record<Language, TranslationDictionary> = {
       resetPosition: 'Reset posisi',
       dragHint: 'Geser widget',
       resizeHint: 'Ubah ukuran widget',
+      boardLockedHint: 'Papan sedang dikunci',
     },
     clock: {
       todaySummary: 'Ringkasan Hari Ini',
       tasksRemaining: 'tugas aktif',
       eventsToday: 'agenda hari ini',
       notesCount: 'catatan tempel',
-      focusStatus: 'Mode Fokus Lokal',
+      weatherOffline: 'Offline',
+      weatherLoading: 'Memuat cuaca...',
+      weatherClear: 'Cerah',
+      weatherCloudy: 'Berawan',
+      weatherRain: 'Hujan',
+      weatherStorm: 'Badai',
     },
     notes: {
       newNote: 'Catatan Baru',
@@ -179,13 +286,22 @@ export const translations: Record<Language, TranslationDictionary> = {
       unpin: 'Lepas sematan',
       pinnedBadge: 'Disematkan',
       deleteNote: 'Hapus catatan',
+      duplicateNote: 'Duplikat catatan',
       changeColor: 'Ganti warna',
+      changeTape: 'Ganti tempelan',
       emptyTitle: 'Papan catatan masih kosong',
       emptyHint: 'Klik "Catatan Baru" untuk menempelkan sticky note pertamamu!',
-      autoSaved: 'Tersimpan otomatis',
+      autoSaved: 'Tersimpan',
       totalNotes: 'Total Catatan',
       searchNotes: 'Cari catatan...',
-      bringToFront: 'Bawa ke depan',
+      tapeNames: {
+        'washi-pink': 'Washi Pink',
+        'washi-blue': 'Washi Biru',
+        'washi-mint': 'Washi Mint',
+        'washi-yellow': 'Washi Kuning',
+        pin: 'Pin Papan',
+        none: 'Polos',
+      },
       colorNames: {
         pink: 'Soft Pink',
         yellow: 'Soft Yellow',
@@ -193,6 +309,18 @@ export const translations: Record<Language, TranslationDictionary> = {
         blue: 'Baby Blue',
         cream: 'Warm Cream',
         lavender: 'Soft Lavender',
+      },
+    },
+    stickers: {
+      addSticker: 'Stiker',
+      removeSticker: 'Hapus stiker',
+      names: {
+        cloud: 'Awan Lucu',
+        matcha: 'Teh Matcha',
+        flower: 'Bunga Pastel',
+        star: 'Bintang',
+        cat: 'Kucing Mungil',
+        heart: 'Hati Pastel',
       },
     },
     calendar: {
@@ -215,6 +343,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       save: 'Simpan',
       cancel: 'Batal',
       upcomingAgenda: 'Agenda Terpilih',
+      dayTimeline: 'Timeline Harian',
+      allDay: 'Sepanjang hari',
+      reminderAlertTitle: 'Pengingat Jadwal',
+      dismiss: 'Tutup',
       weekdaysShort: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
     },
     todo: {
@@ -223,6 +355,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       editTask: 'Edit tugas',
       deleteTask: 'Hapus tugas',
       all: 'Semua',
+      allCategories: 'Semua Kategori',
       pending: 'Pending',
       inProgress: 'Dikerjakan',
       completed: 'Selesai',
@@ -231,6 +364,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       deadline: 'Tenggat',
       dailyProgress: 'Progres Harian',
       emptyList: 'Belum ada tugas di filter ini.',
+      dragReorder: 'Geser untuk urutkan',
       priorities: {
         low: 'Rendah',
         medium: 'Sedang',
@@ -251,21 +385,83 @@ export const translations: Record<Language, TranslationDictionary> = {
       overdue: 'Terlewat',
       dueToday: 'Hari ini',
     },
+    kanban: {
+      addCard: 'Tambah Kartu',
+      cardTitle: 'Judul kartu...',
+      description: 'Deskripsi singkat',
+      moveLeft: 'Geser kiri',
+      moveRight: 'Geser kanan',
+      deleteCard: 'Hapus kartu',
+      emptyColumn: 'Kosong',
+      columns: {
+        backlog: 'Backlog',
+        todo: 'To Do',
+        in_progress: 'In Progress',
+        review: 'Review',
+        done: 'Done',
+      },
+    },
+    whiteboard: {
+      addSticky: 'Sticky Ide',
+      addText: 'Kotak Teks',
+      addMindNode: 'Node Mind Map',
+      connectNodes: 'Hubungkan Ide',
+      connectingHint: 'Pilih node tujuan untuk menghubungkan garis...',
+      zoomIn: 'Perbesar',
+      zoomOut: 'Perkecil',
+      resetZoom: 'Reset Zoom',
+      clearEdges: 'Hapus Garis',
+      deleteNode: 'Hapus elemen',
+    },
+    launcher: {
+      title: 'Peluncur Aplikasi & Web',
+      subtitle: 'Pintasan web favorit dan protokol aplikasi lokal',
+      openLink: 'Buka',
+      companionNote:
+        'Catatan: Menjalankan file .exe Windows secara langsung membutuhkan companion app lokal (opsional). Pintasan web & URI protocol (vscode://, ms-settings:) bekerja langsung.',
+      addShortcut: 'Tambah Pintasan',
+      protocolPresets: 'Preset Protokol Windows/App',
+    },
+    systemMonitor: {
+      title: 'Monitor Sistem & Koneksi',
+      networkOnline: 'Terhubung (Online)',
+      networkOffline: 'Offline',
+      cpuCores: 'Core Logis CPU',
+      deviceMemory: 'Memori Browser/Perangkat',
+      browserStorage: 'Kuota Penyimpanan Lokal',
+      battery: 'Baterai',
+      batteryUnavailable: 'Tidak tersedia di browser ini',
+      companionStatus: 'Windows Companion Bridge',
+      companionDisconnected: 'Mode Browser API (tanpa companion)',
+      companionConnected: 'Terhubung ke Companion',
+    },
     dock: {
       addStickyNote: 'Catatan Baru',
       manageWidgets: 'Widget',
+      addStickers: 'Stiker',
       customizeTheme: 'Tema',
       resetLayout: 'Reset Posisi',
       shortcuts: 'Pintasan Cepat',
       addShortcut: 'Tambah Pintasan',
       shortcutName: 'Nama',
-      shortcutUrl: 'URL',
-      livelyReady: 'Mode Lively Siap',
+      shortcutUrl: 'URL / URI',
+      lockBoard: 'Kunci Papan',
+      unlockBoard: 'Buka Kunci',
+      cleanMode: 'Mode Bersih',
+      exitCleanMode: 'Tampilkan Dock',
     },
     settings: {
-      title: 'Kustomisasi Papan',
-      subtitle: 'Atur tema, tampilan widget, dan preferensi personalmu',
+      title: 'Kustomisasi & Pengaturan',
+      subtitle: 'Atur tema papan, widget, cadangan data, dan integrasi',
+      tabAppearance: 'Tampilan',
+      tabWidgets: 'Widget',
+      tabBackup: 'Backup Data',
+      tabIntegrations: 'Integrasi',
       boardTheme: 'Tema Latar Papan',
+      customBackground: 'Pola Tambahan Latar',
+      bgNone: 'Bawaan Tema',
+      bgWaves: 'Gelombang Pastel',
+      bgGingham: 'Kain Kotak Gingham',
       themes: {
         'cream-cork': 'Cream Corkboard',
         'pastel-scrapbook': 'Pastel Scrapbook',
@@ -275,7 +471,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       darkMode: 'Mode Gelap (Dark Mode)',
       userName: 'Nama Sapaan',
-      clockFormat: 'Format Jam',
+      weatherCity: 'Kota Cuaca (Open-Meteo)',
+      weatherEnabled: 'Tampilkan Cuaca di Jam',
       clock24h: 'Gunakan 24 Jam',
       showSeconds: 'Tampilkan Detik',
       widgetOpacity: 'Transparansi Kartu Widget',
@@ -287,11 +484,22 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       defaultNoteColor: 'Warna Default Sticky Note',
       snapToGrid: 'Tempel ke Grid (Snap 16px)',
+      boardLocked: 'Kunci Posisi Papan (Lock Mode)',
       language: 'Bahasa Antarmuka',
       widgetVisibility: 'Tampilkan / Sembunyikan Widget',
       resetAllLayout: 'Reset Posisi Semua Widget',
       resetSampleData: 'Muat Ulang Data Contoh',
-      resetConfirm: 'Semua posisi widget akan dikembalikan ke tata letak awal.',
+      exportBackup: 'Ekspor Backup JSON',
+      importBackup: 'Impor Backup JSON',
+      backupSuccess: 'Data cadangan berhasil dipulihkan!',
+      backupError: 'File JSON tidak valid atau rusak.',
+      googleClientId: 'Google OAuth Client ID (PKCE, tanpa secret)',
+      githubUsername: 'Username GitHub',
+      companionUrl: 'URL Companion App Lokal (opsional)',
+      integrationSecurityNote:
+        'Keamanan: Aplikasi frontend tidak menyimpan client secret atau password. Kredensial OAuth penuh dan eksekusi aplikasi Windows diproses melalui flow PKCE atau companion lokal terpisah.',
+      connectDemo: 'Simpan Konfigurasi',
+      disconnect: 'Putuskan',
       close: 'Tutup',
     },
   },
@@ -310,6 +518,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       todo: 'To-Do List',
       reminders: 'Today Reminders',
       notesPanel: 'Notes Index',
+      kanban: 'Kanban Board',
+      whiteboard: 'Digital Whiteboard',
+      launcher: 'App Launcher',
+      systemMonitor: 'System Monitor',
       minimize: 'Minimize',
       maximize: 'Maximize',
       restore: 'Restore size',
@@ -317,13 +529,19 @@ export const translations: Record<Language, TranslationDictionary> = {
       resetPosition: 'Reset position',
       dragHint: 'Drag widget',
       resizeHint: 'Resize widget',
+      boardLockedHint: 'Board layout is locked',
     },
     clock: {
       todaySummary: 'Today Overview',
       tasksRemaining: 'active tasks',
       eventsToday: 'events today',
       notesCount: 'sticky notes',
-      focusStatus: 'Local-First Mode',
+      weatherOffline: 'Offline',
+      weatherLoading: 'Loading weather...',
+      weatherClear: 'Clear',
+      weatherCloudy: 'Cloudy',
+      weatherRain: 'Rain',
+      weatherStorm: 'Storm',
     },
     notes: {
       newNote: 'New Note',
@@ -333,13 +551,22 @@ export const translations: Record<Language, TranslationDictionary> = {
       unpin: 'Unpin note',
       pinnedBadge: 'Pinned',
       deleteNote: 'Delete note',
+      duplicateNote: 'Duplicate note',
       changeColor: 'Change color',
+      changeTape: 'Change tape/pin',
       emptyTitle: 'Your sticky board is empty',
       emptyHint: 'Click "New Note" to stick your first note on the board!',
-      autoSaved: 'Auto-saved',
+      autoSaved: 'Saved',
       totalNotes: 'Total Notes',
       searchNotes: 'Search notes...',
-      bringToFront: 'Bring to front',
+      tapeNames: {
+        'washi-pink': 'Pink Washi',
+        'washi-blue': 'Blue Washi',
+        'washi-mint': 'Mint Washi',
+        'washi-yellow': 'Yellow Washi',
+        pin: 'Pushpin',
+        none: 'None',
+      },
       colorNames: {
         pink: 'Soft Pink',
         yellow: 'Soft Yellow',
@@ -347,6 +574,18 @@ export const translations: Record<Language, TranslationDictionary> = {
         blue: 'Baby Blue',
         cream: 'Warm Cream',
         lavender: 'Soft Lavender',
+      },
+    },
+    stickers: {
+      addSticker: 'Stickers',
+      removeSticker: 'Remove sticker',
+      names: {
+        cloud: 'Cute Cloud',
+        matcha: 'Matcha Cup',
+        flower: 'Pastel Flower',
+        star: 'Happy Star',
+        cat: 'Mochi Cat',
+        heart: 'Pastel Heart',
       },
     },
     calendar: {
@@ -369,6 +608,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       save: 'Save',
       cancel: 'Cancel',
       upcomingAgenda: 'Selected Day Agenda',
+      dayTimeline: 'Daily Timeline',
+      allDay: 'All day',
+      reminderAlertTitle: 'Upcoming Event Reminder',
+      dismiss: 'Dismiss',
       weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     },
     todo: {
@@ -377,6 +620,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       editTask: 'Edit task',
       deleteTask: 'Delete task',
       all: 'All',
+      allCategories: 'All Categories',
       pending: 'Pending',
       inProgress: 'In Progress',
       completed: 'Completed',
@@ -385,6 +629,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       deadline: 'Deadline',
       dailyProgress: 'Daily Progress',
       emptyList: 'No tasks match this filter.',
+      dragReorder: 'Drag to reorder',
       priorities: {
         low: 'Low',
         medium: 'Medium',
@@ -405,21 +650,83 @@ export const translations: Record<Language, TranslationDictionary> = {
       overdue: 'Overdue',
       dueToday: 'Today',
     },
+    kanban: {
+      addCard: 'Add Card',
+      cardTitle: 'Card title...',
+      description: 'Short description',
+      moveLeft: 'Move left',
+      moveRight: 'Move right',
+      deleteCard: 'Delete card',
+      emptyColumn: 'Empty',
+      columns: {
+        backlog: 'Backlog',
+        todo: 'To Do',
+        in_progress: 'In Progress',
+        review: 'Review',
+        done: 'Done',
+      },
+    },
+    whiteboard: {
+      addSticky: 'Sticky Idea',
+      addText: 'Text Box',
+      addMindNode: 'Mind Node',
+      connectNodes: 'Connect Nodes',
+      connectingHint: 'Click target node to draw connection...',
+      zoomIn: 'Zoom In',
+      zoomOut: 'Zoom Out',
+      resetZoom: 'Reset Zoom',
+      clearEdges: 'Clear Lines',
+      deleteNode: 'Delete element',
+    },
+    launcher: {
+      title: 'App & Web Launcher',
+      subtitle: 'Favorite web links and desktop app URI shortcuts',
+      openLink: 'Open',
+      companionNote:
+        'Note: Launching local Windows .exe executables directly requires an optional companion app. Web bookmarks and URI protocols (vscode://, ms-settings:) work directly.',
+      addShortcut: 'Add Shortcut',
+      protocolPresets: 'Windows / App URI Presets',
+    },
+    systemMonitor: {
+      title: 'System & Connection Monitor',
+      networkOnline: 'Online',
+      networkOffline: 'Offline',
+      cpuCores: 'Logical CPU Cores',
+      deviceMemory: 'Browser / Device Memory',
+      browserStorage: 'Local Storage Quota',
+      battery: 'Battery',
+      batteryUnavailable: 'Unavailable in this browser',
+      companionStatus: 'Windows Companion Bridge',
+      companionDisconnected: 'Browser API Mode (no companion)',
+      companionConnected: 'Connected to Companion',
+    },
     dock: {
       addStickyNote: 'New Note',
       manageWidgets: 'Widgets',
+      addStickers: 'Stickers',
       customizeTheme: 'Theme',
       resetLayout: 'Reset Layout',
       shortcuts: 'Quick Shortcuts',
       addShortcut: 'Add Shortcut',
       shortcutName: 'Label',
-      shortcutUrl: 'URL',
-      livelyReady: 'Lively Ready',
+      shortcutUrl: 'URL / URI',
+      lockBoard: 'Lock Board',
+      unlockBoard: 'Unlock Board',
+      cleanMode: 'Clean View',
+      exitCleanMode: 'Show Dock',
     },
     settings: {
-      title: 'Customize Board',
-      subtitle: 'Personalize your theme, widget layout, and preferences',
+      title: 'Customize & Settings',
+      subtitle: 'Configure themes, widgets, backups, and integrations',
+      tabAppearance: 'Appearance',
+      tabWidgets: 'Widgets',
+      tabBackup: 'Backup',
+      tabIntegrations: 'Integrations',
       boardTheme: 'Board Background Theme',
+      customBackground: 'Background Pattern Overlay',
+      bgNone: 'Theme Default',
+      bgWaves: 'Pastel Waves',
+      bgGingham: 'Cream Gingham',
       themes: {
         'cream-cork': 'Cream Corkboard',
         'pastel-scrapbook': 'Pastel Scrapbook',
@@ -429,7 +736,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       darkMode: 'Dark Mode',
       userName: 'Greeting Name',
-      clockFormat: 'Clock Format',
+      weatherCity: 'Weather City (Open-Meteo)',
+      weatherEnabled: 'Show Weather in Clock',
       clock24h: 'Use 24-hour clock',
       showSeconds: 'Show seconds',
       widgetOpacity: 'Widget Card Opacity',
@@ -441,11 +749,22 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       defaultNoteColor: 'Default Sticky Note Color',
       snapToGrid: 'Snap to Grid (16px)',
+      boardLocked: 'Lock Board Layout',
       language: 'Interface Language',
       widgetVisibility: 'Show / Hide Widgets',
       resetAllLayout: 'Reset All Widget Positions',
       resetSampleData: 'Restore Sample Data',
-      resetConfirm: 'All widgets will return to their default positions.',
+      exportBackup: 'Export JSON Backup',
+      importBackup: 'Import JSON Backup',
+      backupSuccess: 'Backup restored successfully!',
+      backupError: 'Invalid or corrupted JSON backup file.',
+      googleClientId: 'Google OAuth Client ID (PKCE, no client secret)',
+      githubUsername: 'GitHub Username',
+      companionUrl: 'Local Companion App URL (optional)',
+      integrationSecurityNote:
+        'Security: Frontend never stores client secrets or passwords. Full OAuth flows and native Windows execution belong to PKCE or an external local companion service.',
+      connectDemo: 'Save Configuration',
+      disconnect: 'Disconnect',
       close: 'Close',
     },
   },

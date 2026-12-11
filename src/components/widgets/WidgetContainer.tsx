@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
+import { motion } from 'framer-motion';
 import {
   EyeOff,
   GripHorizontal,
+  Lock,
   Maximize2,
   Minimize2,
   Minus,
@@ -48,9 +50,12 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   );
   const resizingRef = useRef(false);
 
+  const isLocked = settings.boardLocked;
+  const isMaximized = widget.maximized;
+
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: widget.id,
-    disabled: widget.maximized,
+    disabled: isMaximized || isLocked,
     data: {
       kind: 'widget',
       id: widget.id,
@@ -59,14 +64,13 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
 
   if (!widget.visible) return null;
 
-  const isMaximized = widget.maximized;
   const effectiveWidth = isMaximized
     ? Math.max(320, viewport.width - 40)
     : resizeDraft?.width ?? widget.width;
   const effectiveHeight = isMaximized
     ? Math.max(280, viewport.height - 100)
     : widget.minimized
-      ? 48
+      ? 46
       : resizeDraft?.height ?? widget.height;
 
   const effectiveX = isMaximized ? 20 : widget.x;
@@ -93,7 +97,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   };
 
   const handleResizePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isMaximized || widget.minimized) return;
+    if (isMaximized || widget.minimized || isLocked) return;
     e.stopPropagation();
     e.preventDefault();
     bringWidgetToFront(widget.id);
@@ -140,9 +144,12 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
           : 'washi-blue';
 
   return (
-    <section
+    <motion.section
       ref={setNodeRef}
       style={style}
+      initial={{ opacity: 0, scale: 0.97 }}
+      animate={{ opacity: isDragging ? 0.94 : 1, scale: 1 }}
+      transition={{ duration: 0.2 }}
       onPointerDown={() => bringWidgetToFront(widget.id)}
       data-testid={`widget-${widget.type}`}
       aria-label={title}
@@ -158,39 +165,45 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
 
       {/* Widget Header / Drag Handle */}
       <header
-        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--cdb-border)] ${headerBgClass} ${
+        className={`flex items-center justify-between gap-1.5 px-3 py-2 border-b border-[var(--cdb-border)] ${headerBgClass} ${
           widget.minimized ? 'rounded-3xl border-b-0' : 'rounded-t-3xl'
         } transition-colors`}
       >
         <div
-          {...(isMaximized ? {} : attributes)}
-          {...(isMaximized ? {} : listeners)}
-          title={t.widgets.dragHint}
-          className={`flex items-center gap-2 min-w-0 flex-1 ${
-            isMaximized ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
+          {...(isMaximized || isLocked ? {} : attributes)}
+          {...(isMaximized || isLocked ? {} : listeners)}
+          title={isLocked ? t.widgets.boardLockedHint : t.widgets.dragHint}
+          className={`flex items-center gap-1.5 min-w-0 flex-1 ${
+            isMaximized || isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
-          <GripHorizontal className="w-4 h-4 shrink-0 text-[var(--cdb-brown-muted)] opacity-70" />
+          {isLocked ? (
+            <Lock className="w-3.5 h-3.5 shrink-0 text-[var(--cdb-brown-muted)] opacity-70" />
+          ) : (
+            <GripHorizontal className="w-4 h-4 shrink-0 text-[var(--cdb-brown-muted)] opacity-70" />
+          )}
           {icon && <span className="shrink-0">{icon}</span>}
           <h2 className="font-display text-sm font-semibold tracking-tight text-[var(--cdb-brown-dark)] truncate">
             {title}
           </h2>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           {headerActions}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              resetWidgetPosition(widget.id);
-            }}
-            title={t.widgets.resetPosition}
-            aria-label={t.widgets.resetPosition}
-            className="p-1 rounded-full text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
+          {!isLocked && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                resetWidgetPosition(widget.id);
+              }}
+              title={t.widgets.resetPosition}
+              aria-label={t.widgets.resetPosition}
+              className="p-1 rounded-full text-[var(--cdb-brown-muted)] hover:text-[var(--cdb-brown-dark)] hover:bg-black/5 dark:hover:bg-white/10 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={(e) => {
@@ -246,7 +259,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
       )}
 
       {/* Resize corner handle */}
-      {!widget.minimized && !isMaximized && (
+      {!widget.minimized && !isMaximized && !isLocked && (
         <div
           onPointerDown={handleResizePointerDown}
           title={t.widgets.resizeHint}
@@ -269,6 +282,6 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
           </svg>
         </div>
       )}
-    </section>
+    </motion.section>
   );
 };
