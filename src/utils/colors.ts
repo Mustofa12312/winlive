@@ -1,4 +1,4 @@
-import type { StickyNoteColor, TapeStyle } from '@/types';
+import type { StickyNoteColor, TapeStyle, UiStyleId } from '@/types';
 
 export interface TacticalPlateStyle {
   cardBg: string;
@@ -82,6 +82,75 @@ export const NOTE_COLOR_KEYS: StickyNoteColor[] = [
   'cream',
   'lavender',
 ];
+
+export const COCKPIT_NOTE_COLORS: Record<StickyNoteColor, TacticalPlateStyle> = {
+  pink: {
+    cardBg: 'rgba(18, 17, 26, 0.88)',
+    textColor: '#E2E8F0',
+    headlineColor: '#FBBF24',
+    ditherClass: 'dither-orange',
+    badgeText: '[CORE-01]',
+    dot: '#F59E0B',
+    accentBg: 'rgba(245, 158, 11, 0.16)',
+    accentText: '#FDE68A',
+  },
+  blue: {
+    cardBg: 'rgba(9, 20, 36, 0.88)',
+    textColor: '#E0F2FE',
+    headlineColor: '#38BDF8',
+    ditherClass: 'dither-blue',
+    badgeText: '[NAV-LOG]',
+    dot: '#22D3EE',
+    accentBg: 'rgba(6, 182, 212, 0.16)',
+    accentText: '#A5F3FC',
+  },
+  green: {
+    cardBg: 'rgba(8, 26, 26, 0.88)',
+    textColor: '#D1FAE5',
+    headlineColor: '#34D399',
+    ditherClass: 'dither-olive',
+    badgeText: '[SYS-LOG]',
+    dot: '#10B981',
+    accentBg: 'rgba(16, 185, 129, 0.16)',
+    accentText: '#A7F3D0',
+  },
+  yellow: {
+    cardBg: 'rgba(21, 20, 16, 0.88)',
+    textColor: '#FEF3C7',
+    headlineColor: '#FBBF24',
+    ditherClass: 'dither-steel',
+    badgeText: '[RECON]',
+    dot: '#FBBF24',
+    accentBg: 'rgba(245, 158, 11, 0.14)',
+    accentText: '#FDE68A',
+  },
+  cream: {
+    cardBg: 'rgba(12, 19, 31, 0.88)',
+    textColor: '#E2E8F0',
+    headlineColor: '#F1F5F9',
+    ditherClass: 'dither-steel',
+    badgeText: '[TITANIUM]',
+    dot: '#94A3B8',
+    accentBg: 'rgba(56, 189, 248, 0.12)',
+    accentText: '#E2E8F0',
+  },
+  lavender: {
+    cardBg: 'rgba(12, 18, 42, 0.88)',
+    textColor: '#E0F2FE',
+    headlineColor: '#7DD3FC',
+    ditherClass: 'dither-blue',
+    badgeText: '[DEEP-LINK]',
+    dot: '#38BDF8',
+    accentBg: 'rgba(14, 116, 144, 0.25)',
+    accentText: '#BAE6FD',
+  },
+};
+
+export function getNoteColors(
+  uiStyle: UiStyleId = 'sci-fi-cockpit'
+): Record<StickyNoteColor, TacticalPlateStyle> {
+  return uiStyle === 'tactical-pixel' ? NOTE_COLORS : COCKPIT_NOTE_COLORS;
+}
 
 export function resolveDitherClass(tapeStyle: TapeStyle, fallback: string): string {
   switch (tapeStyle) {

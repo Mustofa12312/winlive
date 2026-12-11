@@ -10,6 +10,7 @@ import type {
   TapeStyle,
   TodoPriority,
   TodoStatus,
+  UiStyleId,
 } from '@/types';
 
 export interface TranslationDictionary {
@@ -196,6 +197,8 @@ export interface TranslationDictionary {
     tabBackup: string;
     tabIntegrations: string;
     boardTheme: string;
+    uiStyle: string;
+    uiStyles: Record<UiStyleId, { name: string; desc: string }>;
     fontPreset: string;
     fontPresets: Record<FontPresetId, { name: string; desc: string }>;
     customBackground: string;
@@ -509,6 +512,17 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabBackup: 'Backup',
       tabIntegrations: 'Integrasi',
       boardTheme: 'Tema Latar Pixel Grid',
+      uiStyle: 'Gaya Antarmuka HUD',
+      uiStyles: {
+        'sci-fi-cockpit': {
+          name: 'Modern Sci-Fi Cockpit',
+          desc: 'Vector HUD · Garis telemetry · Glow Cyan & Amber',
+        },
+        'tactical-pixel': {
+          name: 'Tactical Pixel (16-Bit)',
+          desc: 'Retro pixel art · Bevel keras · Strip dither',
+        },
+      },
       fontPreset: 'Gaya Font Taktis (Mudah Dibaca)',
       fontPresets: {
         'tactical-cyber': {
@@ -822,6 +836,17 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabBackup: 'Backup',
       tabIntegrations: 'Integrations',
       boardTheme: 'Pixel Grid Theme',
+      uiStyle: 'HUD Visual Style',
+      uiStyles: {
+        'sci-fi-cockpit': {
+          name: 'Modern Sci-Fi Cockpit',
+          desc: 'Vector HUD · Telemetry lines · Cyan & Amber glow',
+        },
+        'tactical-pixel': {
+          name: 'Tactical Pixel (16-Bit)',
+          desc: 'Retro pixel art · Hard bevels · Dither strips',
+        },
+      },
       fontPreset: 'Tactical Font Preset',
       fontPresets: {
         'tactical-cyber': {

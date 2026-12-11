@@ -1,4 +1,6 @@
-import type { BoardThemeId, FontPresetId, Language, PetType } from '@/types';
+import type { BoardThemeId, FontPresetId, Language, PetType, UiStyleId } from '@/types';
+
+const UI_STYLE_ORDER: UiStyleId[] = ['sci-fi-cockpit', 'tactical-pixel'];
 import { useBoardStore } from '@/stores/useBoardStore';
 
 const BOARD_THEME_ORDER: BoardThemeId[] = [
@@ -29,6 +31,14 @@ export function applyLivelyProperty(name: string, val: unknown): void {
   const store = useBoardStore.getState();
 
   switch (name) {
+    case 'uiStyle': {
+      const index = typeof val === 'number' ? val : Number(val);
+      const style = UI_STYLE_ORDER[index];
+      if (style) {
+        store.updateSettings({ uiStyle: style });
+      }
+      break;
+    }
     case 'boardTheme': {
       const index = typeof val === 'number' ? val : Number(val);
       const theme = BOARD_THEME_ORDER[index];

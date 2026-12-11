@@ -1,4 +1,13 @@
 {
+  "uiStyle": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Gaya Antarmuka / HUD Visual Style",
+    "items": [
+      "Modern Sci-Fi Cockpit",
+      "Tactical Pixel (16-Bit)"
+    ]
+  },
   "boardTheme": {
     "type": "dropdown",
     "value": 0,

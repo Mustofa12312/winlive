@@ -105,6 +105,8 @@ export type BoardThemeId =
   | 'matcha-desk'
   | 'cozy-night';
 
+export type UiStyleId = 'sci-fi-cockpit' | 'tactical-pixel';
+
 export type DecorationStyle = 'full' | 'minimal' | 'none';
 
 export type FontPresetId = 'tactical-cyber' | 'modern-pixel' | 'sleek-terminal';
@@ -216,6 +218,7 @@ export interface IntegrationConfig {
 
 export interface ThemeSettings {
   id: 'default';
+  uiStyle: UiStyleId;
   boardTheme: BoardThemeId;
   fontPreset: FontPresetId;
   darkMode: boolean;

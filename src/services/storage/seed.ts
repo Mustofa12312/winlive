@@ -15,6 +15,7 @@ import { cacheThemeToLocalStorage, db } from './db';
 
 export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   id: 'default',
+  uiStyle: 'sci-fi-cockpit',
   boardTheme: 'tactical-charcoal',
   fontPreset: 'tactical-cyber',
   darkMode: true,
@@ -742,6 +743,7 @@ export async function initializeDatabase(
   const normalizedSettings: ThemeSettings = {
     ...DEFAULT_THEME_SETTINGS,
     ...existingSettings,
+    uiStyle: existingSettings.uiStyle ?? 'sci-fi-cockpit',
     darkMode: true,
     integrations: {
       ...DEFAULT_THEME_SETTINGS.integrations,
