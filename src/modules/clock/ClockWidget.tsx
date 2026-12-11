@@ -152,9 +152,9 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
       ditherTone="orange"
       icon={<PixelClockIcon className="w-4 h-4 text-[#D9531E]" />}
     >
-      <div className="flex-1 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 overflow-y-auto pixel-scroll">
+      <div className="flex-1 px-4 py-2 flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap overflow-hidden">
         {/* Left: Greeting + Date */}
-        <div className="flex items-center gap-3 min-w-[210px] flex-1">
+        <div className="flex items-center gap-3 min-w-0 shrink-0">
           <div className="w-10 h-10 bg-[#2B4C7E] border-2 border-black pixel-shadow-sm flex items-center justify-center shrink-0">
             {isNight ? (
               <PixelMoonIcon className="w-6 h-6 text-[#E09F3E]" />
@@ -162,9 +162,9 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
               <PixelSunIcon className="w-6 h-6 text-[#E09F3E]" />
             )}
           </div>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-headline text-[15px] text-[#E2E6EC] leading-snug">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <span className="font-headline text-[14px] text-[#E2E6EC] leading-none">
                 {greeting},
               </span>
               {editingName ? (
@@ -182,44 +182,44 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
                       setEditingName(false);
                     }
                   }}
-                  className="pixel-inset px-2 py-0.5 border-2 border-[#D9531E] bg-[#121417] font-title text-[13px] text-[#E09F3E] outline-none w-32"
+                  className="pixel-inset px-2 py-0.5 border-2 border-[#D9531E] bg-[#121417] font-title text-[12px] text-[#E09F3E] outline-none w-28"
                 />
               ) : (
                 <button
                   type="button"
                   onClick={() => setEditingName(true)}
-                  className="pixel-inset bg-[#121417] border-2 border-[#4E5766] px-2.5 py-0.5 inline-flex items-center gap-1.5 hover:border-[#D9531E]"
+                  className="pixel-inset bg-[#121417] border-2 border-[#4E5766] px-2 py-0.5 inline-flex items-center gap-1.5 hover:border-[#D9531E]"
                   title={t.settings.userName}
                 >
-                  <span className="font-title text-[13px] text-[#E09F3E]">
+                  <span className="font-title text-[12px] text-[#E09F3E]">
                     {settings.userName}!
                   </span>
-                  <PixelPencilIcon className="w-3.5 h-3.5 text-[#9BA3B0]" />
+                  <PixelPencilIcon className="w-3 h-3 text-[#9BA3B0]" />
                 </button>
               )}
             </div>
-            <p className="font-body text-[13px] text-[#9BA3B0] capitalize leading-tight mt-0.5">
+            <p className="font-body text-[12.5px] text-[#9BA3B0] capitalize leading-tight mt-1 whitespace-nowrap">
               {formattedDate}
             </p>
           </div>
         </div>
 
         {/* Center: Telemetry Status Chips */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-wrap xl:flex-nowrap justify-center">
           {renderWeatherBadge()}
-          <div className="pixel-shadow-sm bg-[#2D3A14] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5">
+          <div className="pixel-shadow-sm bg-[#2D3A14] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5 whitespace-nowrap">
             <PixelTaskListIcon className="w-3.5 h-3.5 text-[#D4ECA2]" />
             <span className="font-label text-[10px] text-[#D4ECA2]">
               {activeTasksCount} {t.clock.tasksRemaining}
             </span>
           </div>
-          <div className="pixel-shadow-sm bg-[#1B3154] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5">
+          <div className="pixel-shadow-sm bg-[#1B3154] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5 whitespace-nowrap">
             <PixelCalendarIcon className="w-3.5 h-3.5 text-[#D6E3FF]" />
             <span className="font-label text-[10px] text-[#D6E3FF]">
               {todayEventsCount} {t.clock.eventsToday}
             </span>
           </div>
-          <div className="hidden sm:inline-flex pixel-shadow-sm bg-[#822700] border-2 border-black px-2 py-1 items-center gap-1.5">
+          <div className="hidden xl:inline-flex pixel-shadow-sm bg-[#822700] border-2 border-black px-2 py-1 items-center gap-1.5 whitespace-nowrap">
             <PixelNoteIcon className="w-3.5 h-3.5 text-[#FFDBCF]" />
             <span className="font-label text-[10px] text-[#FFDBCF]">
               {notesCount} {t.clock.notesCount}
@@ -228,11 +228,11 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
         </div>
 
         {/* Far Right: Live Digital Pixel Clock */}
-        <div className="flex items-center gap-2.5 bg-[#121417] border-2 border-black pixel-inset px-3 py-1.5">
-          <PixelTargetIcon className="w-5 h-5 text-[#D9531E] shrink-0 hidden sm:block" />
+        <div className="flex items-center gap-2 bg-[#121417] border-2 border-black pixel-inset px-3 py-1.5 shrink-0">
+          <PixelTargetIcon className="w-4 h-4 text-[#D9531E] shrink-0 hidden sm:block" />
           <time
             data-testid="digital-clock-time"
-            className="font-display text-[24px] sm:text-[28px] lg:text-[32px] text-[#E2E6EC] tabular-nums tracking-[0.04em] leading-none"
+            className="font-display text-[22px] lg:text-[26px] text-[#E2E6EC] tabular-nums tracking-[0.04em] leading-none whitespace-nowrap"
           >
             {formattedTime}
           </time>

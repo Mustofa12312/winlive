@@ -87,7 +87,7 @@ const SortableTaskRow: React.FC<SortableTaskRowProps> = ({
     <div
       ref={setNodeRef}
       style={style}
-      className={`group/task bg-[#1E2229] border-2 border-black p-2.5 flex items-start gap-2 ${
+      className={`group/task bg-[#1E2229] border-2 border-black p-2 flex items-start gap-2 ${
         isDone ? 'opacity-80' : ''
       }`}
     >
@@ -327,9 +327,9 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
       ditherTone="olive"
       icon={<PixelTaskListIcon className="w-4 h-4 text-[#F2F7E6]" />}
     >
-      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col p-2.5 gap-2 overflow-hidden">
         {/* Segmented Pixel Progress Bar */}
-        <div className="bg-[#1E2229] border-2 border-black p-2.5 space-y-1.5">
+        <div className="bg-[#1E2229] border-2 border-black px-2.5 py-2 space-y-1">
           <div className="flex items-center justify-between">
             <span className="font-label text-[10px] text-[#E2E6EC]">
               {t.todo.dailyProgress}

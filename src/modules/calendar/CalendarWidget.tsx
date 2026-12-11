@@ -262,7 +262,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
         </button>
       }
     >
-      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-hidden">
+      <div className="flex-1 min-h-0 flex flex-col p-2.5 gap-2 overflow-hidden">
         {/* Month Navigation + View Switcher */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">

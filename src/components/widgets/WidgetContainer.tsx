@@ -146,11 +146,11 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
       aria-label={title}
       className="pixel-window border-2 border-black flex flex-col overflow-visible group"
     >
-      {/* Top pixel dither tab matching ui/tampiln.html */}
+      {/* Top pixel dither tab welded flush to window top border */}
       {settings.showDecorations && settings.decorationStyle !== 'none' && !isMaximized && (
         <div
           aria-hidden="true"
-          className={`${ditherClass} pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 h-2 w-20 border-2 border-black z-20`}
+          className={`${ditherClass} pointer-events-none absolute -top-[7px] left-1/2 -translate-x-1/2 h-2 w-20 border-2 border-black z-20`}
         />
       )}
 

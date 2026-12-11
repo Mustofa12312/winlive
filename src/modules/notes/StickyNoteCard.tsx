@@ -8,6 +8,7 @@ import { NOTE_COLORS, NOTE_COLOR_KEYS, resolveDitherClass } from '@/utils/colors
 import {
   PixelCheckIcon,
   PixelCopyIcon,
+  PixelGridIcon,
   PixelGripIcon,
   PixelPaletteIcon,
   PixelPinIcon,
@@ -149,7 +150,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
       )}
 
       {/* Card Inner Content */}
-      <div className="flex-1 min-h-0 flex flex-col p-3 gap-2">
+      <div className="flex-1 min-h-0 flex flex-col p-3.5 gap-2">
         {/* Top Action Row */}
         <div className="flex items-center justify-between gap-1.5">
           <div
@@ -162,7 +163,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
           >
             <PixelGripIcon className="w-3 h-3 text-[#9BA3B0] shrink-0" />
             {note.pinned ? (
-              <span className="font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 py-0.5">
+              <span className="font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 py-0.5 leading-none">
                 {t.notes.pinnedBadge}
               </span>
             ) : (
@@ -184,31 +185,14 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  togglePinNote(note.id);
-                }}
-                title={note.pinned ? t.notes.unpin : t.notes.pin}
-                aria-label={note.pinned ? t.notes.unpin : t.notes.pin}
-                className={`p-0.5 transition-colors ${
-                  note.pinned
-                    ? 'text-[#D9531E]'
-                    : 'text-[#9BA3B0] opacity-0 group-hover:opacity-100 hover:text-[#E2E6EC]'
-                }`}
-              >
-                <PixelPinIcon className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
                   setShowTapeMenu((v) => !v);
                   setShowColorMenu(false);
                 }}
                 title={t.notes.changeTape}
                 aria-label={t.notes.changeTape}
-                className="px-1 font-label text-[10px] text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]"
+                className="p-0.5 text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]"
               >
-                #
+                <PixelGridIcon className="w-3.5 h-3.5" />
               </button>
 
               <button
@@ -249,6 +233,23 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
                 className="p-0.5 text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E04F44]"
               >
                 <PixelTrashIcon className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePinNote(note.id);
+                }}
+                title={note.pinned ? t.notes.unpin : t.notes.pin}
+                aria-label={note.pinned ? t.notes.unpin : t.notes.pin}
+                className={`p-0.5 transition-colors ${
+                  note.pinned
+                    ? 'text-[#D9531E] opacity-100'
+                    : 'text-[#9BA3B0] opacity-0 group-hover:opacity-100 hover:text-[#E2E6EC]'
+                }`}
+              >
+                <PixelPinIcon className="w-4 h-4" />
               </button>
 
               {showColorMenu && (

@@ -50,7 +50,7 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
       ditherTone="orange"
       icon={<PixelBellIcon className="w-4 h-4 text-[#E09F3E]" />}
     >
-      <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll p-3 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto pixel-scroll p-2.5 space-y-2.5">
         {upcomingEvents.length === 0 && urgentTodos.length === 0 ? (
           <div className="min-h-[76px] flex items-center justify-center text-center bg-[#1E2229] border-2 border-dashed border-[#4E5766] p-3">
             <p className="font-body text-[13px] text-[#9BA3B0]">{t.reminders.nothingDue}</p>
