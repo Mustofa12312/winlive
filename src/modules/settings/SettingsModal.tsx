@@ -3,8 +3,11 @@ import type {
   BoardThemeId,
   DecorationStyle,
   FontPresetId,
+  PetMode,
+  PetType,
   StickyNoteColor,
 } from '@/types';
+import { PetSprite } from '@/modules/pet/PetSprites';
 import { useBoardStore, type BoardBackupPayload } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { NOTE_COLORS, NOTE_COLOR_KEYS } from '@/utils/colors';
@@ -44,6 +47,7 @@ export const SettingsModal: React.FC = () => {
   const settings = useBoardStore((s) => s.settings);
   const widgets = useBoardStore((s) => s.widgets);
   const updateSettings = useBoardStore((s) => s.updateSettings);
+  const updatePet = useBoardStore((s) => s.updatePet);
   const toggleWidgetVisibility = useBoardStore((s) => s.toggleWidgetVisibility);
   const resetAllLayouts = useBoardStore((s) => s.resetAllLayouts);
   const restoreSampleData = useBoardStore((s) => s.restoreSampleData);
@@ -474,6 +478,87 @@ export const SettingsModal: React.FC = () => {
                         style={{ backgroundColor: NOTE_COLORS[colorKey].dot }}
                       />
                       {t.notes.colorNames[colorKey]}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              {/* Tactical Desktop Pet Configuration */}
+              <section className="p-3.5 border-2 border-black bg-[#1E2229] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-label text-[11px] text-[#E09F3E]">
+                    {t.pet.sectionTitle}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => updatePet({ enabled: !settings.pet.enabled })}
+                    className={`pixel-bevel-btn px-2.5 py-1 border-2 border-black font-label text-[10px] ${
+                      settings.pet.enabled
+                        ? 'bg-[#4A5D23] text-[#F2F7E6]'
+                        : 'bg-[#252A33] text-[#9BA3B0]'
+                    }`}
+                  >
+                    {settings.pet.enabled ? 'ON' : 'OFF'}
+                  </button>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
+                      {t.pet.petName}
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={16}
+                      value={settings.pet.name}
+                      onChange={(e) => updatePet({ name: e.target.value })}
+                      className="pixel-inset w-full px-2.5 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
+                      {t.pet.petMode}
+                    </label>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(['roam', 'stay', 'sleep'] as PetMode[]).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => updatePet({ mode })}
+                          className={`py-1.5 border-2 border-black font-label text-[10px] ${
+                            settings.pet.mode === mode
+                              ? 'bg-[#2B4C7E] text-[#EEF4FF]'
+                              : 'bg-[#181B20] text-[#9BA3B0]'
+                          }`}
+                        >
+                          {t.pet.modes[mode]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {(['dog', 'drone', 'cat', 'mech'] as PetType[]).map((petType) => (
+                    <button
+                      key={petType}
+                      type="button"
+                      onClick={() => updatePet({ type: petType, enabled: true })}
+                      className={`p-2 border-2 flex flex-col items-center gap-1 ${
+                        settings.pet.type === petType
+                          ? 'border-[#D9531E] bg-[#252A33] pixel-shadow-sm'
+                          : 'border-black bg-[#181B20] hover:bg-[#252A33]'
+                      }`}
+                    >
+                      <PetSprite
+                        type={petType}
+                        pose="idle"
+                        facingLeft={false}
+                        className="w-10 h-10"
+                      />
+                      <span className="font-label text-[10px] text-[#E2E6EC] text-center">
+                        {t.pet.types[petType]}
+                      </span>
                     </button>
                   ))}
                 </div>

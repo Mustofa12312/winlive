@@ -92,6 +92,15 @@ describe('Tactical Pixel HUD UI Integration', () => {
       expect(screen.getByTestId('widget-kanban')).toBeInTheDocument();
     });
 
+    // Verify Tactical Pet renders and responds to click & Dock switcher
+    expect(screen.getByTestId('tactical-pet')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /REX-01/i }));
+    expect(screen.getByTestId('pet-speech-bubble')).toBeInTheDocument();
+
+    await user.click(screen.getByTestId('dock-pet-menu'));
+    await user.click(screen.getByRole('button', { name: /Recon/i }));
+    expect(useBoardStore.getState().settings.pet.type).toBe('drone');
+
     // Lock Board button toggles boardLocked
     await user.click(screen.getByTestId('dock-lock-board'));
     expect(useBoardStore.getState().settings.boardLocked).toBe(true);

@@ -21,6 +21,22 @@
       "Sleek Developer Terminal"
     ]
   },
+  "showPet": {
+    "type": "checkbox",
+    "value": true,
+    "text": "Tampilkan Tactical Pet / Show Desktop Pet"
+  },
+  "petType": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "Unit Companion / Tactical Pet",
+    "items": [
+      "K-9 Cyber Dog",
+      "Recon Drone",
+      "Shadow Cat",
+      "Mini Mech Bot"
+    ]
+  },
   "userName": {
     "type": "textbox",
     "value": "Sahabat",

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { StickerKind } from '@/types';
+import type { PetMode, PetType, StickerKind } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { createId } from '@/utils/id';
+import { PetSprite } from '@/modules/pet/PetSprites';
 import {
   PixelActivityIcon,
   PixelBellIcon,
@@ -38,6 +39,9 @@ const STICKER_KINDS: StickerKind[] = [
   'medal',
 ];
 
+const PET_TYPES: PetType[] = ['dog', 'drone', 'cat', 'mech'];
+const PET_MODES: PetMode[] = ['roam', 'stay', 'sleep'];
+
 function renderShortcutIcon(iconName: string) {
   switch (iconName) {
     case 'search':
@@ -63,8 +67,11 @@ export const BoardDock: React.FC = () => {
   const setSettingsOpen = useBoardStore((s) => s.setSettingsOpen);
   const resetAllLayouts = useBoardStore((s) => s.resetAllLayouts);
   const updateSettings = useBoardStore((s) => s.updateSettings);
+  const updatePet = useBoardStore((s) => s.updatePet);
 
-  const [openMenu, setOpenMenu] = useState<'widgets' | 'stickers' | 'shortcuts' | null>(null);
+  const [openMenu, setOpenMenu] = useState<
+    'widgets' | 'stickers' | 'shortcuts' | 'pet' | null
+  >(null);
   const [newLabel, setNewLabel] = useState('');
   const [newUrl, setNewUrl] = useState('');
   const navRef = useRef<HTMLElement>(null);
@@ -240,6 +247,70 @@ export const BoardDock: React.FC = () => {
         </div>
       )}
 
+      {/* Pet Companion Popover */}
+      {openMenu === 'pet' && (
+        <div className="pixel-window mb-2 p-3 border-2 border-black bg-[#252A33] w-80 max-w-[92vw] mx-auto space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-label text-[11px] text-[#E09F3E]">
+              {settings.pet.name} · {t.pet.levelLabel} {settings.pet.level}
+            </span>
+            <button
+              type="button"
+              onClick={() => updatePet({ enabled: !settings.pet.enabled })}
+              className={`pixel-bevel-btn px-2 py-0.5 border-2 border-black font-label text-[10px] ${
+                settings.pet.enabled
+                  ? 'bg-[#4A5D23] text-[#F2F7E6]'
+                  : 'bg-[#1E2229] text-[#9BA3B0]'
+              }`}
+            >
+              {settings.pet.enabled ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-4 gap-1.5">
+            {PET_TYPES.map((petType) => (
+              <button
+                key={petType}
+                type="button"
+                onClick={() => updatePet({ type: petType, enabled: true })}
+                className={`pixel-bevel-btn p-1.5 border-2 flex flex-col items-center gap-1 ${
+                  settings.pet.type === petType
+                    ? 'bg-[#1E2229] border-[#D9531E]'
+                    : 'bg-[#181B20] border-black hover:bg-[#1E2229]'
+                }`}
+              >
+                <PetSprite
+                  type={petType}
+                  pose="idle"
+                  facingLeft={false}
+                  className="w-8 h-8"
+                />
+                <span className="font-label text-[9px] text-[#E2E6EC] truncate w-full text-center">
+                  {t.pet.types[petType].split(' ')[0]}
+                </span>
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5">
+            {PET_MODES.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => updatePet({ mode, enabled: true })}
+                className={`py-1 border-2 border-black font-label text-[10px] ${
+                  settings.pet.mode === mode
+                    ? 'bg-[#2B4C7E] text-[#EEF4FF]'
+                    : 'bg-[#1E2229] text-[#9BA3B0] hover:text-[#E2E6EC]'
+                }`}
+              >
+                {t.pet.modes[mode]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Shortcuts Popover */}
       {openMenu === 'shortcuts' && (
         <div className="pixel-window mb-2 p-3 border-2 border-black bg-[#252A33] w-80 max-w-[92vw] mx-auto">
@@ -336,6 +407,26 @@ export const BoardDock: React.FC = () => {
         >
           <PixelStarIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
           <span className="hidden lg:inline">{t.dock.addStickers}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOpenMenu((m) => (m === 'pet' ? null : 'pet'))}
+          data-testid="dock-pet-menu"
+          title={t.pet.sectionTitle}
+          className={`pixel-bevel-btn border-2 border-black px-2.5 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 ${
+            openMenu === 'pet'
+              ? 'bg-[#4A5D23] text-[#F2F7E6]'
+              : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
+          }`}
+        >
+          <PetSprite
+            type={settings.pet.type}
+            pose="idle"
+            facingLeft={false}
+            className="w-4 h-4"
+          />
+          <span>{t.pet.dockLabel}</span>
         </button>
 
         {/* Quick Shortcuts matching ui/tampiln.html */}

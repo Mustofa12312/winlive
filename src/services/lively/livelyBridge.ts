@@ -1,4 +1,4 @@
-import type { BoardThemeId, FontPresetId, Language } from '@/types';
+import type { BoardThemeId, FontPresetId, Language, PetType } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 
 const BOARD_THEME_ORDER: BoardThemeId[] = [
@@ -14,6 +14,8 @@ const FONT_PRESET_ORDER: FontPresetId[] = [
   'modern-pixel',
   'sleek-terminal',
 ];
+
+const PET_TYPE_ORDER: PetType[] = ['dog', 'drone', 'cat', 'mech'];
 
 const LANGUAGE_ORDER: Language[] = ['id', 'en'];
 
@@ -43,6 +45,18 @@ export function applyLivelyProperty(name: string, val: unknown): void {
       const preset = FONT_PRESET_ORDER[index];
       if (preset) {
         store.updateSettings({ fontPreset: preset });
+      }
+      break;
+    }
+    case 'showPet': {
+      store.updatePet({ enabled: Boolean(val) });
+      break;
+    }
+    case 'petType': {
+      const index = typeof val === 'number' ? val : Number(val);
+      const petType = PET_TYPE_ORDER[index];
+      if (petType) {
+        store.updatePet({ type: petType });
       }
       break;
     }

@@ -205,6 +205,8 @@ describe('Board Store & IndexedDB Persistence', () => {
 
     applyLivelyProperty('boardTheme', 2);
     applyLivelyProperty('fontPreset', 1);
+    applyLivelyProperty('petType', 1);
+    applyLivelyProperty('showPet', true);
     applyLivelyProperty('userName', 'Mustofa');
     applyLivelyProperty('weatherCity', 'Bandung');
     applyLivelyProperty('boardLocked', true);
@@ -213,10 +215,17 @@ describe('Board Store & IndexedDB Persistence', () => {
     const settings = useBoardStore.getState().settings;
     expect(settings.boardTheme).toBe('steel-command');
     expect(settings.fontPreset).toBe('modern-pixel');
+    expect(settings.pet.type).toBe('drone');
+    expect(settings.pet.enabled).toBe(true);
     expect(settings.userName).toBe('Mustofa');
     expect(settings.weatherCity).toBe('Bandung');
     expect(settings.boardLocked).toBe(true);
     expect(settings.language).toBe('en');
+
+    // Verify pet XP & level up progression
+    useBoardStore.getState().grantPetXp(90);
+    expect(useBoardStore.getState().settings.pet.level).toBe(2);
+    expect(useBoardStore.getState().settings.pet.xp).toBe(15);
 
     cleanup();
     expect(window.livelyPropertyListener).toBeUndefined();
