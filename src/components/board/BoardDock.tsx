@@ -187,7 +187,12 @@ export const BoardDock: React.FC = () => {
     });
   };
 
+  const isCockpit = (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit';
+
   const shortcutBtnClass = (scId: string) => {
+    if (isCockpit) {
+      return 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]';
+    }
     if (scId === 'sc-google') return 'bg-[#2B4C7E] text-[#EEF4FF]';
     if (scId === 'sc-calendar') return 'bg-[#4A5D23] text-[#F2F7E6]';
     return 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]';
@@ -279,8 +284,10 @@ export const BoardDock: React.FC = () => {
               <img
                 src={`./stickers/${kind}.svg`}
                 alt={t.stickers.names[kind]}
-                style={{ imageRendering: 'pixelated' }}
-                className="w-7 h-7 object-contain"
+                style={isCockpit ? undefined : { imageRendering: 'pixelated' }}
+                className={`w-7 h-7 object-contain ${
+                  isCockpit ? 'drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]' : ''
+                }`}
               />
               <span className="font-label text-[10px] text-[#E2E6EC]">
                 {t.stickers.names[kind]}
@@ -412,13 +419,13 @@ export const BoardDock: React.FC = () => {
         </div>
       )}
 
-      {/* Main Dock Bar matching ui/tampiln.html */}
+      {/* Main Dock Bar */}
       <div className="pixel-window bg-[#252A33] border-2 border-black px-2.5 py-2 flex items-center gap-2 overflow-x-auto pixel-scroll">
         <button
           type="button"
           onClick={() => addNote()}
           data-testid="dock-add-note"
-          className="pixel-bevel-btn bg-[#D9531E] text-[#121417] border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+          className="pixel-bevel-btn h-8 bg-[#D9531E] text-[#121417] border-2 border-black px-3 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
           <PixelPlusIcon className="w-3.5 h-3.5" />
           <span>{t.dock.addStickyNote}</span>
@@ -428,7 +435,7 @@ export const BoardDock: React.FC = () => {
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'widgets' ? null : 'widgets'))}
           data-testid="dock-manage-widgets"
-          className={`pixel-bevel-btn border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`pixel-bevel-btn h-8 border-2 border-black px-3 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             openMenu === 'widgets'
               ? 'bg-[#4A5D23] text-[#F2F7E6]'
               : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
@@ -443,7 +450,7 @@ export const BoardDock: React.FC = () => {
           onClick={() => setOpenMenu((m) => (m === 'pet' ? null : 'pet'))}
           data-testid="dock-pet-menu"
           title={t.pet.sectionTitle}
-          className={`pixel-bevel-btn border-2 border-black px-2.5 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+          className={`pixel-bevel-btn h-8 border-2 border-black px-2.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
             openMenu === 'pet'
               ? 'bg-[#4A5D23] text-[#F2F7E6]'
               : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
@@ -458,7 +465,7 @@ export const BoardDock: React.FC = () => {
           <span>{t.pet.dockLabel}</span>
         </button>
 
-        {/* Quick Shortcuts matching ui/tampiln.html */}
+        {/* Quick Shortcuts */}
         <div className="hidden xl:flex items-center gap-2">
           {settings.shortcuts.slice(0, 3).map((sc) => (
             <a
@@ -466,7 +473,7 @@ export const BoardDock: React.FC = () => {
               href={sc.url}
               target={sc.url.startsWith('http') ? '_blank' : undefined}
               rel="noopener noreferrer"
-              className={`pixel-bevel-btn border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${shortcutBtnClass(
+              className={`pixel-bevel-btn h-8 border-2 border-black px-3 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${shortcutBtnClass(
                 sc.id
               )}`}
             >
@@ -480,7 +487,7 @@ export const BoardDock: React.FC = () => {
           type="button"
           onClick={() => setOpenMenu((m) => (m === 'shortcuts' ? null : 'shortcuts'))}
           title={t.dock.shortcuts}
-          className="pixel-bevel-btn bg-[#2F3642] text-[#E2E6EC] border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
+          className="pixel-bevel-btn h-8 w-8 bg-[#2F3642] text-[#E2E6EC] border-2 border-black inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
         >
           <PixelGlobeIcon className="w-3.5 h-3.5" />
         </button>
@@ -490,7 +497,7 @@ export const BoardDock: React.FC = () => {
           type="button"
           onClick={() => updateSettings({ language: language === 'id' ? 'en' : 'id' })}
           title={t.settings.language}
-          className="pixel-bevel-btn bg-[#2F3642] text-[#E2E6EC] border-2 border-black px-2.5 py-1.5 font-label text-[10px] inline-flex items-center gap-1 shrink-0 hover:bg-[#3A4250]"
+          className="pixel-bevel-btn h-8 bg-[#2F3642] text-[#E2E6EC] border-2 border-black px-2.5 font-label text-[10px] inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
         >
           <span>{language.toUpperCase()}</span>
         </button>
@@ -502,7 +509,7 @@ export const BoardDock: React.FC = () => {
           data-testid="dock-lock-board"
           title={settings.boardLocked ? t.dock.unlockBoard : t.dock.lockBoard}
           aria-label={settings.boardLocked ? t.dock.unlockBoard : t.dock.lockBoard}
-          className={`pixel-bevel-btn border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0 ${
+          className={`pixel-bevel-btn h-8 w-8 border-2 border-black inline-flex items-center justify-center shrink-0 ${
             settings.boardLocked
               ? 'bg-[#E09F3E] text-[#121417]'
               : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
@@ -521,7 +528,7 @@ export const BoardDock: React.FC = () => {
           onClick={() => resetAllLayouts()}
           title={t.dock.resetLayout}
           aria-label={t.dock.resetLayout}
-          className="pixel-bevel-btn bg-[#2F3642] text-[#E2E6EC] border-2 border-black p-1.5 inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
+          className="pixel-bevel-btn h-8 w-8 bg-[#2F3642] text-[#E2E6EC] border-2 border-black inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
         >
           <PixelResetIcon className="w-3.5 h-3.5" />
         </button>
@@ -531,7 +538,7 @@ export const BoardDock: React.FC = () => {
           type="button"
           onClick={() => setSettingsOpen(true)}
           data-testid="dock-open-settings"
-          className="pixel-bevel-btn bg-[#E09F3E] text-[#121417] border-2 border-black px-3 py-1.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+          className="pixel-bevel-btn h-8 bg-[#E09F3E] text-[#121417] border-2 border-black px-3 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
           <PixelPaletteIcon className="w-3.5 h-3.5" />
           <span>{t.dock.customizeTheme}</span>

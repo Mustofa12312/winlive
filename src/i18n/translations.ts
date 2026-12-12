@@ -197,6 +197,7 @@ export interface TranslationDictionary {
     tabBackup: string;
     tabIntegrations: string;
     boardTheme: string;
+    boardThemeCockpit: string;
     uiStyle: string;
     uiStyles: Record<UiStyleId, { name: string; desc: string }>;
     fontPreset: string;
@@ -213,6 +214,7 @@ export interface TranslationDictionary {
     showSeconds: string;
     widgetOpacity: string;
     decorations: string;
+    decorationsCockpit: string;
     decorationStyle: {
       full: string;
       minimal: string;
@@ -220,6 +222,7 @@ export interface TranslationDictionary {
     };
     defaultNoteColor: string;
     snapToGrid: string;
+    snapToGridCockpit: string;
     boardLocked: string;
     language: string;
     widgetVisibility: string;
@@ -512,6 +515,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabBackup: 'Backup',
       tabIntegrations: 'Integrasi',
       boardTheme: 'Tema Latar Pixel Grid',
+      boardThemeCockpit: 'Tema Latar Cockpit Grid',
       uiStyle: 'Gaya Antarmuka HUD',
       uiStyles: {
         'sci-fi-cockpit': {
@@ -550,6 +554,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       showSeconds: 'Tampilkan Detik',
       widgetOpacity: 'Opasitas Panel HUD',
       decorations: 'Aksen Dither & Ikon Pixel',
+      decorationsCockpit: 'Garis Telemetry & Reticle HUD',
       decorationStyle: {
         full: 'Lengkap',
         minimal: 'Minimal',
@@ -557,6 +562,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       defaultNoteColor: 'Plate Default Catatan',
       snapToGrid: 'Snap ke Pixel Grid (16px)',
+      snapToGridCockpit: 'Snap ke Grid Taktis (16px)',
       boardLocked: 'Kunci Tata Letak HUD',
       language: 'Bahasa Antarmuka',
       widgetVisibility: 'Aktifkan / Sembunyikan Modul',
@@ -836,6 +842,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       tabBackup: 'Backup',
       tabIntegrations: 'Integrations',
       boardTheme: 'Pixel Grid Theme',
+      boardThemeCockpit: 'Cockpit Grid Theme',
       uiStyle: 'HUD Visual Style',
       uiStyles: {
         'sci-fi-cockpit': {
@@ -874,6 +881,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       showSeconds: 'Show seconds',
       widgetOpacity: 'HUD Panel Opacity',
       decorations: 'Dither Strips & Pixel Icons',
+      decorationsCockpit: 'Telemetry Bars & HUD Reticles',
       decorationStyle: {
         full: 'Full',
         minimal: 'Minimal',
@@ -881,6 +889,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       },
       defaultNoteColor: 'Default Note Plate',
       snapToGrid: 'Snap to Pixel Grid (16px)',
+      snapToGridCockpit: 'Snap to Tactical Grid (16px)',
       boardLocked: 'Lock HUD Layout',
       language: 'Interface Language',
       widgetVisibility: 'Show / Hide Modules',

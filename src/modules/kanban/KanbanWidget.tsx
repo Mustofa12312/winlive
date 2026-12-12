@@ -337,8 +337,7 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
               <DroppableColumn
                 key={col.id}
                 colId={col.id}
-                headerBg={col.headerBg}
-                headerText={col.headerText}
+                accentDot={col.accentDot}
                 title={t.kanban.columns[col.id]}
                 cards={kanbanCards.filter((c) => c.column === col.id)}
                 colIndex={index}

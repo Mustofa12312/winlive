@@ -30,12 +30,12 @@ const UI_STYLES: { id: UiStyleId; primary: string; secondary: string }[] = [
   { id: 'tactical-pixel', primary: '#D9531E', secondary: '#4A5D23' },
 ];
 
-const BOARD_THEMES: { id: BoardThemeId; swatch: string }[] = [
-  { id: 'tactical-charcoal', swatch: '#121417' },
-  { id: 'olive-bunker', swatch: '#2D3A14' },
-  { id: 'steel-command', swatch: '#2B4C7E' },
-  { id: 'amber-crt', swatch: '#822700' },
-  { id: 'stealth-obsidian', swatch: '#0A0C0E' },
+const BOARD_THEMES: { id: BoardThemeId; pixelSwatch: string; cockpitSwatch: string }[] = [
+  { id: 'tactical-charcoal', pixelSwatch: '#121417', cockpitSwatch: '#06B6D4' },
+  { id: 'olive-bunker', pixelSwatch: '#2D3A14', cockpitSwatch: '#10B981' },
+  { id: 'steel-command', pixelSwatch: '#2B4C7E', cockpitSwatch: '#38BDF8' },
+  { id: 'amber-crt', pixelSwatch: '#822700', cockpitSwatch: '#F59E0B' },
+  { id: 'stealth-obsidian', pixelSwatch: '#0A0C0E', cockpitSwatch: '#334155' },
 ];
 
 const FONT_PRESETS: { id: FontPresetId; sampleFont: string }[] = [
@@ -198,7 +198,7 @@ export const SettingsModal: React.FC = () => {
               className={`px-3 py-1.5 font-label text-[10px] border-2 ${
                 activeTab === tab.id
                   ? 'pixel-shadow-sm bg-[#D9531E] text-[#121417] border-black'
-                  : 'bg-[#252A33] text-[#9BA3B0] border-[#4E5766] hover:text-[#E2E6EC]'
+                  : 'bg-[#252A33] text-[#9BA3B0] border-black hover:text-[#E2E6EC]'
               }`}
             >
               {tab.label}
@@ -258,11 +258,17 @@ export const SettingsModal: React.FC = () => {
               {/* Board Themes */}
               <section>
                 <h3 className="font-label text-[11px] text-[#E09F3E] mb-2">
-                  {t.settings.boardTheme}
+                  {(settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+                    ? t.settings.boardThemeCockpit
+                    : t.settings.boardTheme}
                 </h3>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {BOARD_THEMES.map((theme) => {
                     const active = settings.boardTheme === theme.id;
+                    const swatchColor =
+                      (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+                        ? theme.cockpitSwatch
+                        : theme.pixelSwatch;
                     return (
                       <button
                         key={theme.id}
@@ -276,7 +282,7 @@ export const SettingsModal: React.FC = () => {
                       >
                         <span
                           className="w-6 h-6 border-2 border-black shrink-0"
-                          style={{ backgroundColor: theme.swatch }}
+                          style={{ backgroundColor: swatchColor }}
                         />
                         <span className="font-label text-[10px] text-[#E2E6EC] leading-tight">
                           {t.settings.themes[theme.id]}
@@ -418,7 +424,11 @@ export const SettingsModal: React.FC = () => {
                   onClick={() => updateSettings({ snapToGrid: !settings.snapToGrid })}
                   className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
                 >
-                  <span className="font-label text-[10px]">{t.settings.snapToGrid}</span>
+                  <span className="font-label text-[10px]">
+                    {(settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+                      ? t.settings.snapToGridCockpit
+                      : t.settings.snapToGrid}
+                  </span>
                   <span className="font-label text-[10px] text-[#E09F3E]">
                     {settings.snapToGrid ? 'ON' : 'OFF'}
                   </span>
@@ -481,7 +491,9 @@ export const SettingsModal: React.FC = () => {
 
                 <div className="p-3 border-2 border-black bg-[#1E2229]">
                   <span className="block font-label text-[10px] mb-2">
-                    {t.settings.decorations}
+                    {(settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit'
+                      ? t.settings.decorationsCockpit
+                      : t.settings.decorations}
                   </span>
                   <div className="grid grid-cols-3 gap-1.5">
                     {(['full', 'minimal', 'none'] as DecorationStyle[]).map((style) => (
