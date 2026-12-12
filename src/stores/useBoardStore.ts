@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type {
   BoardSticker,
   CalendarEvent,
+  GitHubTelemetrySnapshot,
   KanbanCard,
   KanbanColumnId,
   PetSettings,
@@ -68,18 +69,24 @@ interface BoardState {
   kanbanCards: KanbanCard[];
   whiteboard: WhiteboardState;
   weather: WeatherSnapshot | null;
+  githubTelemetry: GitHubTelemetrySnapshot | null;
+  companionConnected: boolean;
   activeReminderAlerts: ActiveReminderAlert[];
   dismissedAlertIds: string[];
   petFeedbackToken: { id: string; text: string } | null;
   selectedDate: string;
   settings: ThemeSettings;
   isSettingsOpen: boolean;
+  isCommandPaletteOpen: boolean;
 
   hydrate: (vw: number, vh: number) => Promise<void>;
   setViewport: (vw: number, vh: number) => void;
   setSettingsOpen: (open: boolean) => void;
+  setCommandPaletteOpen: (open: boolean) => void;
   setSelectedDate: (dateStr: string) => void;
   setWeather: (weather: WeatherSnapshot | null) => void;
+  setGitHubTelemetry: (snap: GitHubTelemetrySnapshot | null) => void;
+  setCompanionConnected: (connected: boolean) => void;
   pushReminderAlert: (alert: ActiveReminderAlert) => void;
   dismissReminderAlert: (eventId: string) => void;
 
@@ -118,6 +125,9 @@ interface BoardState {
 
   // Calendar Events
   addEvent: (input: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>) => CalendarEvent;
+  importCalendarEvents: (
+    inputs: Omit<CalendarEvent, 'id' | 'createdAt' | 'updatedAt'>[]
+  ) => number;
   updateEvent: (id: string, patch: Partial<CalendarEvent>) => void;
   deleteEvent: (id: string) => void;
 
@@ -170,12 +180,15 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   kanbanCards: [],
   whiteboard: createSampleWhiteboard('id'),
   weather: null,
+  githubTelemetry: null,
+  companionConnected: false,
   activeReminderAlerts: [],
   dismissedAlertIds: [],
   petFeedbackToken: null,
   selectedDate: getTodayISO(),
   settings: DEFAULT_THEME_SETTINGS,
   isSettingsOpen: false,
+  isCommandPaletteOpen: false,
 
   hydrate: async (vw, vh) => {
     const data = await initializeDatabase(vw, vh);
@@ -208,9 +221,15 @@ export const useBoardStore = create<BoardState>((set, get) => ({
 
   setSettingsOpen: (open) => set({ isSettingsOpen: open }),
 
+  setCommandPaletteOpen: (open) => set({ isCommandPaletteOpen: open }),
+
   setSelectedDate: (dateStr) => set({ selectedDate: dateStr }),
 
   setWeather: (weather) => set({ weather }),
+
+  setGitHubTelemetry: (githubTelemetry) => set({ githubTelemetry }),
+
+  setCompanionConnected: (companionConnected) => set({ companionConnected }),
 
   pushReminderAlert: (alert) => {
     set((state) => {
@@ -677,6 +696,31 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     set((state) => ({ events: [...state.events, event] }));
     void db.events.put(event);
     return event;
+  },
+
+  importCalendarEvents: (inputs) => {
+    const now = new Date().toISOString();
+    const existing = get().events;
+    const seen = new Set(
+      existing.map((e) => `${e.date}::${e.startTime ?? ''}::${e.title.toLowerCase()}`)
+    );
+    const created: CalendarEvent[] = [];
+    for (const input of inputs) {
+      const key = `${input.date}::${input.startTime ?? ''}::${input.title.toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      created.push({
+        ...input,
+        id: createId('evt'),
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    if (created.length > 0) {
+      set((state) => ({ events: [...state.events, ...created] }));
+      void db.events.bulkPut(created);
+    }
+    return created.length;
   },
 
   updateEvent: (id, patch) => {

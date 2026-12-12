@@ -69,6 +69,8 @@ export interface TranslationDictionary {
     autoSaved: string;
     totalNotes: string;
     searchNotes: string;
+    toggleChecklistView: string;
+    toggleEditView: string;
     tapeNames: Record<TapeStyle, string>;
     colorNames: Record<StickyNoteColor, string>;
   };
@@ -130,6 +132,12 @@ export interface TranslationDictionary {
     nothingDue: string;
     overdue: string;
     dueToday: string;
+    focusTimer: string;
+    focusStart: string;
+    focusPause: string;
+    focusReset: string;
+    focusBreak: string;
+    focusSessionDoneXp: string;
   };
   kanban: {
     addCard: string;
@@ -173,6 +181,25 @@ export interface TranslationDictionary {
     companionStatus: string;
     companionDisconnected: string;
     companionConnected: string;
+    githubTelemetry: string;
+    githubNotSet: string;
+    checkNow: string;
+  };
+  commandPalette: {
+    title: string;
+    placeholder: string;
+    empty: string;
+    quickActions: string;
+    actionNewNote: string;
+    actionToggleStyle: string;
+    actionToggleLock: string;
+    actionOpenSettings: string;
+    actionOpenKanban: string;
+    notesGroup: string;
+    todosGroup: string;
+    eventsGroup: string;
+    shortcutsGroup: string;
+    hintShortcut: string;
   };
   dock: {
     addStickyNote: string;
@@ -188,6 +215,7 @@ export interface TranslationDictionary {
     unlockBoard: string;
     cleanMode: string;
     exitCleanMode: string;
+    commandPalette: string;
   };
   settings: {
     title: string;
@@ -206,6 +234,12 @@ export interface TranslationDictionary {
     bgNone: string;
     bgScanlines: string;
     bgRadar: string;
+    customWallpaper: string;
+    uploadWallpaper: string;
+    clearWallpaper: string;
+    wallpaperHint: string;
+    lowPowerMode: string;
+    lowPowerHint: string;
     themes: Record<BoardThemeId, string>;
     userName: string;
     weatherCity: string;
@@ -228,8 +262,13 @@ export interface TranslationDictionary {
     widgetVisibility: string;
     resetAllLayout: string;
     resetSampleData: string;
+    confirmResetSample: string;
+    confirmYes: string;
+    confirmCancel: string;
     exportBackup: string;
     importBackup: string;
+    importIcs: string;
+    icsImportedCount: string;
     backupSuccess: string;
     backupError: string;
     googleClientId: string;
@@ -237,6 +276,10 @@ export interface TranslationDictionary {
     companionUrl: string;
     integrationSecurityNote: string;
     connectDemo: string;
+    syncNow: string;
+    syncSuccess: string;
+    syncFailed: string;
+    launchGoogleOAuth: string;
     disconnect: string;
     close: string;
   };
@@ -341,6 +384,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       autoSaved: 'SAVED',
       totalNotes: 'Total Catatan',
       searchNotes: 'Cari catatan...',
+      toggleChecklistView: 'Mode checklist & tautan',
+      toggleEditView: 'Edit teks catatan',
       tapeNames: {
         'dither-orange': 'Dither Orange',
         'dither-blue': 'Dither Steel',
@@ -441,6 +486,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       nothingDue: 'Semua aman! Tidak ada tenggat mendesak.',
       overdue: 'TERLEWAT',
       dueToday: 'Hari ini',
+      focusTimer: 'TIMER FOKUS',
+      focusStart: 'Mulai',
+      focusPause: 'Jeda',
+      focusReset: 'Reset',
+      focusBreak: 'Istirahat 5m',
+      focusSessionDoneXp: 'Sesi Fokus tuntas! +35 XP',
     },
     kanban: {
       addCard: '+ Kartu',
@@ -491,6 +542,25 @@ export const translations: Record<Language, TranslationDictionary> = {
       companionStatus: 'Companion Bridge',
       companionDisconnected: 'Browser API Mode',
       companionConnected: 'Terhubung',
+      githubTelemetry: 'GitHub Telemetri',
+      githubNotSet: 'Set username di Integrasi',
+      checkNow: 'Cek',
+    },
+    commandPalette: {
+      title: 'COMMAND PALETTE',
+      placeholder: 'Ketik perintah atau cari catatan, tugas, jadwal, pintasan...',
+      empty: 'Tidak ada hasil yang cocok.',
+      quickActions: 'Aksi Cepat',
+      actionNewNote: '+ Buat Catatan Tempel Baru',
+      actionToggleStyle: 'Ganti Mode Cockpit / Pixel',
+      actionToggleLock: 'Kunci / Buka Kunci HUD',
+      actionOpenSettings: 'Buka Pengaturan HUD',
+      actionOpenKanban: 'Buka / Tutup Papan Kanban',
+      notesGroup: 'Catatan',
+      todosGroup: 'Tugas',
+      eventsGroup: 'Jadwal',
+      shortcutsGroup: 'Pintasan',
+      hintShortcut: 'Ctrl+K untuk buka cepat · Esc untuk tutup',
     },
     dock: {
       addStickyNote: 'Catatan Baru',
@@ -506,6 +576,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       unlockBoard: 'Buka Kunci',
       cleanMode: 'Mode Bersih',
       exitCleanMode: 'Tampilkan Dock',
+      commandPalette: 'Cari / Perintah (Ctrl+K)',
     },
     settings: {
       title: 'Konfigurasi Tactical HUD',
@@ -546,6 +617,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       bgNone: 'Grid Standar',
       bgScanlines: 'CRT Scanlines',
       bgRadar: 'Radar Crosshair',
+      customWallpaper: 'Wallpaper Gambar Latar (Lokal)',
+      uploadWallpaper: 'Pilih Gambar Wallpaper',
+      clearWallpaper: 'Hapus Gambar',
+      wallpaperHint: 'Disimpan lokal di perangkat & otomatis diredupkan agar panel HUD tetap terbaca.',
+      lowPowerMode: 'Mode Hemat GPU (Matikan Blur & Animasi)',
+      lowPowerHint: 'Disarankan untuk laptop/PC spesifikasi ringan.',
       themes: THEME_NAMES_ID,
       userName: 'Nama Komandan / Sapaan',
       weatherCity: 'Kota Cuaca (Open-Meteo)',
@@ -568,8 +645,13 @@ export const translations: Record<Language, TranslationDictionary> = {
       widgetVisibility: 'Aktifkan / Sembunyikan Modul',
       resetAllLayout: 'Reset Posisi Semua Modul',
       resetSampleData: 'Muat Ulang Data Contoh',
+      confirmResetSample: 'Yakin ingin mengganti data saat ini dengan contoh awal?',
+      confirmYes: 'Ya, Reset Data',
+      confirmCancel: 'Batal',
       exportBackup: 'Ekspor Backup JSON',
       importBackup: 'Impor Backup JSON',
+      importIcs: 'Impor Kalender (.ics)',
+      icsImportedCount: '{n} jadwal dari file .ics ditambahkan!',
       backupSuccess: 'Data cadangan berhasil dipulihkan!',
       backupError: 'File JSON tidak valid.',
       googleClientId: 'Google OAuth Client ID (PKCE)',
@@ -578,6 +660,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       integrationSecurityNote:
         'Keamanan: Frontend tidak menyimpan client secret atau password. Flow OAuth lengkap dan eksekusi native diproses via PKCE atau companion lokal.',
       connectDemo: 'Simpan Konfigurasi',
+      syncNow: 'Uji Koneksi & Sinkronkan',
+      syncSuccess: 'Sinkronisasi berhasil diperbarui!',
+      syncFailed: 'Server lokal/API belum merespons (offline atau CORS).',
+      launchGoogleOAuth: 'Buka OAuth Google (PKCE)',
       disconnect: 'Putuskan',
       close: 'Tutup',
     },
@@ -668,6 +754,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       autoSaved: 'SAVED',
       totalNotes: 'Total Notes',
       searchNotes: 'Search notes...',
+      toggleChecklistView: 'Checklist & links view',
+      toggleEditView: 'Edit note text',
       tapeNames: {
         'dither-orange': 'Dither Orange',
         'dither-blue': 'Dither Steel',
@@ -768,6 +856,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       nothingDue: 'All clear! No urgent deadlines.',
       overdue: 'OVERDUE',
       dueToday: 'Today',
+      focusTimer: 'FOCUS TIMER',
+      focusStart: 'Start',
+      focusPause: 'Pause',
+      focusReset: 'Reset',
+      focusBreak: 'Break 5m',
+      focusSessionDoneXp: 'Focus session complete! +35 XP',
     },
     kanban: {
       addCard: '+ Card',
@@ -818,6 +912,25 @@ export const translations: Record<Language, TranslationDictionary> = {
       companionStatus: 'Companion Bridge',
       companionDisconnected: 'Browser API Mode',
       companionConnected: 'Connected',
+      githubTelemetry: 'GitHub Telemetry',
+      githubNotSet: 'Set username in Integrations',
+      checkNow: 'Ping',
+    },
+    commandPalette: {
+      title: 'COMMAND PALETTE',
+      placeholder: 'Type command or search notes, tasks, events, shortcuts...',
+      empty: 'No matching items found.',
+      quickActions: 'Quick Commands',
+      actionNewNote: '+ Create New Sticky Note',
+      actionToggleStyle: 'Switch Cockpit / Pixel UI',
+      actionToggleLock: 'Lock / Unlock HUD Layout',
+      actionOpenSettings: 'Open HUD Settings',
+      actionOpenKanban: 'Toggle Kanban Board',
+      notesGroup: 'Notes',
+      todosGroup: 'Tasks',
+      eventsGroup: 'Events',
+      shortcutsGroup: 'Shortcuts',
+      hintShortcut: 'Ctrl+K to toggle · Esc to close',
     },
     dock: {
       addStickyNote: 'New Note',
@@ -833,6 +946,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       unlockBoard: 'Unlock HUD',
       cleanMode: 'Clean View',
       exitCleanMode: 'Show Dock',
+      commandPalette: 'Search / Command (Ctrl+K)',
     },
     settings: {
       title: 'Tactical HUD Settings',
@@ -873,6 +987,12 @@ export const translations: Record<Language, TranslationDictionary> = {
       bgNone: 'Standard Grid',
       bgScanlines: 'CRT Scanlines',
       bgRadar: 'Radar Crosshair',
+      customWallpaper: 'Custom Background Image (Local)',
+      uploadWallpaper: 'Choose Wallpaper Image',
+      clearWallpaper: 'Clear Image',
+      wallpaperHint: 'Stored locally on device and automatically dimmed so HUD glass remains legible.',
+      lowPowerMode: 'Low-GPU Mode (Disable Blur & Animations)',
+      lowPowerHint: 'Recommended for lightweight laptops or battery saving.',
       themes: THEME_NAMES_EN,
       userName: 'Commander / Greeting Name',
       weatherCity: 'Weather City (Open-Meteo)',
@@ -895,8 +1015,13 @@ export const translations: Record<Language, TranslationDictionary> = {
       widgetVisibility: 'Show / Hide Modules',
       resetAllLayout: 'Reset All Module Positions',
       resetSampleData: 'Restore Sample Data',
+      confirmResetSample: 'Overwrite current local board data with factory samples?',
+      confirmYes: 'Yes, Reset Data',
+      confirmCancel: 'Cancel',
       exportBackup: 'Export JSON Backup',
       importBackup: 'Import JSON Backup',
+      importIcs: 'Import Calendar (.ics)',
+      icsImportedCount: 'Imported {n} events from .ics file!',
       backupSuccess: 'Backup restored successfully!',
       backupError: 'Invalid JSON backup file.',
       googleClientId: 'Google OAuth Client ID (PKCE)',
@@ -905,6 +1030,10 @@ export const translations: Record<Language, TranslationDictionary> = {
       integrationSecurityNote:
         'Security: Frontend never stores client secrets or passwords. Full OAuth flows and native execution run via PKCE or a separate local companion service.',
       connectDemo: 'Save Configuration',
+      syncNow: 'Test Connection & Sync',
+      syncSuccess: 'Sync completed!',
+      syncFailed: 'API/Companion unreachable (offline or CORS).',
+      launchGoogleOAuth: 'Open Google OAuth (PKCE)',
       disconnect: 'Disconnect',
       close: 'Close',
     },

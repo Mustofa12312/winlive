@@ -31,6 +31,8 @@ export const DEFAULT_THEME_SETTINGS: ThemeSettings = {
   boardLocked: false,
   cleanWallpaperMode: false,
   customBackgroundId: 'none',
+  customWallpaperDataUrl: undefined,
+  lowPowerMode: false,
   weatherCity: 'Jakarta',
   weatherEnabled: true,
   shortcuts: [
@@ -744,6 +746,7 @@ export async function initializeDatabase(
     ...DEFAULT_THEME_SETTINGS,
     ...existingSettings,
     uiStyle: existingSettings.uiStyle ?? 'sci-fi-cockpit',
+    lowPowerMode: existingSettings.lowPowerMode ?? false,
     darkMode: true,
     integrations: {
       ...DEFAULT_THEME_SETTINGS.integrations,

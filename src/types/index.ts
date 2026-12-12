@@ -208,6 +208,14 @@ export interface WeatherSnapshot {
   updatedAt: string;
 }
 
+export interface GitHubTelemetrySnapshot {
+  username: string;
+  publicRepos: number;
+  followers: number;
+  latestEventSummary: string;
+  fetchedAt: string;
+}
+
 export interface IntegrationConfig {
   googleClientId: string;
   googleConnected: boolean;
@@ -234,6 +242,8 @@ export interface ThemeSettings {
   boardLocked: boolean;
   cleanWallpaperMode: boolean;
   customBackgroundId?: string;
+  customWallpaperDataUrl?: string;
+  lowPowerMode: boolean;
   weatherCity: string;
   weatherEnabled: boolean;
   shortcuts: QuickShortcut[];
