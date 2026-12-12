@@ -11,7 +11,9 @@ import {
   PixelGridIcon,
   PixelGripIcon,
   PixelPaletteIcon,
+  PixelPencilIcon,
   PixelPinIcon,
+  PixelTaskListIcon,
   PixelTrashIcon,
 } from '@/components/ui/PixelIcons';
 
@@ -41,6 +43,7 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
 
   const [showColorMenu, setShowColorMenu] = useState(false);
   const [showTapeMenu, setShowTapeMenu] = useState(false);
+  const [checklistMode, setChecklistMode] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
   const [resizeDraft, setResizeDraft] = useState<{ width: number; height: number } | null>(
     null
@@ -107,6 +110,40 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
 
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+  };
+
+  const toggleChecklistLine = (lineIdx: number) => {
+    const lines = note.content.split('\n');
+    const line = lines[lineIdx];
+    if (line === undefined) return;
+    if (/^\s*-\s*\[\s\]\s*/.test(line)) {
+      lines[lineIdx] = line.replace(/^(\s*-\s*)\[\s\]/, '$1[x]');
+    } else if (/^\s*-\s*\[[xX]\]\s*/.test(line)) {
+      lines[lineIdx] = line.replace(/^(\s*-\s*)\[[xX]\]/, '$1[ ]');
+    } else {
+      return;
+    }
+    handleFieldChange({ content: lines.join('\n') });
+  };
+
+  const renderLineWithLinks = (text: string) => {
+    const parts = text.split(/(https?:\/\/[^\s]+)/g);
+    return parts.map((part, idx) =>
+      /^https?:\/\//.test(part) ? (
+        <a
+          key={idx}
+          href={part}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="underline text-[#22D3EE] hover:text-[#E09F3E] break-all"
+        >
+          {part}
+        </a>
+      ) : (
+        <React.Fragment key={idx}>{part}</React.Fragment>
+      )
+    );
   };
 
   const showStrip =
@@ -229,6 +266,28 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
 
           {!settings.cleanWallpaperMode && (
             <div className="flex items-center gap-1 relative shrink-0">
+              <button
+                type="button"
+                data-testid={`toggle-checklist-${note.id}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setChecklistMode((v) => !v);
+                }}
+                title={checklistMode ? t.notes.toggleEditView : t.notes.toggleChecklistView}
+                aria-label={checklistMode ? t.notes.toggleEditView : t.notes.toggleChecklistView}
+                className={`p-0.5 ${
+                  checklistMode
+                    ? 'text-[#22D3EE] opacity-100'
+                    : 'text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]'
+                }`}
+              >
+                {checklistMode ? (
+                  <PixelPencilIcon className="w-3.5 h-3.5" />
+                ) : (
+                  <PixelTaskListIcon className="w-3.5 h-3.5" />
+                )}
+              </button>
+
               <button
                 type="button"
                 onClick={(e) => {
@@ -361,14 +420,60 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
           className="w-full bg-transparent font-headline text-[15px] leading-snug placeholder:text-[#9BA3B0]/50 outline-none border-b border-transparent focus:border-[#4E5766] pb-1"
         />
 
-        {/* Editable Terminal Body */}
-        <textarea
-          value={note.content}
-          onChange={(e) => handleFieldChange({ content: e.target.value })}
-          placeholder={t.notes.contentPlaceholder}
-          aria-label={t.notes.contentPlaceholder}
-          className="flex-1 w-full bg-transparent resize-none font-body text-[13.5px] leading-relaxed placeholder:text-[#9BA3B0]/50 outline-none pixel-scroll"
-        />
+        {/* Editable Terminal Body OR Interactive Checklist/Links View */}
+        {checklistMode ? (
+          <div className="flex-1 w-full overflow-y-auto pixel-scroll space-y-1 font-body text-[13.5px] leading-relaxed">
+            {note.content.trim().length === 0 ? (
+              <p
+                onClick={() => setChecklistMode(false)}
+                className="text-[#9BA3B0]/60 cursor-text"
+              >
+                {t.notes.contentPlaceholder}
+              </p>
+            ) : (
+              note.content.split('\n').map((line, idx) => {
+                const unchecked = /^\s*-\s*\[\s\]\s*(.*)$/.exec(line);
+                const checked = /^\s*-\s*\[[xX]\]\s*(.*)$/.exec(line);
+                if (unchecked || checked) {
+                  const isChecked = Boolean(checked);
+                  const label = (checked ? checked[1] : unchecked?.[1]) ?? '';
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => toggleChecklistLine(idx)}
+                      className="w-full text-left flex items-start gap-2 py-0.5 hover:opacity-90"
+                    >
+                      <span
+                        className={`mt-1 w-3.5 h-3.5 shrink-0 border border-black flex items-center justify-center ${
+                          isChecked ? 'bg-[#4A5D23] text-[#F2F7E6]' : 'bg-[#121417]'
+                        }`}
+                      >
+                        {isChecked && <PixelCheckIcon className="w-2.5 h-2.5" />}
+                      </span>
+                      <span className={isChecked ? 'line-through text-[#9BA3B0]' : ''}>
+                        {renderLineWithLinks(label)}
+                      </span>
+                    </button>
+                  );
+                }
+                return (
+                  <p key={idx} className="whitespace-pre-wrap break-words">
+                    {renderLineWithLinks(line || '\u00A0')}
+                  </p>
+                );
+              })
+            )}
+          </div>
+        ) : (
+          <textarea
+            value={note.content}
+            onChange={(e) => handleFieldChange({ content: e.target.value })}
+            placeholder={t.notes.contentPlaceholder}
+            aria-label={t.notes.contentPlaceholder}
+            className="flex-1 w-full bg-transparent resize-none font-body text-[13.5px] leading-relaxed placeholder:text-[#9BA3B0]/50 outline-none pixel-scroll"
+          />
+        )}
       </div>
 
       {/* Pixel Resize Corner */}

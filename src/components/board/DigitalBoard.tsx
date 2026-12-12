@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   DndContext,
   PointerSensor,
@@ -23,6 +23,7 @@ import { PixelPlusIcon, PixelTargetIcon } from '@/components/ui/PixelIcons';
 import { BoardDecorations } from './BoardDecorations';
 import { BoardDock } from './BoardDock';
 import { BoardStickerItem } from './BoardStickerItem';
+import { CommandPalette } from './CommandPalette';
 import { ReminderToastLayer } from './ReminderToastLayer';
 import { TacticalPet } from '@/modules/pet/TacticalPet';
 
@@ -37,6 +38,18 @@ export const DigitalBoard: React.FC = () => {
   const moveSticker = useBoardStore((s) => s.moveSticker);
   const updatePet = useBoardStore((s) => s.updatePet);
   const addNote = useBoardStore((s) => s.addNote);
+  const setCommandPaletteOpen = useBoardStore((s) => s.setCommandPaletteOpen);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen(!useBoardStore.getState().isCommandPaletteOpen);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [setCommandPaletteOpen]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -102,13 +115,14 @@ export const DigitalBoard: React.FC = () => {
 
   const uiStyleClass =
     settings.uiStyle === 'tactical-pixel' ? 'ui-style-pixel' : 'ui-style-cockpit';
+  const lowPowerClass = settings.lowPowerMode ? 'ui-low-gpu' : '';
   const themeClass = `board-theme-${settings.boardTheme}`;
   const fontClass = `font-preset-${settings.fontPreset ?? 'tactical-cyber'}`;
 
   return (
     <main
       data-testid="digital-board-root"
-      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${uiStyleClass} ${themeClass} ${fontClass}`}
+      className={`relative w-screen h-screen overflow-hidden text-[#E2E6EC] ${uiStyleClass} ${lowPowerClass} ${themeClass} ${fontClass}`}
     >
       <BoardDecorations />
       <ReminderToastLayer />
@@ -152,6 +166,7 @@ export const DigitalBoard: React.FC = () => {
 
       <BoardDock />
       <SettingsModal />
+      <CommandPalette />
     </main>
   );
 };
