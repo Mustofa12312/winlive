@@ -168,6 +168,32 @@ export async function fetchCompanionMetrics(
   }
 }
 
+export type CompanionAppId = 'explorer' | 'terminal' | 'vscode' | 'notepad' | 'calc';
+
+export async function launchCompanionApp(
+  companionUrl: string,
+  app: CompanionAppId
+): Promise<boolean> {
+  const base = companionUrl.trim().replace(/\/$/, '');
+  if (!base) return false;
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 2000);
+  try {
+    const res = await fetch(`${base}/launch`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ app }),
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 function parseIcsDateTime(rawValue: string): { date: string; time?: string } | null {
   const clean = rawValue.trim().replace(/Z$/i, '');
   const match = clean.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);

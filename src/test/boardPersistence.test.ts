@@ -236,6 +236,7 @@ describe('Board Store & IndexedDB Persistence', () => {
     applyLivelyProperty('userName', 'Mustofa');
     applyLivelyProperty('weatherCity', 'Bandung');
     applyLivelyProperty('boardLocked', true);
+    applyLivelyProperty('lowPowerMode', true);
     applyLivelyProperty('language', 1);
 
     const settings = useBoardStore.getState().settings;
@@ -247,6 +248,7 @@ describe('Board Store & IndexedDB Persistence', () => {
     expect(settings.userName).toBe('Mustofa');
     expect(settings.weatherCity).toBe('Bandung');
     expect(settings.boardLocked).toBe(true);
+    expect(settings.lowPowerMode).toBe(true);
     expect(settings.language).toBe('en');
 
     // Verify pet XP & level up progression

@@ -142,7 +142,13 @@ export const CommandPalette: React.FC = () => {
         label: sc.label,
         meta: sc.url,
         icon: <PixelGlobeIcon className="w-3.5 h-3.5 text-[#9BA3B0]" />,
-        run: () => window.open(sc.url, '_blank', 'noopener,noreferrer'),
+        run: () => {
+          if (/^https?:/i.test(sc.url)) {
+            window.open(sc.url, '_blank', 'noopener,noreferrer');
+          } else {
+            window.location.assign(sc.url);
+          }
+        },
       });
     }
 

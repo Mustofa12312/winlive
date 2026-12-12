@@ -719,13 +719,13 @@ export const SettingsModal: React.FC = () => {
                 <h3 className="font-label text-[10px] text-[#9BA3B0] mb-2">
                   {t.settings.defaultNoteColor}
                 </h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {NOTE_COLOR_KEYS.map((colorKey: StickyNoteColor) => (
                     <button
                       key={colorKey}
                       type="button"
                       onClick={() => updateSettings({ defaultNoteColor: colorKey })}
-                      className={`inline-flex items-center gap-2 px-2.5 py-1.5 border-2 font-label text-[10px] ${
+                      className={`inline-flex items-center gap-2 px-2.5 py-2 border-2 font-label text-[10px] ${
                         settings.defaultNoteColor === colorKey
                           ? 'border-[#D9531E] bg-[#1E2229]'
                           : 'border-black bg-[#181B20]'

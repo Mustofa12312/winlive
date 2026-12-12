@@ -1,7 +1,7 @@
 import type { BoardThemeId, FontPresetId, Language, PetType, UiStyleId } from '@/types';
+import { useBoardStore } from '@/stores/useBoardStore';
 
 const UI_STYLE_ORDER: UiStyleId[] = ['sci-fi-cockpit', 'tactical-pixel'];
-import { useBoardStore } from '@/stores/useBoardStore';
 
 const BOARD_THEME_ORDER: BoardThemeId[] = [
   'tactical-charcoal',
@@ -96,6 +96,10 @@ export function applyLivelyProperty(name: string, val: unknown): void {
     }
     case 'boardLocked': {
       store.updateSettings({ boardLocked: Boolean(val) });
+      break;
+    }
+    case 'lowPowerMode': {
+      store.updateSettings({ lowPowerMode: Boolean(val) });
       break;
     }
     case 'widgetOpacity': {

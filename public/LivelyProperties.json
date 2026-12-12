@@ -71,6 +71,11 @@
     "value": false,
     "text": "Kunci Tata Letak HUD / Lock HUD Layout"
   },
+  "lowPowerMode": {
+    "type": "checkbox",
+    "value": false,
+    "text": "Mode Hemat GPU / Low-GPU Mode"
+  },
   "widgetOpacity": {
     "type": "slider",
     "min": 75,

@@ -3,6 +3,10 @@ import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { createId } from '@/utils/id';
+import {
+  launchCompanionApp,
+  type CompanionAppId,
+} from '@/services/sync/integrationService';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
 import {
   PixelCalendarIcon,
@@ -21,6 +25,14 @@ const PROTOCOL_PRESETS = [
   { label: 'Win Settings', url: 'ms-settings:', icon: 'settings', color: 'cream' as const },
   { label: 'Gmail', url: 'https://mail.google.com', icon: 'globe', color: 'pink' as const },
   { label: 'G-Drive', url: 'https://drive.google.com', icon: 'globe', color: 'green' as const },
+];
+
+const COMPANION_APPS: { id: CompanionAppId; label: string }[] = [
+  { id: 'explorer', label: 'Explorer' },
+  { id: 'terminal', label: 'Terminal' },
+  { id: 'vscode', label: 'VS Code' },
+  { id: 'notepad', label: 'Notepad' },
+  { id: 'calc', label: 'Calc' },
 ];
 
 function renderIcon(name: string) {
@@ -44,9 +56,24 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
   const { t } = useTranslation();
   const settings = useBoardStore((s) => s.settings);
   const updateSettings = useBoardStore((s) => s.updateSettings);
+  const language = useBoardStore((s) => s.settings.language);
 
   const [label, setLabel] = useState('');
   const [url, setUrl] = useState('');
+  const [companionMsg, setCompanionMsg] = useState<string | null>(null);
+
+  const handleLaunchCompanion = async (app: CompanionAppId, appLabel: string) => {
+    const ok = await launchCompanionApp(settings.integrations.companionUrl, app);
+    setCompanionMsg(
+      ok
+        ? language === 'id'
+          ? `Meluncurkan ${appLabel}...`
+          : `Launched ${appLabel}`
+        : language === 'id'
+          ? 'Companion belum aktif (jalankan node companion/hud-companion.mjs)'
+          : 'Companion offline (start node companion/hud-companion.mjs)'
+    );
+  };
 
   const addShortcut = (
     customLabel: string,
@@ -165,6 +192,27 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
             <PixelPlusIcon className="w-3.5 h-3.5" />
           </button>
         </form>
+
+        <div>
+          <p className="font-label text-[9px] text-[#9BA3B0] uppercase mb-1">
+            Windows Companion Apps
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {COMPANION_APPS.map((app) => (
+              <button
+                key={app.id}
+                type="button"
+                onClick={() => void handleLaunchCompanion(app.id, app.label)}
+                className="pixel-bevel-btn px-2 py-1 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[9px]"
+              >
+                {app.label}
+              </button>
+            ))}
+          </div>
+          {companionMsg && (
+            <p className="font-body text-[11px] text-[#E09F3E] mt-1">{companionMsg}</p>
+          )}
+        </div>
 
         <div className="p-2.5 bg-[#1E2229] border-2 border-black font-body text-[12px] text-[#9BA3B0] leading-snug">
           {t.launcher.companionNote}
