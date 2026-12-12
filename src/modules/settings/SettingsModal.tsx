@@ -159,7 +159,7 @@ export const SettingsModal: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 bg-[#2F3642] border-b-2 border-black">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-[#D9531E] border-2 border-black flex items-center justify-center">
+            <div className="w-8 h-8 bg-[#E09F3E] border-2 border-black flex items-center justify-center">
               <PixelPaletteIcon className="w-4 h-4 text-[#121417]" />
             </div>
             <div>

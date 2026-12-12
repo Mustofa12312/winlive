@@ -117,7 +117,7 @@ const SortableTaskRow: React.FC<SortableTaskRowProps> = ({
 
       <div className="min-w-0 flex-1 space-y-1">
         <p
-          className={`font-body text-[13.5px] leading-snug break-words ${
+          className={`font-body text-[13px] leading-snug break-words ${
             isDone ? 'line-through text-[#9BA3B0]' : 'text-[#E2E6EC]'
           }`}
         >
