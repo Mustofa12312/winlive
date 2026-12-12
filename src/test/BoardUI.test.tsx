@@ -136,10 +136,11 @@ describe('Tactical Pixel HUD UI Integration', () => {
     expect(useBoardStore.getState().settings.uiStyle).toBe('sci-fi-cockpit');
     expect(screen.getByTestId('digital-board-root').className).toContain('ui-style-cockpit');
 
-    // Toggle Low-GPU mode inside Settings Appearance tab
+    // Toggle Low-GPU mode inside Settings Appearance tab and verify desktop notifications control
     await user.click(screen.getByTestId('toggle-low-power'));
     expect(useBoardStore.getState().settings.lowPowerMode).toBe(true);
     expect(screen.getByTestId('digital-board-root').className).toContain('ui-low-gpu');
+    expect(screen.getByTestId('request-desktop-notif-btn')).toBeInTheDocument();
 
     // Verify Backup Reset confirmation guard requires two steps
     await user.click(screen.getByRole('button', { name: 'Backup' }));
@@ -152,11 +153,18 @@ describe('Tactical Pixel HUD UI Integration', () => {
     await user.click(screen.getByRole('button', { name: '50m' }));
     expect(screen.getByTestId('focus-timer-display').textContent).toBe('50:00');
 
-    // Verify Interactive Checklist toggle on StickyNoteCard
+    // Verify Quick Checklist insert (+[ ]) & Interactive Checklist toggle on StickyNoteCard
     const latestNote = useBoardStore.getState().notes[useBoardStore.getState().notes.length - 1];
     act(() => {
       useBoardStore.getState().updateNote(latestNote.id, { content: '- [ ] Check telemetry' });
     });
+    const insertChecklistButtons = screen.getAllByRole('button', {
+      name: 'Insert checklist item (- [ ])',
+    });
+    await user.click(insertChecklistButtons[insertChecklistButtons.length - 1]);
+    expect(
+      useBoardStore.getState().notes.find((n) => n.id === latestNote.id)?.content
+    ).toBe('- [ ] Check telemetry\n- [ ] ');
     await user.click(screen.getByTestId(`toggle-checklist-${latestNote.id}`));
     await user.click(screen.getByRole('button', { name: 'Check telemetry' }));
     expect(

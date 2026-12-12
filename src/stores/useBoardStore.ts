@@ -424,7 +424,7 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   },
 
   resetAllLayouts: () => {
-    const { viewport, widgets } = get();
+    const { viewport, widgets, settings } = get();
     const defaults = computeDefaultWidgets(viewport.width, viewport.height);
     const merged = defaults.map((def) => {
       const existing = widgets.find((w) => w.id === def.id);
@@ -432,8 +432,20 @@ export const useBoardStore = create<BoardState>((set, get) => ({
         ? { ...def, visible: existing.visible, config: existing.config }
         : def;
     });
+    const resetPet: PetSettings = {
+      ...settings.pet,
+      x: 640,
+      y: 0,
+    };
+    const nextSettings: ThemeSettings = {
+      ...settings,
+      pet: resetPet,
+      id: 'default',
+    };
     void db.widgets.bulkPut(merged);
-    set({ widgets: merged });
+    void db.settings.put(nextSettings);
+    cacheThemeToLocalStorage(nextSettings);
+    set({ widgets: merged, settings: nextSettings });
   },
 
   updateWidgetConfig: (id, config) => {

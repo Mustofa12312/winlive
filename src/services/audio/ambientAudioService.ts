@@ -139,6 +139,32 @@ class AmbientAudioEngine {
     }
   }
 
+  public playChime(): void {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    try {
+      const now = ctx.currentTime;
+      for (const [offset, freq] of [
+        [0, 587.33],
+        [0.14, 880],
+      ] as const) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.25, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.28);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.3);
+      }
+    } catch {
+      // Ignore WebAudio restriction errors
+    }
+  }
+
   public getState(): { track: AmbientTrackId; volume: number } {
     return { track: this.currentTrack, volume: this.volume };
   }

@@ -3,6 +3,7 @@ import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getTodayISO, isDueTodayDate, isOverdueDate } from '@/utils/date';
+import { ambientAudioEngine } from '@/services/audio/ambientAudioService';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
 import {
   PixelBellIcon,
@@ -43,6 +44,7 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           setRunning(false);
+          ambientAudioEngine.playChime();
           grantPetXp(activePreset.xp, t.reminders.focusSessionDoneXp);
           return activePreset.minutes * 60;
         }

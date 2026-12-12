@@ -94,6 +94,9 @@ export const SettingsModal: React.FC = () => {
     text: string;
   } | null>(null);
   const [syncingIntegration, setSyncingIntegration] = useState(false);
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
   const [googleClientDraft, setGoogleClientDraft] = useState(
     settings.integrations.googleClientId
   );
@@ -662,6 +665,27 @@ export const SettingsModal: React.FC = () => {
                   </span>
                   <span className="font-label text-[10px] text-[#E09F3E] shrink-0">
                     {settings.lowPowerMode ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="request-desktop-notif-btn"
+                  onClick={() => {
+                    if (typeof Notification === 'undefined') return;
+                    void Notification.requestPermission().then((perm) => setNotifPerm(perm));
+                  }}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="font-label text-[10px] text-left">
+                    {t.settings.desktopNotifications}
+                  </span>
+                  <span className="font-label text-[10px] text-[#E09F3E] uppercase shrink-0">
+                    {notifPerm === 'granted'
+                      ? 'ON'
+                      : notifPerm === 'denied'
+                        ? 'BLOCKED'
+                        : t.settings.enableAction}
                   </span>
                 </button>
               </section>

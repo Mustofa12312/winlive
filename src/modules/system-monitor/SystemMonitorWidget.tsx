@@ -36,6 +36,7 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [storageText, setStorageText] = useState<string>('...');
+  const [storagePct, setStoragePct] = useState<number>(0);
   const [battery, setBattery] = useState<BatteryStateInfo>({ supported: false });
   const [pinging, setPinging] = useState(false);
 
@@ -47,9 +48,14 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
 
     if (navigator.storage?.estimate) {
       void navigator.storage.estimate().then((est) => {
-        const usedMb = ((est.usage ?? 0) / (1024 * 1024)).toFixed(1);
-        const quotaGb = ((est.quota ?? 0) / (1024 * 1024 * 1024)).toFixed(1);
+        const usage = est.usage ?? 0;
+        const quota = est.quota ?? 0;
+        const usedMb = (usage / (1024 * 1024)).toFixed(1);
+        const quotaGb = (quota / (1024 * 1024 * 1024)).toFixed(1);
         setStorageText(`${usedMb} MB / ${quotaGb} GB`);
+        if (quota > 0) {
+          setStoragePct(Math.min(100, Math.max(1, Math.round((usage / quota) * 100))));
+        }
       });
     } else {
       setStorageText('IndexedDB Local');
@@ -152,39 +158,76 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
           </span>
         </div>
 
-        <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
-          <span className="flex items-center gap-2 font-label text-[10px] text-[#E2E6EC]">
-            <PixelChipIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
-            {companionMetrics?.cpuUsagePct !== undefined
-              ? t.systemMonitor.cpuUsage
-              : t.systemMonitor.cpuCores}
-          </span>
-          <span className="font-label text-[11px] text-[#E09F3E] tabular-nums">
-            {companionMetrics?.cpuUsagePct !== undefined
-              ? `${companionMetrics.cpuUsagePct}% (${cpuCores}T)`
-              : cpuCores}
-          </span>
+        <div className="px-3 py-2 bg-[#1E2229] border-2 border-black space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-2 font-label text-[10px] text-[#E2E6EC]">
+              <PixelChipIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
+              {companionMetrics?.cpuUsagePct !== undefined
+                ? t.systemMonitor.cpuUsage
+                : t.systemMonitor.cpuCores}
+            </span>
+            <span className="font-label text-[11px] text-[#E09F3E] tabular-nums">
+              {companionMetrics?.cpuUsagePct !== undefined
+                ? `${companionMetrics.cpuUsagePct}% (${cpuCores}T)`
+                : cpuCores}
+            </span>
+          </div>
+          {companionMetrics?.cpuUsagePct !== undefined && (
+            <div className="w-full h-1.5 bg-[#121417] border border-black overflow-hidden">
+              <div
+                className="h-full pixel-progress-fill"
+                style={{ width: `${Math.min(100, companionMetrics.cpuUsagePct)}%` }}
+              />
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
-          <span className="font-label text-[10px] text-[#E2E6EC]">
-            {companionMetrics?.ramUsedGb !== undefined
-              ? t.systemMonitor.ramUsage
-              : t.systemMonitor.deviceMemory}
-          </span>
-          <span className="font-label text-[10px] text-[#E2E6EC] tabular-nums">
-            {companionMetrics?.ramUsedGb !== undefined &&
-            companionMetrics?.ramTotalGb !== undefined
-              ? `${companionMetrics.ramUsedGb} / ${companionMetrics.ramTotalGb} GB`
-              : deviceMemory}
-          </span>
+        <div className="px-3 py-2 bg-[#1E2229] border-2 border-black space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="font-label text-[10px] text-[#E2E6EC]">
+              {companionMetrics?.ramUsedGb !== undefined
+                ? t.systemMonitor.ramUsage
+                : t.systemMonitor.deviceMemory}
+            </span>
+            <span className="font-label text-[10px] text-[#E2E6EC] tabular-nums">
+              {companionMetrics?.ramUsedGb !== undefined &&
+              companionMetrics?.ramTotalGb !== undefined
+                ? `${companionMetrics.ramUsedGb} / ${companionMetrics.ramTotalGb} GB`
+                : deviceMemory}
+            </span>
+          </div>
+          {companionMetrics?.ramUsedGb !== undefined &&
+            companionMetrics?.ramTotalGb !== undefined &&
+            companionMetrics.ramTotalGb > 0 && (
+              <div className="w-full h-1.5 bg-[#121417] border border-black overflow-hidden">
+                <div
+                  className="h-full pixel-progress-fill"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((companionMetrics.ramUsedGb / companionMetrics.ramTotalGb) * 100)
+                    )}%`,
+                  }}
+                />
+              </div>
+            )}
         </div>
 
-        <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
-          <span className="font-label text-[10px] text-[#E2E6EC]">
-            {t.systemMonitor.browserStorage}
-          </span>
-          <span className="font-label text-[10px] text-[#D4ECA2]">{storageText}</span>
+        <div className="px-3 py-2 bg-[#1E2229] border-2 border-black space-y-1">
+          <div className="flex items-center justify-between">
+            <span className="font-label text-[10px] text-[#E2E6EC]">
+              {t.systemMonitor.browserStorage}
+            </span>
+            <span className="font-label text-[10px] text-[#D4ECA2] tabular-nums">{storageText}</span>
+          </div>
+          {storagePct > 0 && (
+            <div className="w-full h-1.5 bg-[#121417] border border-black overflow-hidden">
+              <div
+                className="h-full pixel-progress-fill"
+                style={{ width: `${storagePct}%` }}
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">

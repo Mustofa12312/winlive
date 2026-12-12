@@ -312,5 +312,19 @@ describe('Board Store & IndexedDB Persistence', () => {
     });
     const cachedTheme = readCachedThemeFromLocalStorage();
     expect(cachedTheme?.customWallpaperDataUrl).toBeUndefined();
+
+    // Verify Focus chime runs safely in headless/JSDOM environment and resetAllLayouts resets Pet coordinates
+    expect(() => ambientAudioEngine.playChime()).not.toThrow();
+    useBoardStore.getState().updateSettings({
+      pet: {
+        ...useBoardStore.getState().settings.pet,
+        x: 920,
+        y: 140,
+      },
+    });
+    expect(useBoardStore.getState().settings.pet.x).toBe(920);
+    await useBoardStore.getState().resetAllLayouts();
+    expect(useBoardStore.getState().settings.pet.x).toBe(640);
+    expect(useBoardStore.getState().settings.pet.y).toBe(0);
   });
 });

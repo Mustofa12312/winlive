@@ -72,6 +72,7 @@ export interface TranslationDictionary {
     searchNotes: string;
     toggleChecklistView: string;
     toggleEditView: string;
+    insertChecklistItem: string;
     tapeNames: Record<TapeStyle, string>;
     colorNames: Record<StickyNoteColor, string>;
   };
@@ -170,6 +171,7 @@ export interface TranslationDictionary {
     companionNote: string;
     addShortcut: string;
     protocolPresets: string;
+    driveSearchPlaceholder: string;
   };
   systemMonitor: {
     title: string;
@@ -251,6 +253,8 @@ export interface TranslationDictionary {
     wallpaperHint: string;
     lowPowerMode: string;
     lowPowerHint: string;
+    desktopNotifications: string;
+    enableAction: string;
     themes: Record<BoardThemeId, string>;
     userName: string;
     weatherCity: string;
@@ -400,6 +404,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       searchNotes: 'Cari catatan...',
       toggleChecklistView: 'Mode checklist & tautan',
       toggleEditView: 'Edit teks catatan',
+      insertChecklistItem: 'Tambah baris checklist (- [ ])',
       tapeNames: {
         'dither-orange': 'Dither Orange',
         'dither-blue': 'Dither Steel',
@@ -544,6 +549,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         'Catatan: Eksekusi file .exe Windows secara langsung memerlukan companion app lokal. URL web & URI protocol (vscode://, ms-settings:) berjalan langsung.',
       addShortcut: 'Tambah Pintasan',
       protocolPresets: 'Preset Protokol Sistem',
+      driveSearchPlaceholder: 'Cari file Google Drive...',
     },
     systemMonitor: {
       title: 'Monitor Sistem & Jaringan',
@@ -652,6 +658,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       wallpaperHint: 'Disimpan lokal di perangkat & otomatis diredupkan agar panel HUD tetap terbaca.',
       lowPowerMode: 'Mode Hemat GPU (Matikan Blur & Animasi)',
       lowPowerHint: 'Disarankan untuk laptop/PC spesifikasi ringan.',
+      desktopNotifications: 'Notifikasi Desktop Jadwal',
+      enableAction: 'Aktifkan',
       themes: THEME_NAMES_ID,
       userName: 'Nama Komandan / Sapaan',
       weatherCity: 'Kota Cuaca (Open-Meteo)',
@@ -788,6 +796,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       searchNotes: 'Search notes...',
       toggleChecklistView: 'Checklist & links view',
       toggleEditView: 'Edit note text',
+      insertChecklistItem: 'Insert checklist item (- [ ])',
       tapeNames: {
         'dither-orange': 'Dither Orange',
         'dither-blue': 'Dither Steel',
@@ -932,6 +941,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         'Note: Executing local Windows .exe files directly requires an optional companion app. Web URLs & URI protocols (vscode://, ms-settings:) work directly.',
       addShortcut: 'Add Shortcut',
       protocolPresets: 'System URI Presets',
+      driveSearchPlaceholder: 'Search Google Drive files...',
     },
     systemMonitor: {
       title: 'System & Network Telemetry',
@@ -1040,6 +1050,8 @@ export const translations: Record<Language, TranslationDictionary> = {
       wallpaperHint: 'Stored locally on device and automatically dimmed so HUD glass remains legible.',
       lowPowerMode: 'Low-GPU Mode (Disable Blur & Animations)',
       lowPowerHint: 'Recommended for lightweight laptops or battery saving.',
+      desktopNotifications: 'Desktop Reminder Alerts',
+      enableAction: 'Enable',
       themes: THEME_NAMES_EN,
       userName: 'Commander / Greeting Name',
       weatherCity: 'Weather City (Open-Meteo)',

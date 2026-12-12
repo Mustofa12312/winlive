@@ -161,6 +161,13 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
     );
   };
 
+  const appendChecklistLine = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const prefix = note.content.trim().length > 0 ? '\n- [ ] ' : '- [ ] ';
+    handleFieldChange({ content: `${note.content}${prefix}` });
+    setChecklistMode(false);
+  };
+
   const showStrip =
     settings.showDecorations &&
     settings.decorationStyle !== 'none' &&
@@ -281,6 +288,16 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
 
           {!settings.cleanWallpaperMode && (
             <div className="flex items-center gap-1 relative shrink-0">
+              <button
+                type="button"
+                onClick={appendChecklistLine}
+                title={t.notes.insertChecklistItem}
+                aria-label={t.notes.insertChecklistItem}
+                className="px-1 font-label text-[9px] text-[#9BA3B0] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-[#E09F3E]"
+              >
+                +[ ]
+              </button>
+
               <button
                 type="button"
                 data-testid={`toggle-checklist-${note.id}`}
