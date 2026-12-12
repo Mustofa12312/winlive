@@ -49,7 +49,8 @@ export const THEME_PREF_LOCAL_KEY = 'cute_board_theme_cache_v1';
 
 export function cacheThemeToLocalStorage(settings: ThemeSettings): void {
   try {
-    localStorage.setItem(THEME_PREF_LOCAL_KEY, JSON.stringify(settings));
+    const { customWallpaperDataUrl: _omitWallpaper, ...lightweight } = settings;
+    localStorage.setItem(THEME_PREF_LOCAL_KEY, JSON.stringify(lightweight));
   } catch {
     // Ignore storage quota or private-mode restrictions
   }

@@ -56,7 +56,7 @@ export const LauncherWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) =
   ) => {
     const trimmedLabel = customLabel.trim();
     const trimmedUrl = customUrl.trim();
-    if (!trimmedLabel || !trimmedUrl) return;
+    if (!trimmedLabel || !trimmedUrl || /^(javascript|data|vbscript):/i.test(trimmedUrl)) return;
     const normalized = /^[a-z][a-z0-9+.-]*:/i.test(trimmedUrl)
       ? trimmedUrl
       : `https://${trimmedUrl}`;

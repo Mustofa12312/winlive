@@ -219,7 +219,7 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
               </span>
             )}
           </div>
-          {githubTelemetry && githubTelemetry.repos.length > 0 && (
+          {githubTelemetry && (githubTelemetry.repos?.length ?? 0) > 0 && (
             <div className="flex flex-wrap gap-1 pt-1 border-t border-[#323844]">
               {githubTelemetry.repos.map((repo) => (
                 <a

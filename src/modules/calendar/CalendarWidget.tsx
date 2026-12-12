@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { addMonths, addWeeks, addDays, format, isSameMonth, parseISO } from 'date-fns';
+import { addMonths, addWeeks, addDays, format, isSameMonth } from 'date-fns';
 import { useForm } from 'react-hook-form';
 import type { CalendarEvent, StickyNoteColor, WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
@@ -11,6 +11,7 @@ import {
   getMonthGridDays,
   getTodayISO,
   getWeekDays,
+  safeParseISODate,
 } from '@/utils/date';
 import { WidgetContainer } from '@/components/widgets/WidgetContainer';
 import {
@@ -56,7 +57,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
 
   const initialView = (widget.config.viewMode as CalendarViewMode) || 'month';
   const [viewMode, setViewMode] = useState<CalendarViewMode>(initialView);
-  const [cursorDate, setCursorDate] = useState<Date>(() => parseISO(selectedDate));
+  const [cursorDate, setCursorDate] = useState<Date>(() => safeParseISODate(selectedDate));
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
 
@@ -102,7 +103,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     if (viewMode === 'month') setCursorDate((d) => addMonths(d, -1));
     else if (viewMode === 'week') setCursorDate((d) => addWeeks(d, -1));
     else {
-      const next = addDays(parseISO(selectedDate), -1);
+      const next = addDays(safeParseISODate(selectedDate), -1);
       setCursorDate(next);
       setSelectedDate(formatISODate(next));
     }
@@ -112,7 +113,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     if (viewMode === 'month') setCursorDate((d) => addMonths(d, 1));
     else if (viewMode === 'week') setCursorDate((d) => addWeeks(d, 1));
     else {
-      const next = addDays(parseISO(selectedDate), 1);
+      const next = addDays(safeParseISODate(selectedDate), 1);
       setCursorDate(next);
       setSelectedDate(formatISODate(next));
     }
@@ -184,7 +185,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
     }
 
     setSelectedDate(values.date);
-    setCursorDate(parseISO(values.date));
+    setCursorDate(safeParseISODate(values.date));
     setIsFormOpen(false);
     setEditingEvent(null);
   };
@@ -278,7 +279,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
             </button>
             <span className="font-title text-[12px] text-[#E2E6EC] capitalize min-w-[105px] text-center">
               {viewMode === 'day'
-                ? format(parseISO(selectedDate), 'd MMM yyyy', {
+                ? format(safeParseISODate(selectedDate), 'd MMM yyyy', {
                     locale: getDateLocale(language),
                   })
                 : format(cursorDate, 'MMMM yyyy', {
@@ -519,7 +520,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-label text-[10px] text-[#E2E6EC] capitalize">
                 {t.calendar.dayTimeline} —{' '}
-                {format(parseISO(selectedDate), 'EEE, d MMM', {
+                {format(safeParseISODate(selectedDate), 'EEE, d MMM', {
                   locale: getDateLocale(language),
                 })}
               </span>
@@ -581,7 +582,7 @@ export const CalendarWidget: React.FC<CalendarWidgetProps> = ({ widget }) => {
             <div className="flex items-center justify-between mb-2">
               <h3 className="font-label text-[11px] text-[#E2E6EC] capitalize">
                 {t.calendar.upcomingAgenda} —{' '}
-                {format(parseISO(selectedDate), 'EEE, d MMM', {
+                {format(safeParseISODate(selectedDate), 'EEE, d MMM', {
                   locale: getDateLocale(language),
                 })}
               </h3>

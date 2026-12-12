@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { db } from '@/services/storage/db';
+import { db, readCachedThemeFromLocalStorage } from '@/services/storage/db';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { applyLivelyProperty, registerLivelyBridge } from '@/services/lively/livelyBridge';
 import { computeDefaultWidgets } from '@/utils/layout';
 import { createSampleNotes, createSampleStickers } from '@/services/storage/seed';
 import { parseIcsCalendar } from '@/services/sync/integrationService';
 import { ambientAudioEngine } from '@/services/audio/ambientAudioService';
+import { safeParseISODate } from '@/utils/date';
 
 async function resetDbAndStore() {
   await db.transaction(
@@ -301,5 +302,13 @@ describe('Board Store & IndexedDB Persistence', () => {
     useBoardStore.getState().disconnectGoogle();
     expect(useBoardStore.getState().settings.integrations.googleConnected).toBe(false);
     expect(useBoardStore.getState().settings.integrations.googleAccountEmail).toBeUndefined();
+
+    // Verify safe date parsing and lightweight localStorage cache (omits heavy wallpaper DataURL)
+    expect(Number.isNaN(safeParseISODate('not-a-date').getTime())).toBe(false);
+    useBoardStore.getState().updateSettings({
+      customWallpaperDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg==',
+    });
+    const cachedTheme = readCachedThemeFromLocalStorage();
+    expect(cachedTheme?.customWallpaperDataUrl).toBeUndefined();
   });
 });

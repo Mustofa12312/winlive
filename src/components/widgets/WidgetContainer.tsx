@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import type { WidgetConfig } from '@/types';
@@ -50,6 +50,11 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
     null
   );
   const resizingRef = useRef(false);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => resizeCleanupRef.current?.();
+  }, []);
 
   const isLocked = settings.boardLocked;
   const isMaximized = widget.maximized;
@@ -119,14 +124,21 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
       setResizeDraft({ width: latestW, height: latestH });
     };
 
-    const onPointerUp = () => {
+    const cleanup = () => {
       resizingRef.current = false;
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      resizeCleanupRef.current = null;
+    };
+
+    const onPointerUp = () => {
+      cleanup();
       setResizeDraft(null);
       resizeWidget(widget.id, latestW, latestH);
     };
 
+    resizeCleanupRef.current?.();
+    resizeCleanupRef.current = cleanup;
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
   };

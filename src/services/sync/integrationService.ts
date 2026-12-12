@@ -5,7 +5,7 @@ import type {
   GitHubTelemetrySnapshot,
 } from '@/types';
 
-const GH_CACHE_KEY = 'hud_github_telemetry_v1';
+const GH_CACHE_KEY = 'hud_github_telemetry_v2';
 
 interface CachedGitHubEntry {
   username: string;
@@ -27,8 +27,10 @@ export async function fetchGitHubSnapshot(
       if (raw) {
         const cached = JSON.parse(raw) as CachedGitHubEntry;
         if (
-          cached.username.toLowerCase() === cleanUser.toLowerCase() &&
-          Date.now() - cached.ts < 15 * 60 * 1000
+          cached.username?.toLowerCase() === cleanUser.toLowerCase() &&
+          Date.now() - cached.ts < 15 * 60 * 1000 &&
+          Array.isArray(cached.data?.repos) &&
+          typeof cached.data?.profileUrl === 'string'
         ) {
           return cached.data;
         }
@@ -238,18 +240,27 @@ export function parseIcsCalendar(
 }
 
 export function buildGoogleOAuthPkceUrl(clientId: string): string {
+  const origin =
+    typeof window !== 'undefined' && /^https?:\/\//i.test(window.location.origin)
+      ? window.location.origin
+      : 'http://localhost';
   const params = new URLSearchParams({
     client_id: clientId.trim(),
-    redirect_uri: typeof window !== 'undefined' ? window.location.origin : 'http://localhost',
-    response_type: 'code',
-    scope: 'https://www.googleapis.com/auth/calendar.readonly',
-    access_type: 'offline',
+    redirect_uri: origin,
+    response_type: 'token',
+    scope: [
+      'https://www.googleapis.com/auth/calendar.readonly',
+      'https://www.googleapis.com/auth/drive.metadata.readonly',
+      'https://www.googleapis.com/auth/gmail.readonly',
+      'https://www.googleapis.com/auth/userinfo.email',
+    ].join(' '),
+    include_granted_scopes: 'true',
     prompt: 'consent',
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export function resizeImageToDataUrl(file: File, maxWidth = 1920): Promise<string> {
+export function resizeImageToDataUrl(file: File, maxWidth = 1600): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Failed to read image file'));
@@ -268,22 +279,25 @@ export function resizeImageToDataUrl(file: File, maxWidth = 1920): Promise<strin
       const img = new Image();
       img.onerror = () => resolve(result);
       img.onload = () => {
-        if (!img.width || !img.height || img.width <= maxWidth) {
+        const needsDownscale = img.width > maxWidth;
+        const needsCompress = result.length > 450_000;
+        if (!img.width || !img.height || (!needsDownscale && !needsCompress)) {
           resolve(result);
           return;
         }
         try {
-          const scale = maxWidth / img.width;
+          const targetW = needsDownscale ? maxWidth : img.width;
+          const targetH = Math.round(img.height * (targetW / img.width));
           const canvas = document.createElement('canvas');
-          canvas.width = maxWidth;
-          canvas.height = Math.round(img.height * scale);
+          canvas.width = targetW;
+          canvas.height = targetH;
           const ctx = canvas.getContext('2d');
           if (!ctx) {
             resolve(result);
             return;
           }
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.84));
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
         } catch {
           resolve(result);
         }

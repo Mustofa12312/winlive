@@ -1068,6 +1068,21 @@ export const useBoardStore = create<BoardState>((set, get) => ({
     const nextSettings: ThemeSettings = {
       ...DEFAULT_THEME_SETTINGS,
       ...(payload.settings ?? {}),
+      uiStyle: payload.settings?.uiStyle ?? DEFAULT_THEME_SETTINGS.uiStyle,
+      lowPowerMode: payload.settings?.lowPowerMode ?? false,
+      customWallpaperDataUrl:
+        typeof payload.settings?.customWallpaperDataUrl === 'string' &&
+        payload.settings.customWallpaperDataUrl.startsWith('data:image/')
+          ? payload.settings.customWallpaperDataUrl
+          : undefined,
+      integrations: {
+        ...DEFAULT_THEME_SETTINGS.integrations,
+        ...(payload.settings?.integrations ?? {}),
+      },
+      pet: {
+        ...DEFAULT_THEME_SETTINGS.pet,
+        ...(payload.settings?.pet ?? {}),
+      },
       id: 'default',
     };
     const notes = (payload.notes ?? []).map((n) =>

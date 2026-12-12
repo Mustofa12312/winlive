@@ -45,11 +45,11 @@ export const CommandPalette: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setSelectedIdx(0);
-      window.setTimeout(() => inputRef.current?.focus(), 10);
-    }
+    if (!isOpen) return;
+    setQuery('');
+    setSelectedIdx(0);
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 10);
+    return () => window.clearTimeout(timer);
   }, [isOpen]);
 
   const allEntries = useMemo<CommandEntry[]>(() => {

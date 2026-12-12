@@ -170,7 +170,7 @@ export const BoardDock: React.FC = () => {
     e.preventDefault();
     const label = newLabel.trim();
     const rawUrl = newUrl.trim();
-    if (!label || !rawUrl) return;
+    if (!label || !rawUrl || /^(javascript|data|vbscript):/i.test(rawUrl)) return;
     const url = /^[a-z][a-z0-9+.-]*:/i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
     updateSettings({
       shortcuts: [

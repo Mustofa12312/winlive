@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import type { StickyNote, StickyNoteColor, TapeStyle } from '@/types';
@@ -50,6 +50,14 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
   );
   const resizingRef = useRef(false);
   const flashTimerRef = useRef<number | null>(null);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current) window.clearTimeout(flashTimerRef.current);
+      resizeCleanupRef.current?.();
+    };
+  }, []);
 
   const isLocked = settings.boardLocked;
 
@@ -100,14 +108,21 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
       setResizeDraft({ width: latestW, height: latestH });
     };
 
-    const onPointerUp = () => {
+    const cleanup = () => {
       resizingRef.current = false;
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      resizeCleanupRef.current = null;
+    };
+
+    const onPointerUp = () => {
+      cleanup();
       setResizeDraft(null);
       resizeNote(note.id, latestW, latestH);
     };
 
+    resizeCleanupRef.current?.();
+    resizeCleanupRef.current = cleanup;
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
   };

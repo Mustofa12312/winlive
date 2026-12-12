@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '@/app/App';
 import { db } from '@/services/storage/db';
@@ -154,7 +154,9 @@ describe('Tactical Pixel HUD UI Integration', () => {
 
     // Verify Interactive Checklist toggle on StickyNoteCard
     const latestNote = useBoardStore.getState().notes[useBoardStore.getState().notes.length - 1];
-    useBoardStore.getState().updateNote(latestNote.id, { content: '- [ ] Check telemetry' });
+    act(() => {
+      useBoardStore.getState().updateNote(latestNote.id, { content: '- [ ] Check telemetry' });
+    });
     await user.click(screen.getByTestId(`toggle-checklist-${latestNote.id}`));
     await user.click(screen.getByRole('button', { name: 'Check telemetry' }));
     expect(

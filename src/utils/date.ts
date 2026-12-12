@@ -34,6 +34,16 @@ export function getWeekDays(referenceDate: Date): Date[] {
   return Array.from({ length: 7 }, (_, index) => addDays(weekStart, index));
 }
 
+export function safeParseISODate(dateStr?: string, fallback: Date = new Date()): Date {
+  if (!dateStr) return fallback;
+  try {
+    const parsed = parseISO(dateStr);
+    return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+  } catch {
+    return fallback;
+  }
+}
+
 export function isSameDateString(a: string, b: string): boolean {
   return a === b;
 }
