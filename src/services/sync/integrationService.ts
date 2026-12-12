@@ -1,4 +1,9 @@
-import type { CalendarEvent, GitHubTelemetrySnapshot } from '@/types';
+import type {
+  CalendarEvent,
+  CompanionMetricsSnapshot,
+  GitHubRepoItem,
+  GitHubTelemetrySnapshot,
+} from '@/types';
 
 const GH_CACHE_KEY = 'hud_github_telemetry_v1';
 
@@ -41,18 +46,28 @@ export async function fetchGitHubSnapshot(
     if (!userRes.ok) return null;
     const userJson = (await userRes.json()) as {
       login?: string;
+      html_url?: string;
       public_repos?: number;
       followers?: number;
     };
 
     let latestEventSummary = `${userJson.public_repos ?? 0} repos`;
-    try {
-      const evtRes = await fetch(
+    let repos: GitHubRepoItem[] = [];
+
+    const [evtRes, repoRes] = await Promise.allSettled([
+      fetch(
         `https://api.github.com/users/${encodeURIComponent(cleanUser)}/events/public?per_page=3`,
         { signal }
-      );
-      if (evtRes.ok) {
-        const evts = (await evtRes.json()) as Array<{
+      ),
+      fetch(
+        `https://api.github.com/users/${encodeURIComponent(cleanUser)}/repos?sort=updated&per_page=4`,
+        { signal }
+      ),
+    ]);
+
+    if (evtRes.status === 'fulfilled' && evtRes.value.ok) {
+      try {
+        const evts = (await evtRes.value.json()) as Array<{
           type?: string;
           repo?: { name?: string };
         }>;
@@ -60,16 +75,43 @@ export async function fetchGitHubSnapshot(
           const shortType = (evts[0].type ?? 'Event').replace(/Event$/, '');
           latestEventSummary = `${shortType}: ${evts[0].repo.name}`;
         }
+      } catch {
+        // Optional event summary
       }
-    } catch {
-      // Event feed is optional
+    }
+
+    if (repoRes.status === 'fulfilled' && repoRes.value.ok) {
+      try {
+        const repoList = (await repoRes.value.json()) as Array<{
+          name?: string;
+          html_url?: string;
+          language?: string | null;
+          stargazers_count?: number;
+        }>;
+        if (Array.isArray(repoList)) {
+          repos = repoList
+            .filter((r) => Boolean(r.name && r.html_url))
+            .slice(0, 4)
+            .map((r) => ({
+              name: String(r.name),
+              url: String(r.html_url),
+              language: r.language ?? undefined,
+              stars: Number(r.stargazers_count ?? 0),
+            }));
+        }
+      } catch {
+        // Optional repo list
+      }
     }
 
     const snap: GitHubTelemetrySnapshot = {
       username: userJson.login ?? cleanUser,
+      profileUrl:
+        userJson.html_url ?? `https://github.com/${encodeURIComponent(cleanUser)}`,
       publicRepos: Number(userJson.public_repos ?? 0),
       followers: Number(userJson.followers ?? 0),
       latestEventSummary,
+      repos,
       fetchedAt: new Date().toISOString(),
     };
 
@@ -99,6 +141,26 @@ export async function pingCompanionBridge(companionUrl: string): Promise<boolean
     return res.ok;
   } catch {
     return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
+export async function fetchCompanionMetrics(
+  companionUrl: string
+): Promise<CompanionMetricsSnapshot | null> {
+  const base = companionUrl.trim().replace(/\/$/, '');
+  if (!base) return null;
+
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 2000);
+  try {
+    const res = await fetch(`${base}/metrics`, { signal: controller.signal });
+    if (!res.ok) return null;
+    const data = (await res.json()) as CompanionMetricsSnapshot;
+    return data;
+  } catch {
+    return null;
   } finally {
     window.clearTimeout(timer);
   }

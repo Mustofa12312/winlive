@@ -161,6 +161,21 @@ describe('Tactical Pixel HUD UI Integration', () => {
       useBoardStore.getState().notes.find((n) => n.id === latestNote.id)?.content
     ).toContain('- [x] Check telemetry');
 
+    // Verify Kanban Card inline Edit functionality
+    const editButtons = screen.getAllByRole('button', { name: 'Edit card' });
+    await user.click(editButtons[0]);
+    const kanbanTitleInput = screen.getByPlaceholderText('Mission title...');
+    await user.clear(kanbanTitleInput);
+    await user.type(kanbanTitleInput, 'Updated Kanban Ops');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Updated Kanban Ops')).toBeInTheDocument();
+
+    // Open Ambient Audio control popover via Dock trigger
+    await user.click(screen.getByTestId('dock-audio-menu'));
+    expect(screen.getByTestId('dock-audio-popover')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cockpit Hum' }));
+    expect(useBoardStore.getState().ambientTrack).toBe('cockpit-hum');
+
     // Open Command Palette via Dock trigger
     await user.click(screen.getByTestId('dock-command-palette'));
     expect(screen.getByTestId('command-palette-overlay')).toBeInTheDocument();

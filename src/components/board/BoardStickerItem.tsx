@@ -5,6 +5,7 @@ import type { BoardSticker, StickerKind } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { PixelCloseIcon } from '@/components/ui/PixelIcons';
+import { CockpitDecal } from '@/components/ui/CockpitDecals';
 
 const STICKER_FILE_MAP: Record<StickerKind, string> = {
   tank: 'tank',
@@ -67,15 +68,20 @@ export const BoardStickerItem: React.FC<BoardStickerItemProps> = ({ sticker }) =
         title={t.stickers.names[sticker.stickerId]}
         className="relative w-12 h-12 flex items-center justify-center opacity-80 hover:opacity-100"
       >
-        <img
-          src={`./stickers/${fileSlug}.svg`}
-          alt={t.stickers.names[sticker.stickerId]}
-          draggable={false}
-          style={isCockpit ? undefined : { imageRendering: 'pixelated' }}
-          className={`w-10 h-10 object-contain pointer-events-none ${
-            isCockpit ? 'drop-shadow-[0_0_8px_rgba(34,211,238,0.42)]' : ''
-          }`}
-        />
+        {isCockpit ? (
+          <CockpitDecal
+            kind={sticker.stickerId}
+            className="w-10 h-10 drop-shadow-[0_0_8px_rgba(34,211,238,0.45)] pointer-events-none"
+          />
+        ) : (
+          <img
+            src={`./stickers/${fileSlug}.svg`}
+            alt={t.stickers.names[sticker.stickerId]}
+            draggable={false}
+            style={{ imageRendering: 'pixelated' }}
+            className="w-10 h-10 object-contain pointer-events-none"
+          />
+        )}
       </div>
 
       {!settings.boardLocked && !settings.cleanWallpaperMode && (

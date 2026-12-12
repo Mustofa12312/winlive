@@ -18,6 +18,7 @@ import {
   PixelArrowRightIcon,
   PixelCloseIcon,
   PixelKanbanIcon,
+  PixelPencilIcon,
   PixelTrashIcon,
 } from '@/components/ui/PixelIcons';
 
@@ -39,6 +40,7 @@ interface DraggableKanbanCardProps {
   card: KanbanCard;
   columnIndex: number;
   onMove: (id: string, col: KanbanColumnId) => void;
+  onEdit: (card: KanbanCard) => void;
   onDelete: (id: string) => void;
 }
 
@@ -46,6 +48,7 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
   card,
   columnIndex,
   onMove,
+  onEdit,
   onDelete,
 }) => {
   const { t } = useTranslation();
@@ -70,15 +73,29 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
         <p className="font-body text-[13px] leading-snug text-[#E2E6EC] break-words">
           {card.title}
         </p>
-        <button
-          type="button"
+        <div
+          className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100"
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => onDelete(card.id)}
-          title={t.kanban.deleteCard}
-          className="p-0.5 opacity-0 group-hover/card:opacity-100 hover:text-[#E04F44] shrink-0"
         >
-          <PixelTrashIcon className="w-3 h-3" />
-        </button>
+          <button
+            type="button"
+            onClick={() => onEdit(card)}
+            title={t.kanban.editCard}
+            aria-label={t.kanban.editCard}
+            className="p-0.5 hover:text-[#E09F3E]"
+          >
+            <PixelPencilIcon className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(card.id)}
+            title={t.kanban.deleteCard}
+            aria-label={t.kanban.deleteCard}
+            className="p-0.5 hover:text-[#E04F44]"
+          >
+            <PixelTrashIcon className="w-3 h-3" />
+          </button>
+        </div>
       </div>
       {card.description && (
         <p className="font-body text-[12px] text-[#9BA3B0] mt-1 line-clamp-2 leading-snug">
@@ -140,6 +157,7 @@ interface DroppableColumnProps {
   cards: KanbanCard[];
   colIndex: number;
   onMove: (id: string, col: KanbanColumnId) => void;
+  onEdit: (card: KanbanCard) => void;
   onDelete: (id: string) => void;
 }
 
@@ -150,6 +168,7 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
   cards,
   colIndex,
   onMove,
+  onEdit,
   onDelete,
 }) => {
   const { t } = useTranslation();
@@ -183,6 +202,7 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
               card={card}
               columnIndex={colIndex}
               onMove={onMove}
+              onEdit={onEdit}
               onDelete={onDelete}
             />
           ))
@@ -196,10 +216,12 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
   const { t } = useTranslation();
   const kanbanCards = useBoardStore((s) => s.kanbanCards);
   const addKanbanCard = useBoardStore((s) => s.addKanbanCard);
+  const updateKanbanCard = useBoardStore((s) => s.updateKanbanCard);
   const moveKanbanCard = useBoardStore((s) => s.moveKanbanCard);
   const deleteKanbanCard = useBoardStore((s) => s.deleteKanbanCard);
 
   const [isAdding, setIsAdding] = useState(false);
+  const [editingCardId, setEditingCardId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [column, setColumn] = useState<KanbanColumnId>('todo');
@@ -220,21 +242,50 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
     }
   };
 
-  const handleCreate = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    addKanbanCard({
-      title: title.trim(),
-      description: description.trim() || undefined,
-      column,
-      priority,
-      category,
-      deadline: deadline || undefined,
-    });
+  const resetForm = () => {
+    setEditingCardId(null);
     setTitle('');
     setDescription('');
     setDeadline('');
+    setColumn('todo');
+    setPriority('medium');
     setIsAdding(false);
+  };
+
+  const startEditCard = (card: KanbanCard) => {
+    setEditingCardId(card.id);
+    setTitle(card.title);
+    setDescription(card.description ?? '');
+    setColumn(card.column);
+    setPriority(card.priority);
+    setCategory(card.category);
+    setDeadline(card.deadline ?? '');
+    setIsAdding(true);
+  };
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    if (editingCardId) {
+      updateKanbanCard(editingCardId, {
+        title: title.trim(),
+        description: description.trim() || undefined,
+        column,
+        priority,
+        category,
+        deadline: deadline || undefined,
+      });
+    } else {
+      addKanbanCard({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        column,
+        priority,
+        category,
+        deadline: deadline || undefined,
+      });
+    }
+    resetForm();
   };
 
   return (
@@ -323,7 +374,7 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
             </button>
             <button
               type="button"
-              onClick={() => setIsAdding(false)}
+              onClick={resetForm}
               className="p-1 border-2 border-black bg-[#2F3642]"
             >
               <PixelCloseIcon className="w-3.5 h-3.5" />
@@ -342,6 +393,7 @@ export const KanbanWidget: React.FC<{ widget: WidgetConfig }> = ({ widget }) => 
                 cards={kanbanCards.filter((c) => c.column === col.id)}
                 colIndex={index}
                 onMove={moveKanbanCard}
+                onEdit={startEditCard}
                 onDelete={deleteKanbanCard}
               />
             ))}

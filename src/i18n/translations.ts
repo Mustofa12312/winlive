@@ -1,4 +1,5 @@
 import type {
+  AmbientTrackId,
   BoardThemeId,
   FontPresetId,
   KanbanColumnId,
@@ -145,6 +146,7 @@ export interface TranslationDictionary {
     description: string;
     moveLeft: string;
     moveRight: string;
+    editCard: string;
     deleteCard: string;
     emptyColumn: string;
     columns: Record<KanbanColumnId, string>;
@@ -184,6 +186,14 @@ export interface TranslationDictionary {
     githubTelemetry: string;
     githubNotSet: string;
     checkNow: string;
+    cpuUsage: string;
+    ramUsage: string;
+    recentRepos: string;
+  };
+  audio: {
+    title: string;
+    volume: string;
+    tracks: Record<AmbientTrackId, string>;
   };
   commandPalette: {
     title: string;
@@ -216,6 +226,7 @@ export interface TranslationDictionary {
     cleanMode: string;
     exitCleanMode: string;
     commandPalette: string;
+    ambientAudio: string;
   };
   settings: {
     title: string;
@@ -280,6 +291,9 @@ export interface TranslationDictionary {
     syncSuccess: string;
     syncFailed: string;
     launchGoogleOAuth: string;
+    googleTokenLabel: string;
+    googleConnectedAs: string;
+    googleWorkspaceSummary: string;
     disconnect: string;
     close: string;
   };
@@ -499,6 +513,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       description: 'Deskripsi singkat',
       moveLeft: 'Geser kiri',
       moveRight: 'Geser kanan',
+      editCard: 'Edit kartu',
       deleteCard: 'Hapus kartu',
       emptyColumn: 'Kosong',
       columns: {
@@ -545,6 +560,19 @@ export const translations: Record<Language, TranslationDictionary> = {
       githubTelemetry: 'GitHub Telemetri',
       githubNotSet: 'Set username di Integrasi',
       checkNow: 'Cek',
+      cpuUsage: 'Penggunaan CPU',
+      ramUsage: 'Penggunaan RAM',
+      recentRepos: 'Repo Terbaru',
+    },
+    audio: {
+      title: 'Audio Fokus Ambient',
+      volume: 'Volume',
+      tracks: {
+        off: 'Mati',
+        rain: 'Hujan Halus',
+        'cockpit-hum': 'Kabin Kokpit',
+        'brown-noise': 'Brown Noise',
+      },
     },
     commandPalette: {
       title: 'COMMAND PALETTE',
@@ -577,6 +605,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       cleanMode: 'Mode Bersih',
       exitCleanMode: 'Tampilkan Dock',
       commandPalette: 'Cari / Perintah (Ctrl+K)',
+      ambientAudio: 'Audio',
     },
     settings: {
       title: 'Konfigurasi Tactical HUD',
@@ -664,6 +693,9 @@ export const translations: Record<Language, TranslationDictionary> = {
       syncSuccess: 'Sinkronisasi berhasil diperbarui!',
       syncFailed: 'Server lokal/API belum merespons (offline atau CORS).',
       launchGoogleOAuth: 'Buka OAuth Google (PKCE)',
+      googleTokenLabel: 'Access Token Sesi OAuth Google (Opsional)',
+      googleConnectedAs: 'Terhubung Google Workspace',
+      googleWorkspaceSummary: '{cal} agenda disinkron · {mail} email belum dibaca · {files} file Drive',
       disconnect: 'Putuskan',
       close: 'Tutup',
     },
@@ -869,6 +901,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       description: 'Short description',
       moveLeft: 'Move left',
       moveRight: 'Move right',
+      editCard: 'Edit card',
       deleteCard: 'Delete card',
       emptyColumn: 'Empty',
       columns: {
@@ -915,6 +948,19 @@ export const translations: Record<Language, TranslationDictionary> = {
       githubTelemetry: 'GitHub Telemetry',
       githubNotSet: 'Set username in Integrations',
       checkNow: 'Ping',
+      cpuUsage: 'CPU Usage',
+      ramUsage: 'RAM Usage',
+      recentRepos: 'Recent Repos',
+    },
+    audio: {
+      title: 'Ambient Focus Audio',
+      volume: 'Volume',
+      tracks: {
+        off: 'Off',
+        rain: 'Soft Rain',
+        'cockpit-hum': 'Cockpit Hum',
+        'brown-noise': 'Brown Noise',
+      },
     },
     commandPalette: {
       title: 'COMMAND PALETTE',
@@ -947,6 +993,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       cleanMode: 'Clean View',
       exitCleanMode: 'Show Dock',
       commandPalette: 'Search / Command (Ctrl+K)',
+      ambientAudio: 'Audio',
     },
     settings: {
       title: 'Tactical HUD Settings',
@@ -1034,6 +1081,9 @@ export const translations: Record<Language, TranslationDictionary> = {
       syncSuccess: 'Sync completed!',
       syncFailed: 'API/Companion unreachable (offline or CORS).',
       launchGoogleOAuth: 'Open Google OAuth (PKCE)',
+      googleTokenLabel: 'Google OAuth Session Access Token (Optional)',
+      googleConnectedAs: 'Google Workspace Connected',
+      googleWorkspaceSummary: '{cal} events synced · {mail} unread emails · {files} Drive files',
       disconnect: 'Disconnect',
       close: 'Close',
     },

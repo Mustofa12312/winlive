@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import type { PetMode, PetType, StickerKind } from '@/types';
+import type { AmbientTrackId, PetMode, PetType, StickerKind } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { createId } from '@/utils/id';
+import { ambientAudioEngine } from '@/services/audio/ambientAudioService';
 import { PetSprite } from '@/modules/pet/PetSprites';
+import { CockpitDecal } from '@/components/ui/CockpitDecals';
 import {
   PixelActivityIcon,
   PixelBellIcon,
@@ -41,6 +43,7 @@ const STICKER_KINDS: StickerKind[] = [
 
 const PET_TYPES: PetType[] = ['dog', 'drone', 'cat', 'mech'];
 const PET_MODES: PetMode[] = ['roam', 'stay', 'sleep'];
+const AUDIO_TRACKS: AmbientTrackId[] = ['off', 'rain', 'cockpit-hum', 'brown-noise'];
 
 function renderShortcutIcon(iconName: string) {
   switch (iconName) {
@@ -69,9 +72,13 @@ export const BoardDock: React.FC = () => {
   const resetAllLayouts = useBoardStore((s) => s.resetAllLayouts);
   const updateSettings = useBoardStore((s) => s.updateSettings);
   const updatePet = useBoardStore((s) => s.updatePet);
+  const ambientTrack = useBoardStore((s) => s.ambientTrack);
+  const setAmbientTrack = useBoardStore((s) => s.setAmbientTrack);
+  const ambientVolume = useBoardStore((s) => s.ambientVolume);
+  const setAmbientVolume = useBoardStore((s) => s.setAmbientVolume);
 
   const [openMenu, setOpenMenu] = useState<
-    'widgets' | 'stickers' | 'shortcuts' | 'pet' | null
+    'widgets' | 'stickers' | 'shortcuts' | 'pet' | 'audio' | null
   >(null);
   const [newLabel, setNewLabel] = useState('');
   const [newUrl, setNewUrl] = useState('');
@@ -282,19 +289,74 @@ export const BoardDock: React.FC = () => {
               }}
               className="pixel-bevel-btn flex flex-col items-center gap-1 px-2.5 py-1.5 bg-[#1E2229] hover:bg-[#2F3642] border-2 border-black"
             >
-              <img
-                src={`./stickers/${kind}.svg`}
-                alt={t.stickers.names[kind]}
-                style={isCockpit ? undefined : { imageRendering: 'pixelated' }}
-                className={`w-7 h-7 object-contain ${
-                  isCockpit ? 'drop-shadow-[0_0_6px_rgba(34,211,238,0.45)]' : ''
-                }`}
-              />
+              {isCockpit ? (
+                <CockpitDecal kind={kind} className="w-7 h-7" />
+              ) : (
+                <img
+                  src={`./stickers/${kind}.svg`}
+                  alt={t.stickers.names[kind]}
+                  style={{ imageRendering: 'pixelated' }}
+                  className="w-7 h-7 object-contain"
+                />
+              )}
               <span className="font-label text-[10px] text-[#E2E6EC]">
                 {t.stickers.names[kind]}
               </span>
             </button>
           ))}
+        </div>
+      )}
+
+      {/* Ambient Focus Audio Popover */}
+      {openMenu === 'audio' && (
+        <div
+          data-testid="dock-audio-popover"
+          className="pixel-window mb-2 p-3 border-2 border-black bg-[#252A33] w-80 max-w-[92vw] mx-auto space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-label text-[11px] text-[#E09F3E]">{t.audio.title}</span>
+            <span className="font-label text-[10px] text-[#9BA3B0]">
+              {Math.round(ambientVolume * 100)}%
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {AUDIO_TRACKS.map((trackId) => (
+              <button
+                key={trackId}
+                type="button"
+                onClick={() => {
+                  ambientAudioEngine.setVolume(ambientVolume);
+                  ambientAudioEngine.setTrack(trackId);
+                  setAmbientTrack(trackId);
+                }}
+                className={`py-1.5 px-2 border-2 border-black font-label text-[10px] ${
+                  ambientTrack === trackId
+                    ? 'bg-[#2B4C7E] text-[#EEF4FF]'
+                    : 'bg-[#1E2229] text-[#9BA3B0] hover:text-[#E2E6EC]'
+                }`}
+              >
+                {t.audio.tracks[trackId]}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="font-label text-[9px] text-[#9BA3B0] shrink-0">
+              {t.audio.volume}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={ambientVolume}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                ambientAudioEngine.setVolume(v);
+                setAmbientVolume(v);
+              }}
+              className="w-full accent-[#D9531E]"
+            />
+          </div>
         </div>
       )}
 
@@ -464,6 +526,26 @@ export const BoardDock: React.FC = () => {
             className="w-4 h-4"
           />
           <span>{t.pet.dockLabel}</span>
+        </button>
+
+        {/* Ambient Focus Audio Toggle */}
+        <button
+          type="button"
+          onClick={() => setOpenMenu((m) => (m === 'audio' ? null : 'audio'))}
+          data-testid="dock-audio-menu"
+          title={t.audio.title}
+          className={`pixel-bevel-btn h-8 border-2 border-black px-2.5 font-label text-[10px] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+            ambientTrack !== 'off'
+              ? 'bg-[#2B4C7E] text-[#EEF4FF]'
+              : openMenu === 'audio'
+                ? 'bg-[#4A5D23] text-[#F2F7E6]'
+                : 'bg-[#2F3642] text-[#E2E6EC] hover:bg-[#3A4250]'
+          }`}
+        >
+          <PixelMusicIcon
+            className={`w-3.5 h-3.5 ${ambientTrack !== 'off' ? 'text-[#22D3EE]' : 'text-[#E09F3E]'}`}
+          />
+          <span className="hidden sm:inline">{t.dock.ambientAudio}</span>
         </button>
 
         {/* Quick Shortcuts */}

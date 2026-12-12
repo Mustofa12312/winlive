@@ -3,6 +3,7 @@ import type { WidgetConfig } from '@/types';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
+  fetchCompanionMetrics,
   fetchGitHubSnapshot,
   pingCompanionBridge,
 } from '@/services/sync/integrationService';
@@ -26,6 +27,8 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
   const integrations = useBoardStore((s) => s.settings.integrations);
   const companionConnected = useBoardStore((s) => s.companionConnected);
   const setCompanionConnected = useBoardStore((s) => s.setCompanionConnected);
+  const companionMetrics = useBoardStore((s) => s.companionMetrics);
+  const setCompanionMetrics = useBoardStore((s) => s.setCompanionMetrics);
   const githubTelemetry = useBoardStore((s) => s.githubTelemetry);
   const setGitHubTelemetry = useBoardStore((s) => s.setGitHubTelemetry);
 
@@ -87,10 +90,27 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
     return () => controller.abort();
   }, [integrations.githubUsername, setGitHubTelemetry]);
 
+  useEffect(() => {
+    if (!companionConnected) return;
+    const poll = async () => {
+      const m = await fetchCompanionMetrics(integrations.companionUrl);
+      if (m) setCompanionMetrics(m);
+    };
+    void poll();
+    const timer = window.setInterval(() => void poll(), 15000);
+    return () => window.clearInterval(timer);
+  }, [companionConnected, integrations.companionUrl, setCompanionMetrics]);
+
   const handleManualCheck = async () => {
     setPinging(true);
     const ok = await pingCompanionBridge(integrations.companionUrl);
     setCompanionConnected(ok);
+    if (ok) {
+      const metrics = await fetchCompanionMetrics(integrations.companionUrl);
+      setCompanionMetrics(metrics);
+    } else {
+      setCompanionMetrics(null);
+    }
     if (integrations.githubUsername.trim()) {
       const snap = await fetchGitHubSnapshot(integrations.githubUsername, true);
       if (snap) setGitHubTelemetry(snap);
@@ -135,16 +155,29 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
         <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
           <span className="flex items-center gap-2 font-label text-[10px] text-[#E2E6EC]">
             <PixelChipIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
-            {t.systemMonitor.cpuCores}
+            {companionMetrics?.cpuUsagePct !== undefined
+              ? t.systemMonitor.cpuUsage
+              : t.systemMonitor.cpuCores}
           </span>
-          <span className="font-label text-[11px] text-[#E09F3E]">{cpuCores}</span>
+          <span className="font-label text-[11px] text-[#E09F3E] tabular-nums">
+            {companionMetrics?.cpuUsagePct !== undefined
+              ? `${companionMetrics.cpuUsagePct}% (${cpuCores}T)`
+              : cpuCores}
+          </span>
         </div>
 
         <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
           <span className="font-label text-[10px] text-[#E2E6EC]">
-            {t.systemMonitor.deviceMemory}
+            {companionMetrics?.ramUsedGb !== undefined
+              ? t.systemMonitor.ramUsage
+              : t.systemMonitor.deviceMemory}
           </span>
-          <span className="font-label text-[10px] text-[#E2E6EC]">{deviceMemory}</span>
+          <span className="font-label text-[10px] text-[#E2E6EC] tabular-nums">
+            {companionMetrics?.ramUsedGb !== undefined &&
+            companionMetrics?.ramTotalGb !== undefined
+              ? `${companionMetrics.ramUsedGb} / ${companionMetrics.ramTotalGb} GB`
+              : deviceMemory}
+          </span>
         </div>
 
         <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
@@ -165,16 +198,43 @@ export const SystemMonitorWidget: React.FC<{ widget: WidgetConfig }> = ({ widget
           </span>
         </div>
 
-        <div className="flex items-center justify-between px-3 py-2 bg-[#1E2229] border-2 border-black">
-          <span className="flex items-center gap-1.5 font-label text-[10px] text-[#E2E6EC]">
-            <PixelGithubIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
-            {t.systemMonitor.githubTelemetry}
-          </span>
-          <span className="font-label text-[9px] text-[#9BA3B0] truncate max-w-[165px]">
-            {githubTelemetry
-              ? `${githubTelemetry.username} · ${githubTelemetry.latestEventSummary}`
-              : t.systemMonitor.githubNotSet}
-          </span>
+        <div className="px-3 py-2 bg-[#1E2229] border-2 border-black space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-label text-[10px] text-[#E2E6EC]">
+              <PixelGithubIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
+              {t.systemMonitor.githubTelemetry}
+            </span>
+            {githubTelemetry ? (
+              <a
+                href={githubTelemetry.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-label text-[9px] text-[#22D3EE] hover:underline truncate max-w-[165px]"
+              >
+                {githubTelemetry.username} ({githubTelemetry.publicRepos})
+              </a>
+            ) : (
+              <span className="font-label text-[9px] text-[#9BA3B0]">
+                {t.systemMonitor.githubNotSet}
+              </span>
+            )}
+          </div>
+          {githubTelemetry && githubTelemetry.repos.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1 border-t border-[#323844]">
+              {githubTelemetry.repos.map((repo) => (
+                <a
+                  key={repo.name}
+                  href={repo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-label text-[9px] px-1.5 py-0.5 bg-[#121417] border border-black text-[#E2E6EC] hover:border-[#22D3EE] truncate max-w-[130px]"
+                  title={`${repo.name}${repo.language ? ` (${repo.language})` : ''}`}
+                >
+                  {repo.name} ★{repo.stars}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
         <div

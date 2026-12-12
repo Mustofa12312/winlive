@@ -3,6 +3,7 @@ import { useBoardStore } from '@/stores/useBoardStore';
 import { useViewportSync } from '@/hooks/useWindowSize';
 import { registerLivelyBridge } from '@/services/lively/livelyBridge';
 import { readCachedThemeFromLocalStorage } from '@/services/storage/db';
+import { extractGoogleHashToken } from '@/services/google/googleService';
 import { DigitalBoard } from '@/components/board/DigitalBoard';
 
 export const App: React.FC = () => {
@@ -12,6 +13,7 @@ export const App: React.FC = () => {
   useViewportSync();
 
   useEffect(() => {
+    extractGoogleHashToken();
     void hydrate(window.innerWidth, window.innerHeight);
     const cleanupLively = registerLivelyBridge();
     return () => {

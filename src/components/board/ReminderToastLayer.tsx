@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useBoardStore } from '@/stores/useBoardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { PixelBellIcon, PixelCloseIcon } from '@/components/ui/PixelIcons';
@@ -9,6 +9,7 @@ export const ReminderToastLayer: React.FC = () => {
   const alerts = useBoardStore((s) => s.activeReminderAlerts);
   const pushReminderAlert = useBoardStore((s) => s.pushReminderAlert);
   const dismissReminderAlert = useBoardStore((s) => s.dismissReminderAlert);
+  const notifiedDesktopRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const checkReminders = () => {
@@ -35,6 +36,20 @@ export const ReminderToastLayer: React.FC = () => {
             startTime: evt.startTime,
             minutesLeft: diff,
           });
+          if (
+            !notifiedDesktopRef.current.has(evt.id) &&
+            typeof Notification !== 'undefined' &&
+            Notification.permission === 'granted'
+          ) {
+            notifiedDesktopRef.current.add(evt.id);
+            try {
+              new Notification(evt.title, {
+                body: `${evt.startTime} (${diff}m)`,
+              });
+            } catch {
+              // Ignore Notification constructor errors in restricted WebViews
+            }
+          }
         }
       }
     };

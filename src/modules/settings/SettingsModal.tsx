@@ -15,11 +15,18 @@ import { NOTE_COLOR_KEYS, getNoteColors } from '@/utils/colors';
 import { formatISODate } from '@/utils/date';
 import {
   buildGoogleOAuthPkceUrl,
+  fetchCompanionMetrics,
   fetchGitHubSnapshot,
   parseIcsCalendar,
   pingCompanionBridge,
   resizeImageToDataUrl,
 } from '@/services/sync/integrationService';
+import {
+  clearGoogleSessionToken,
+  getGoogleSessionToken,
+  setGoogleSessionToken,
+  syncGoogleWorkspace,
+} from '@/services/google/googleService';
 import {
   PixelCloseIcon,
   PixelDownloadIcon,
@@ -70,7 +77,11 @@ export const SettingsModal: React.FC = () => {
   const importBackup = useBoardStore((s) => s.importBackup);
   const importCalendarEvents = useBoardStore((s) => s.importCalendarEvents);
   const setCompanionConnected = useBoardStore((s) => s.setCompanionConnected);
+  const setCompanionMetrics = useBoardStore((s) => s.setCompanionMetrics);
   const setGitHubTelemetry = useBoardStore((s) => s.setGitHubTelemetry);
+  const googleWorkspace = useBoardStore((s) => s.googleWorkspace);
+  const setGoogleWorkspace = useBoardStore((s) => s.setGoogleWorkspace);
+  const disconnectGoogle = useBoardStore((s) => s.disconnectGoogle);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('appearance');
   const [confirmResetSample, setConfirmResetSample] = useState(false);
@@ -86,6 +97,7 @@ export const SettingsModal: React.FC = () => {
   const [googleClientDraft, setGoogleClientDraft] = useState(
     settings.integrations.googleClientId
   );
+  const [googleTokenDraft, setGoogleTokenDraft] = useState(() => getGoogleSessionToken());
   const [githubDraft, setGithubDraft] = useState(settings.integrations.githubUsername);
   const [companionDraft, setCompanionDraft] = useState(
     settings.integrations.companionUrl
@@ -199,8 +211,11 @@ export const SettingsModal: React.FC = () => {
 
   const saveAndSyncIntegrations = async (runSyncTest: boolean) => {
     const cleanGoogle = googleClientDraft.trim();
+    const cleanToken = googleTokenDraft.trim();
     const cleanGh = githubDraft.trim();
     const cleanCompanion = companionDraft.trim() || 'http://localhost:4820';
+
+    if (cleanToken) setGoogleSessionToken(cleanToken);
 
     updateSettings({
       integrations: {
@@ -224,9 +239,36 @@ export const SettingsModal: React.FC = () => {
       }
     }
 
+    if (cleanToken) {
+      try {
+        const ws = await syncGoogleWorkspace(cleanToken);
+        importCalendarEvents(ws.events);
+        setGoogleWorkspace(ws.snapshot);
+        updateSettings({
+          integrations: {
+            ...settings.integrations,
+            googleClientId: cleanGoogle,
+            googleConnected: true,
+            googleAccountEmail: ws.snapshot.email,
+            githubUsername: cleanGh,
+            companionUrl: cleanCompanion,
+          },
+        });
+        anySuccess = true;
+      } catch {
+        // Token expired or blocked
+      }
+    }
+
     const compOk = await pingCompanionBridge(cleanCompanion);
     setCompanionConnected(compOk);
-    if (compOk) anySuccess = true;
+    if (compOk) {
+      const metrics = await fetchCompanionMetrics(cleanCompanion);
+      setCompanionMetrics(metrics);
+      anySuccess = true;
+    } else {
+      setCompanionMetrics(null);
+    }
 
     setSyncingIntegration(false);
     setIntegrationMessage({
@@ -945,6 +987,18 @@ export const SettingsModal: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
+                    {t.settings.googleTokenLabel}
+                  </label>
+                  <input
+                    type="password"
+                    placeholder="ya29...."
+                    value={googleTokenDraft}
+                    onChange={(e) => setGoogleTokenDraft(e.target.value)}
+                    className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-label text-[10px] text-[#9BA3B0] mb-1">
                     {t.settings.githubUsername}
                   </label>
                   <input
@@ -995,7 +1049,54 @@ export const SettingsModal: React.FC = () => {
                       {t.settings.launchGoogleOAuth}
                     </a>
                   )}
+
+                  {(settings.integrations.googleConnected || googleTokenDraft.trim()) && (
+                    <button
+                      type="button"
+                      data-testid="disconnect-google-btn"
+                      onClick={() => {
+                        clearGoogleSessionToken();
+                        setGoogleTokenDraft('');
+                        disconnectGoogle();
+                      }}
+                      className="pixel-bevel-btn px-4 py-2 bg-[#2F3642] text-[#E04F44] border-2 border-black font-label text-[10px]"
+                    >
+                      {t.settings.disconnect}
+                    </button>
+                  )}
                 </div>
+
+                {googleWorkspace && (
+                  <div className="p-3 bg-[#1E2229] border-2 border-black space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-label text-[10px] text-[#6E9B3B]">
+                        {t.settings.googleConnectedAs}
+                        {googleWorkspace.email ? ` · ${googleWorkspace.email}` : ''}
+                      </span>
+                    </div>
+                    <p className="font-body text-[12px] text-[#9BA3B0]">
+                      {t.settings.googleWorkspaceSummary
+                        .replace('{cal}', String(googleWorkspace.syncedCalendarCount))
+                        .replace('{mail}', String(googleWorkspace.unreadEmails))
+                        .replace('{files}', String(googleWorkspace.recentDriveFiles.length))}
+                    </p>
+                    {googleWorkspace.recentDriveFiles.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {googleWorkspace.recentDriveFiles.map((f) => (
+                          <a
+                            key={f.id}
+                            href={f.webViewLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-label text-[9px] px-2 py-0.5 bg-[#121417] border border-black text-[#E2E6EC] hover:border-[#22D3EE]"
+                          >
+                            {f.name}
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {integrationMessage && (
                   <p

@@ -5,6 +5,7 @@ import { applyLivelyProperty, registerLivelyBridge } from '@/services/lively/liv
 import { computeDefaultWidgets } from '@/utils/layout';
 import { createSampleNotes, createSampleStickers } from '@/services/storage/seed';
 import { parseIcsCalendar } from '@/services/sync/integrationService';
+import { ambientAudioEngine } from '@/services/audio/ambientAudioService';
 
 async function resetDbAndStore() {
   await db.transaction(
@@ -278,5 +279,27 @@ describe('Board Store & IndexedDB Persistence', () => {
     const duplicateCount = useBoardStore.getState().importCalendarEvents(parsed);
     expect(firstCount).toBe(1);
     expect(duplicateCount).toBe(0);
+  });
+
+  it('handles ambient audio engine state and Google Workspace disconnect safely', async () => {
+    await useBoardStore.getState().hydrate(1920, 1080);
+
+    ambientAudioEngine.setVolume(0.4);
+    ambientAudioEngine.setTrack('rain');
+    expect(ambientAudioEngine.getState().track).toBe('rain');
+    expect(ambientAudioEngine.getState().volume).toBe(0.4);
+    ambientAudioEngine.setTrack('off');
+
+    useBoardStore.getState().updateSettings({
+      integrations: {
+        ...useBoardStore.getState().settings.integrations,
+        googleConnected: true,
+        googleAccountEmail: 'pilot@example.com',
+      },
+    });
+    expect(useBoardStore.getState().settings.integrations.googleConnected).toBe(true);
+    useBoardStore.getState().disconnectGoogle();
+    expect(useBoardStore.getState().settings.integrations.googleConnected).toBe(false);
+    expect(useBoardStore.getState().settings.integrations.googleAccountEmail).toBeUndefined();
   });
 });

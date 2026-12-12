@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import type {
+  AmbientTrackId,
   BoardSticker,
   CalendarEvent,
+  CompanionMetricsSnapshot,
   GitHubTelemetrySnapshot,
+  GoogleWorkspaceSnapshot,
   KanbanCard,
   KanbanColumnId,
   PetSettings,
@@ -71,6 +74,10 @@ interface BoardState {
   weather: WeatherSnapshot | null;
   githubTelemetry: GitHubTelemetrySnapshot | null;
   companionConnected: boolean;
+  companionMetrics: CompanionMetricsSnapshot | null;
+  googleWorkspace: GoogleWorkspaceSnapshot | null;
+  ambientTrack: AmbientTrackId;
+  ambientVolume: number;
   activeReminderAlerts: ActiveReminderAlert[];
   dismissedAlertIds: string[];
   petFeedbackToken: { id: string; text: string } | null;
@@ -87,6 +94,11 @@ interface BoardState {
   setWeather: (weather: WeatherSnapshot | null) => void;
   setGitHubTelemetry: (snap: GitHubTelemetrySnapshot | null) => void;
   setCompanionConnected: (connected: boolean) => void;
+  setCompanionMetrics: (metrics: CompanionMetricsSnapshot | null) => void;
+  setGoogleWorkspace: (snap: GoogleWorkspaceSnapshot | null) => void;
+  setAmbientTrack: (track: AmbientTrackId) => void;
+  setAmbientVolume: (vol: number) => void;
+  disconnectGoogle: () => void;
   pushReminderAlert: (alert: ActiveReminderAlert) => void;
   dismissReminderAlert: (eventId: string) => void;
 
@@ -182,6 +194,10 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   weather: null,
   githubTelemetry: null,
   companionConnected: false,
+  companionMetrics: null,
+  googleWorkspace: null,
+  ambientTrack: 'off',
+  ambientVolume: 0.25,
   activeReminderAlerts: [],
   dismissedAlertIds: [],
   petFeedbackToken: null,
@@ -230,6 +246,31 @@ export const useBoardStore = create<BoardState>((set, get) => ({
   setGitHubTelemetry: (githubTelemetry) => set({ githubTelemetry }),
 
   setCompanionConnected: (companionConnected) => set({ companionConnected }),
+
+  setCompanionMetrics: (companionMetrics) => set({ companionMetrics }),
+
+  setGoogleWorkspace: (googleWorkspace) => set({ googleWorkspace }),
+
+  setAmbientTrack: (ambientTrack) => set({ ambientTrack }),
+
+  setAmbientVolume: (ambientVolume) => set({ ambientVolume }),
+
+  disconnectGoogle: () => {
+    set((state) => {
+      const next: ThemeSettings = {
+        ...state.settings,
+        integrations: {
+          ...state.settings.integrations,
+          googleConnected: false,
+          googleAccountEmail: undefined,
+        },
+        id: 'default',
+      };
+      void db.settings.put(next);
+      cacheThemeToLocalStorage(next);
+      return { settings: next, googleWorkspace: null };
+    });
+  },
 
   pushReminderAlert: (alert) => {
     set((state) => {

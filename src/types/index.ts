@@ -208,13 +208,40 @@ export interface WeatherSnapshot {
   updatedAt: string;
 }
 
+export interface GitHubRepoItem {
+  name: string;
+  url: string;
+  language?: string;
+  stars: number;
+}
+
 export interface GitHubTelemetrySnapshot {
   username: string;
+  profileUrl: string;
   publicRepos: number;
   followers: number;
   latestEventSummary: string;
+  repos: GitHubRepoItem[];
   fetchedAt: string;
 }
+
+export interface CompanionMetricsSnapshot {
+  cpuUsagePct?: number;
+  ramUsedGb?: number;
+  ramTotalGb?: number;
+  hostname?: string;
+  uptimeMinutes?: number;
+}
+
+export interface GoogleWorkspaceSnapshot {
+  email?: string;
+  unreadEmails: number;
+  recentDriveFiles: { id: string; name: string; webViewLink: string }[];
+  syncedCalendarCount: number;
+  syncedAt: string;
+}
+
+export type AmbientTrackId = 'off' | 'rain' | 'cockpit-hum' | 'brown-noise';
 
 export interface IntegrationConfig {
   googleClientId: string;
