@@ -21,12 +21,12 @@ import {
   PixelTrashIcon,
 } from '@/components/ui/PixelIcons';
 
-const COLUMNS: { id: KanbanColumnId; headerBg: string; headerText: string }[] = [
-  { id: 'backlog', headerBg: 'bg-[#2F3642]', headerText: 'text-[#E2E6EC]' },
-  { id: 'todo', headerBg: 'bg-[#2B4C7E]', headerText: 'text-[#EEF4FF]' },
-  { id: 'in_progress', headerBg: 'bg-[#822700]', headerText: 'text-[#FFDBCF]' },
-  { id: 'review', headerBg: 'bg-[#E09F3E]', headerText: 'text-[#121417]' },
-  { id: 'done', headerBg: 'bg-[#4A5D23]', headerText: 'text-[#F2F7E6]' },
+const COLUMNS: { id: KanbanColumnId; accentDot: string }[] = [
+  { id: 'backlog', accentDot: 'bg-[#9BA3B0]' },
+  { id: 'todo', accentDot: 'bg-[#22D3EE]' },
+  { id: 'in_progress', accentDot: 'bg-[#D9531E]' },
+  { id: 'review', accentDot: 'bg-[#E09F3E]' },
+  { id: 'done', accentDot: 'bg-[#6E9B3B]' },
 ];
 
 const PRIORITY_STYLE: Record<TodoPriority, string> = {
@@ -135,8 +135,7 @@ const DraggableKanbanCard: React.FC<DraggableKanbanCardProps> = ({
 
 interface DroppableColumnProps {
   colId: KanbanColumnId;
-  headerBg: string;
-  headerText: string;
+  accentDot: string;
   title: string;
   cards: KanbanCard[];
   colIndex: number;
@@ -146,8 +145,7 @@ interface DroppableColumnProps {
 
 const DroppableColumn: React.FC<DroppableColumnProps> = ({
   colId,
-  headerBg,
-  headerText,
+  accentDot,
   title,
   cards,
   colIndex,
@@ -164,11 +162,12 @@ const DroppableColumn: React.FC<DroppableColumnProps> = ({
         isOver ? 'border-[#D9531E]' : 'border-black'
       }`}
     >
-      <div
-        className={`flex items-center justify-between px-2 py-1.5 border-b-2 border-black ${headerBg} ${headerText}`}
-      >
-        <span className="font-label text-[10px] font-bold">{title}</span>
-        <span className="font-label text-[10px] px-1.5 bg-[#121417] text-[#E2E6EC] border border-black">
+      <div className="flex items-center justify-between px-2.5 py-1.5 border-b-2 border-black bg-[#2F3642] text-[#E2E6EC]">
+        <span className="inline-flex items-center gap-1.5 font-label text-[10px] font-bold">
+          <span className={`w-2 h-2 shrink-0 ${accentDot}`} />
+          {title}
+        </span>
+        <span className="font-label text-[10px] px-1.5 bg-[#121417] text-[#E2E6EC] border border-black tabular-nums">
           {cards.length}
         </span>
       </div>

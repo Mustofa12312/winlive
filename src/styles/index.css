@@ -48,6 +48,7 @@
   --tph-success: #6E9B3B;
   --tph-error: #E04F44;
   --tph-black: #000000;
+  --tph-icon-cutout: #121417;
 
   /* Default Font Preset: Tactical Cyber HUD */
   --tph-font-display: "Chakra Petch", sans-serif;
@@ -97,6 +98,7 @@
   --tph-warning: #fbbf24;
   --tph-success: #34d399;
   --tph-error: #f87171;
+  --tph-icon-cutout: #060c16;
 }
 
 html,
@@ -479,6 +481,13 @@ svg.pixel-icon {
   background: #22d3ee;
 }
 
+/* Unified Cockpit Instrument Headers across all widgets */
+.ui-style-cockpit .pixel-window > header {
+  background: linear-gradient(180deg, rgba(16, 29, 49, 0.96) 0%, rgba(10, 18, 33, 0.94) 100%);
+  color: #eef6ff;
+  border-bottom-color: rgba(34, 211, 238, 0.28);
+}
+
 /* Sci-Fi Cockpit Palette & Laser Hairline Mapping across Modules */
 .ui-style-cockpit .border-2 {
   border-width: 1px;
@@ -486,6 +495,10 @@ svg.pixel-icon {
 
 .ui-style-cockpit .border-b-2 {
   border-bottom-width: 1px;
+}
+
+.ui-style-cockpit .border-t-2 {
+  border-top-width: 1px;
 }
 
 .ui-style-cockpit .border-r-2 {
@@ -502,6 +515,10 @@ svg.pixel-icon {
 
 .ui-style-cockpit .border-\[\#323844\] {
   border-color: rgba(56, 189, 248, 0.16);
+}
+
+.ui-style-cockpit .border-\[\#E09F3E\] {
+  border-color: #fbbf24;
 }
 
 .ui-style-cockpit .border-\[\#D9531E\],
@@ -521,6 +538,10 @@ svg.pixel-icon {
 
 .ui-style-cockpit .bg-\[\#1E2229\] {
   background-color: rgba(8, 15, 28, 0.84);
+}
+
+.ui-style-cockpit .hover\:bg-\[\#1E2229\]:hover {
+  background-color: rgba(14, 26, 46, 0.9);
 }
 
 .ui-style-cockpit .bg-\[\#181B20\] {
@@ -552,7 +573,8 @@ svg.pixel-icon {
   background-color: rgba(6, 78, 59, 0.5);
 }
 
-.ui-style-cockpit .bg-\[\#D9531E\] {
+.ui-style-cockpit .bg-\[\#D9531E\],
+.ui-style-cockpit .hover\:bg-\[\#D9531E\]:hover {
   background-color: #f59e0b;
 }
 
@@ -564,6 +586,14 @@ svg.pixel-icon {
   background-color: #22d3ee;
 }
 
+.ui-style-cockpit .bg-\[\#E04F44\] {
+  background-color: #ef4444;
+}
+
+.ui-style-cockpit .accent-\[\#D9531E\] {
+  accent-color: #22d3ee;
+}
+
 .ui-style-cockpit .text-\[\#D9531E\] {
   color: #22d3ee;
 }
@@ -573,8 +603,22 @@ svg.pixel-icon {
   color: #fbbf24;
 }
 
-.ui-style-cockpit .text-\[\#E2E6EC\] {
+.ui-style-cockpit .text-\[\#6E9B3B\] {
+  color: #34d399;
+}
+
+.ui-style-cockpit .text-\[\#E04F44\],
+.ui-style-cockpit .hover\:text-\[\#E04F44\]:hover {
+  color: #f87171;
+}
+
+.ui-style-cockpit .text-\[\#E2E6EC\],
+.ui-style-cockpit .hover\:text-\[\#E2E6EC\]:hover {
   color: #eef6ff;
+}
+
+.ui-style-cockpit .hover\:text-\[\#121417\]:hover {
+  color: #04080f;
 }
 
 .ui-style-cockpit .text-\[\#9BA3B0\] {

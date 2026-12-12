@@ -71,7 +71,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
   const effectiveHeight = isMaximized
     ? Math.max(280, viewport.height - 96)
     : widget.minimized
-      ? 42
+      ? 36
       : resizeDraft?.height ?? widget.height;
 
   const effectiveX = isMaximized ? 16 : widget.x;
@@ -185,7 +185,7 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
 
       {/* Window Title Bar */}
       <header
-        className={`flex items-center justify-between gap-2 px-3 py-1.5 border-b-2 border-black ${headerBgClass} ${headerTextClass} ${
+        className={`h-9 shrink-0 flex items-center justify-between gap-2 px-3 border-b-2 border-black ${headerBgClass} ${headerTextClass} ${
           widget.minimized ? 'border-b-0' : ''
         }`}
       >
@@ -197,6 +197,20 @@ export const WidgetContainer: React.FC<WidgetContainerProps> = ({
             isMaximized || isLocked ? 'cursor-default' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
+          {isCockpit && (
+            <span
+              aria-hidden="true"
+              className={`w-1 h-3.5 shrink-0 ${
+                ditherTone === 'blue'
+                  ? 'bg-[#22D3EE]'
+                  : ditherTone === 'olive'
+                    ? 'bg-[#10B981]'
+                    : ditherTone === 'steel'
+                      ? 'bg-[#94A3B8]'
+                      : 'bg-[#F59E0B]'
+              }`}
+            />
+          )}
           {isLocked ? (
             <PixelLockIcon className="w-3 h-3 shrink-0 opacity-80" />
           ) : (

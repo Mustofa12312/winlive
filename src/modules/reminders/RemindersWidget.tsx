@@ -97,11 +97,11 @@ export const RemindersWidget: React.FC<RemindersWidgetProps> = ({ widget }) => {
                         key={task.id}
                         type="button"
                         onClick={() => toggleTodoStatus(task.id)}
-                        className="w-full text-left bg-[#822700] hover:brightness-110 border-2 border-black px-2.5 py-1.5 flex items-center justify-between gap-2"
+                        className="w-full text-left bg-[#1E2229] hover:bg-[#2F3642] border-2 border-black border-l-[3px] border-l-[#E09F3E] px-2.5 py-1.5 flex items-center justify-between gap-2"
                       >
                         <span className="inline-flex items-center gap-2 min-w-0">
-                          <span className="w-2 h-2 bg-[#D9531E] border border-black shrink-0 block" />
-                          <span className="font-body text-[13px] text-[#FFDBCF] truncate">
+                          <span className="w-2 h-2 bg-[#E09F3E] shrink-0 block" />
+                          <span className="font-body text-[13px] text-[#E2E6EC] truncate">
                             {task.title}
                           </span>
                         </span>

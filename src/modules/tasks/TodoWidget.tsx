@@ -440,10 +440,10 @@ export const TodoWidget: React.FC<TodoWidgetProps> = ({ widget }) => {
                 key={tab.id}
                 type="button"
                 onClick={() => handleFilterChange(tab.id)}
-                className={`px-2 py-0.5 font-label text-[10px] border-2 ${
+                className={`px-2 py-1 font-label text-[10px] border-2 border-black ${
                   filter === tab.id
-                    ? 'pixel-shadow-sm bg-[#4A5D23] text-[#F2F7E6] border-black'
-                    : 'bg-[#1E2229] text-[#9BA3B0] border-[#4E5766] hover:text-[#E2E6EC]'
+                    ? 'pixel-shadow-sm bg-[#4A5D23] text-[#F2F7E6]'
+                    : 'bg-[#1E2229] text-[#9BA3B0] hover:text-[#E2E6EC]'
                 }`}
               >
                 {tab.label}

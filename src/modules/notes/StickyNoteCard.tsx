@@ -131,8 +131,30 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
         backgroundColor: palette.cardBg,
         color: palette.textColor,
       }}
-      className="pixel-card-shadow border-2 border-black flex flex-col group"
+      className="pixel-card-shadow border-2 border-black flex flex-col group overflow-visible"
     >
+      {/* Cockpit Vector Corner Reticles */}
+      {isCockpit && settings.showDecorations && (
+        <>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[1px] -left-[1px] w-2 h-2 border-t-[2px] border-l-[2px] border-[#22D3EE]/80 z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-[1px] -right-[1px] w-2 h-2 border-t-[2px] border-r-[2px] border-[#22D3EE]/80 z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-[1px] -left-[1px] w-2 h-2 border-b-[2px] border-l-[2px] border-[#22D3EE]/80 z-20"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-[1px] -right-[1px] w-2 h-2 border-b-[2px] border-r-[2px] border-[#22D3EE]/80 z-20"
+          />
+        </>
+      )}
+
       {/* Top Strip: Telemetry LED Bar (Cockpit) or Pixel Dither Strip */}
       {showStrip && (
         <div
@@ -189,11 +211,11 @@ export const StickyNoteCard: React.FC<StickyNoteCardProps> = ({ note }) => {
           >
             <PixelGripIcon className="w-3 h-3 text-[#9BA3B0] shrink-0" />
             {note.pinned ? (
-              <span className="font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 py-0.5 leading-none">
+              <span className="h-5 inline-flex items-center font-label text-[10px] bg-[#D9531E] text-[#121417] border-2 border-black px-1.5 leading-none">
                 {t.notes.pinnedBadge}
               </span>
             ) : (
-              <span className="font-label text-[10px] text-[#9BA3B0] truncate">
+              <span className="h-5 inline-flex items-center font-label text-[10px] text-[#9BA3B0] truncate leading-none">
                 {palette.badgeText}
               </span>
             )}

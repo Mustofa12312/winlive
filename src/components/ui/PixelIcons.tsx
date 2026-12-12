@@ -37,7 +37,7 @@ export const PixelTargetIcon: React.FC<IconProps> = ({ className = 'w-5 h-5' }) 
     <rect x="1" y="7" width="4" height="2" />
     <rect x="11" y="7" width="4" height="2" />
     <rect x="5" y="5" width="6" height="6" />
-    <rect x="7" y="7" width="2" height="2" fill="#121417" />
+    <rect x="7" y="7" width="2" height="2" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -117,7 +117,7 @@ export const PixelEyeIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' })
     <rect x="2" y="6" width="12" height="2" />
     <rect x="5" y="4" width="6" height="2" />
     <rect x="5" y="8" width="6" height="2" />
-    <rect x="7" y="6" width="2" height="2" fill="#181B20" />
+    <rect x="7" y="6" width="2" height="2" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -179,8 +179,8 @@ export const PixelTrashIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' 
     <rect x="4" y="2" width="8" height="2" />
     <rect x="2" y="4" width="12" height="2" />
     <rect x="3" y="6" width="10" height="8" />
-    <rect x="6" y="7" width="1" height="5" fill="#181B20" />
-    <rect x="9" y="7" width="1" height="5" fill="#181B20" />
+    <rect x="6" y="7" width="1" height="5" fill="var(--tph-icon-cutout, #121417)" />
+    <rect x="9" y="7" width="1" height="5" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -189,7 +189,7 @@ export const PixelCopyIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }
     <rect x="5" y="2" width="9" height="2" />
     <rect x="12" y="4" width="2" height="8" />
     <rect x="2" y="5" width="9" height="9" />
-    <rect x="4" y="7" width="5" height="5" fill="#181B20" />
+    <rect x="4" y="7" width="5" height="5" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -207,7 +207,7 @@ export const PixelCalendarIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }
     <rect x="2" y="3" width="12" height="11" />
     <rect x="4" y="1" width="2" height="2" />
     <rect x="10" y="1" width="2" height="2" />
-    <rect x="4" y="6" width="8" height="6" fill="#1B3154" />
+    <rect x="4" y="6" width="8" height="6" fill="var(--tph-icon-cutout, #121417)" />
     <rect x="5" y="8" width="2" height="2" />
     <rect x="9" y="8" width="2" height="2" />
   </svg>
@@ -227,8 +227,8 @@ export const PixelTaskListIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }
 export const PixelNoteIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   <svg className={`pixel-icon ${className}`} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
     <rect x="3" y="2" width="10" height="12" />
-    <rect x="5" y="5" width="6" height="2" fill="#181B20" />
-    <rect x="5" y="8" width="4" height="2" fill="#181B20" />
+    <rect x="5" y="5" width="6" height="2" fill="var(--tph-icon-cutout, #121417)" />
+    <rect x="5" y="8" width="4" height="2" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -301,8 +301,8 @@ export const PixelPaletteIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5
   <svg className={`pixel-icon ${className}`} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
     <rect x="3" y="3" width="10" height="8" />
     <rect x="5" y="11" width="6" height="2" />
-    <rect x="5" y="5" width="2" height="2" fill="#121417" />
-    <rect x="9" y="5" width="2" height="2" fill="#121417" />
+    <rect x="5" y="5" width="2" height="2" fill="var(--tph-icon-cutout, #121417)" />
+    <rect x="9" y="5" width="2" height="2" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -312,7 +312,7 @@ export const PixelLockIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }
     <rect x="4" y="4" width="2" height="3" />
     <rect x="10" y="4" width="2" height="3" />
     <rect x="3" y="7" width="10" height="7" />
-    <rect x="7" y="9" width="2" height="3" fill="#121417" />
+    <rect x="7" y="9" width="2" height="3" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -321,7 +321,7 @@ export const PixelUnlockIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5'
     <rect x="5" y="2" width="6" height="2" />
     <rect x="4" y="4" width="2" height="3" />
     <rect x="3" y="7" width="10" height="7" />
-    <rect x="7" y="9" width="2" height="3" fill="#121417" />
+    <rect x="7" y="9" width="2" height="3" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -338,7 +338,7 @@ export const PixelSearchIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5'
 export const PixelGithubIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' }) => (
   <svg className={`pixel-icon ${className}`} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
     <rect x="2" y="3" width="12" height="10" />
-    <rect x="4" y="5" width="8" height="6" fill="#1E2229" />
+    <rect x="4" y="5" width="8" height="6" fill="var(--tph-icon-cutout, #121417)" />
     <rect x="5" y="7" width="2" height="2" />
     <rect x="9" y="7" width="2" height="2" />
   </svg>
@@ -359,8 +359,8 @@ export const PixelGlobeIcon: React.FC<IconProps> = ({ className = 'w-3.5 h-3.5' 
     <rect x="4" y="2" width="8" height="2" />
     <rect x="2" y="4" width="12" height="8" />
     <rect x="4" y="12" width="8" height="2" />
-    <rect x="7" y="4" width="2" height="8" fill="#1E2229" />
-    <rect x="2" y="7" width="12" height="2" fill="#1E2229" />
+    <rect x="7" y="4" width="2" height="8" fill="var(--tph-icon-cutout, #121417)" />
+    <rect x="2" y="7" width="12" height="2" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 
@@ -427,7 +427,7 @@ export const PixelCodeIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) =>
 export const PixelChipIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) => (
   <svg className={`pixel-icon ${className}`} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
     <rect x="4" y="4" width="8" height="8" />
-    <rect x="6" y="6" width="4" height="4" fill="#1E2229" />
+    <rect x="6" y="6" width="4" height="4" fill="var(--tph-icon-cutout, #121417)" />
     <rect x="6" y="1" width="1" height="3" />
     <rect x="9" y="1" width="1" height="3" />
     <rect x="6" y="12" width="1" height="3" />
@@ -460,7 +460,7 @@ export const PixelShieldIcon: React.FC<IconProps> = ({ className = 'w-4 h-4' }) 
     <rect x="3" y="2" width="10" height="6" />
     <rect x="4" y="8" width="8" height="3" />
     <rect x="6" y="11" width="4" height="3" />
-    <rect x="7" y="4" width="2" height="5" fill="#121417" />
+    <rect x="7" y="4" width="2" height="5" fill="var(--tph-icon-cutout, #121417)" />
   </svg>
 );
 

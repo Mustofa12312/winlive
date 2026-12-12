@@ -101,6 +101,7 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
   const activeTasksCount = todos.filter((item) => item.status !== 'completed').length;
   const todayEventsCount = events.filter((evt) => evt.date === todayISO).length;
   const notesCount = notes.length;
+  const isCockpit = (settings.uiStyle ?? 'sci-fi-cockpit') === 'sci-fi-cockpit';
 
   const commitName = () => {
     const trimmed = nameDraft.trim();
@@ -155,9 +156,15 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
       <div className="flex-1 px-4 py-2 flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap overflow-hidden">
         {/* Left: Greeting + Date */}
         <div className="flex items-center gap-3 min-w-0 shrink-0">
-          <div className="w-10 h-10 bg-[#2B4C7E] border-2 border-black pixel-shadow-sm flex items-center justify-center shrink-0">
+          <div
+            className={`w-10 h-10 border-2 border-black pixel-shadow-sm flex items-center justify-center shrink-0 ${
+              isCockpit ? 'bg-[#1E2229]' : 'bg-[#2B4C7E]'
+            }`}
+          >
             {isNight ? (
-              <PixelMoonIcon className="w-6 h-6 text-[#E09F3E]" />
+              <PixelMoonIcon
+                className={`w-6 h-6 ${isCockpit ? 'text-[#22D3EE]' : 'text-[#E09F3E]'}`}
+              />
             ) : (
               <PixelSunIcon className="w-6 h-6 text-[#E09F3E]" />
             )}
@@ -207,21 +214,51 @@ export const ClockWidget: React.FC<ClockWidgetProps> = ({ widget }) => {
         {/* Center: Telemetry Status Chips */}
         <div className="flex items-center gap-1.5 flex-wrap xl:flex-nowrap justify-center">
           {renderWeatherBadge()}
-          <div className="pixel-shadow-sm bg-[#2D3A14] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5 whitespace-nowrap">
-            <PixelTaskListIcon className="w-3.5 h-3.5 text-[#D4ECA2]" />
-            <span className="font-label text-[10px] text-[#D4ECA2]">
+          <div
+            className={`pixel-shadow-sm border-2 border-black px-2 py-1 inline-flex items-center gap-1.5 whitespace-nowrap ${
+              isCockpit ? 'bg-[#1E2229]' : 'bg-[#2D3A14]'
+            }`}
+          >
+            <PixelTaskListIcon
+              className={`w-3.5 h-3.5 ${isCockpit ? 'text-[#6E9B3B]' : 'text-[#D4ECA2]'}`}
+            />
+            <span
+              className={`font-label text-[10px] ${
+                isCockpit ? 'text-[#E2E6EC]' : 'text-[#D4ECA2]'
+              }`}
+            >
               {activeTasksCount} {t.clock.tasksRemaining}
             </span>
           </div>
-          <div className="pixel-shadow-sm bg-[#1B3154] border-2 border-black px-2 py-1 inline-flex items-center gap-1.5 whitespace-nowrap">
-            <PixelCalendarIcon className="w-3.5 h-3.5 text-[#D6E3FF]" />
-            <span className="font-label text-[10px] text-[#D6E3FF]">
+          <div
+            className={`pixel-shadow-sm border-2 border-black px-2 py-1 inline-flex items-center gap-1.5 whitespace-nowrap ${
+              isCockpit ? 'bg-[#1E2229]' : 'bg-[#1B3154]'
+            }`}
+          >
+            <PixelCalendarIcon
+              className={`w-3.5 h-3.5 ${isCockpit ? 'text-[#22D3EE]' : 'text-[#D6E3FF]'}`}
+            />
+            <span
+              className={`font-label text-[10px] ${
+                isCockpit ? 'text-[#E2E6EC]' : 'text-[#D6E3FF]'
+              }`}
+            >
               {todayEventsCount} {t.clock.eventsToday}
             </span>
           </div>
-          <div className="hidden xl:inline-flex pixel-shadow-sm bg-[#822700] border-2 border-black px-2 py-1 items-center gap-1.5 whitespace-nowrap">
-            <PixelNoteIcon className="w-3.5 h-3.5 text-[#FFDBCF]" />
-            <span className="font-label text-[10px] text-[#FFDBCF]">
+          <div
+            className={`hidden xl:inline-flex pixel-shadow-sm border-2 border-black px-2 py-1 items-center gap-1.5 whitespace-nowrap ${
+              isCockpit ? 'bg-[#1E2229]' : 'bg-[#822700]'
+            }`}
+          >
+            <PixelNoteIcon
+              className={`w-3.5 h-3.5 ${isCockpit ? 'text-[#E09F3E]' : 'text-[#FFDBCF]'}`}
+            />
+            <span
+              className={`font-label text-[10px] ${
+                isCockpit ? 'text-[#E2E6EC]' : 'text-[#FFDBCF]'
+              }`}
+            >
               {notesCount} {t.clock.notesCount}
             </span>
           </div>
