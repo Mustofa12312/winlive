@@ -65,6 +65,7 @@ export const BoardDock: React.FC = () => {
   const addSticker = useBoardStore((s) => s.addSticker);
   const toggleWidgetVisibility = useBoardStore((s) => s.toggleWidgetVisibility);
   const setSettingsOpen = useBoardStore((s) => s.setSettingsOpen);
+  const setCommandPaletteOpen = useBoardStore((s) => s.setCommandPaletteOpen);
   const resetAllLayouts = useBoardStore((s) => s.resetAllLayouts);
   const updateSettings = useBoardStore((s) => s.updateSettings);
   const updatePet = useBoardStore((s) => s.updatePet);
@@ -490,6 +491,18 @@ export const BoardDock: React.FC = () => {
           className="pixel-bevel-btn h-8 w-8 bg-[#2F3642] text-[#E2E6EC] border-2 border-black inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
         >
           <PixelGlobeIcon className="w-3.5 h-3.5" />
+        </button>
+
+        {/* Quick Command Palette Trigger (Ctrl+K) */}
+        <button
+          type="button"
+          onClick={() => setCommandPaletteOpen(true)}
+          data-testid="dock-command-palette"
+          title={t.dock.commandPalette}
+          aria-label={t.dock.commandPalette}
+          className="pixel-bevel-btn h-8 w-8 bg-[#2F3642] text-[#E2E6EC] border-2 border-black inline-flex items-center justify-center shrink-0 hover:bg-[#3A4250]"
+        >
+          <PixelSearchIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
         </button>
 
         {/* Language Quick Switch */}

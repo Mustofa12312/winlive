@@ -135,5 +135,34 @@ describe('Tactical Pixel HUD UI Integration', () => {
     await user.click(screen.getByTestId('ui-style-option-sci-fi-cockpit'));
     expect(useBoardStore.getState().settings.uiStyle).toBe('sci-fi-cockpit');
     expect(screen.getByTestId('digital-board-root').className).toContain('ui-style-cockpit');
+
+    // Toggle Low-GPU mode inside Settings Appearance tab
+    await user.click(screen.getByTestId('toggle-low-power'));
+    expect(useBoardStore.getState().settings.lowPowerMode).toBe(true);
+    expect(screen.getByTestId('digital-board-root').className).toContain('ui-low-gpu');
+
+    // Verify Backup Reset confirmation guard requires two steps
+    await user.click(screen.getByRole('button', { name: 'Backup' }));
+    await user.click(screen.getByTestId('backup-reset-sample-btn'));
+    expect(screen.getByTestId('confirm-reset-sample-box')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    // Verify Focus Timer inside RemindersWidget
+    expect(screen.getByTestId('focus-timer-display').textContent).toBe('25:00');
+    await user.click(screen.getByRole('button', { name: '50m' }));
+    expect(screen.getByTestId('focus-timer-display').textContent).toBe('50:00');
+
+    // Verify Interactive Checklist toggle on StickyNoteCard
+    const latestNote = useBoardStore.getState().notes[useBoardStore.getState().notes.length - 1];
+    useBoardStore.getState().updateNote(latestNote.id, { content: '- [ ] Check telemetry' });
+    await user.click(screen.getByTestId(`toggle-checklist-${latestNote.id}`));
+    await user.click(screen.getByRole('button', { name: 'Check telemetry' }));
+    expect(
+      useBoardStore.getState().notes.find((n) => n.id === latestNote.id)?.content
+    ).toContain('- [x] Check telemetry');
+
+    // Open Command Palette via Dock trigger
+    await user.click(screen.getByTestId('dock-command-palette'));
+    expect(screen.getByTestId('command-palette-overlay')).toBeInTheDocument();
   });
 });

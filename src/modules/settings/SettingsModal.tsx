@@ -14,14 +14,23 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { NOTE_COLOR_KEYS, getNoteColors } from '@/utils/colors';
 import { formatISODate } from '@/utils/date';
 import {
+  buildGoogleOAuthPkceUrl,
+  fetchGitHubSnapshot,
+  parseIcsCalendar,
+  pingCompanionBridge,
+  resizeImageToDataUrl,
+} from '@/services/sync/integrationService';
+import {
   PixelCloseIcon,
   PixelDownloadIcon,
   PixelEyeIcon,
   PixelEyeOffIcon,
+  PixelImageIcon,
   PixelLockIcon,
   PixelPaletteIcon,
   PixelResetIcon,
   PixelShieldIcon,
+  PixelTrashIcon,
   PixelUploadIcon,
 } from '@/components/ui/PixelIcons';
 
@@ -59,12 +68,21 @@ export const SettingsModal: React.FC = () => {
   const restoreSampleData = useBoardStore((s) => s.restoreSampleData);
   const exportBackup = useBoardStore((s) => s.exportBackup);
   const importBackup = useBoardStore((s) => s.importBackup);
+  const importCalendarEvents = useBoardStore((s) => s.importCalendarEvents);
+  const setCompanionConnected = useBoardStore((s) => s.setCompanionConnected);
+  const setGitHubTelemetry = useBoardStore((s) => s.setGitHubTelemetry);
 
   const [activeTab, setActiveTab] = useState<SettingsTab>('appearance');
+  const [confirmResetSample, setConfirmResetSample] = useState(false);
   const [backupMessage, setBackupMessage] = useState<{
     type: 'ok' | 'err';
     text: string;
   } | null>(null);
+  const [integrationMessage, setIntegrationMessage] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+  const [syncingIntegration, setSyncingIntegration] = useState(false);
   const [googleClientDraft, setGoogleClientDraft] = useState(
     settings.integrations.googleClientId
   );
@@ -73,6 +91,8 @@ export const SettingsModal: React.FC = () => {
     settings.integrations.companionUrl
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const wallpaperInputRef = useRef<HTMLInputElement>(null);
+  const icsInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setGoogleClientDraft(settings.integrations.googleClientId);
@@ -142,6 +162,77 @@ export const SettingsModal: React.FC = () => {
     } finally {
       e.target.value = '';
     }
+  };
+
+  const handleWallpaperUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImageToDataUrl(file);
+      updateSettings({ customWallpaperDataUrl: dataUrl });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleImportIcsFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseIcsCalendar(text);
+      if (parsed.length === 0) {
+        setBackupMessage({ type: 'err', text: t.settings.backupError });
+      } else {
+        const addedCount = importCalendarEvents(parsed);
+        setBackupMessage({
+          type: 'ok',
+          text: t.settings.icsImportedCount.replace('{n}', String(addedCount)),
+        });
+      }
+    } catch {
+      setBackupMessage({ type: 'err', text: t.settings.backupError });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const saveAndSyncIntegrations = async (runSyncTest: boolean) => {
+    const cleanGoogle = googleClientDraft.trim();
+    const cleanGh = githubDraft.trim();
+    const cleanCompanion = companionDraft.trim() || 'http://localhost:4820';
+
+    updateSettings({
+      integrations: {
+        ...settings.integrations,
+        googleClientId: cleanGoogle,
+        githubUsername: cleanGh,
+        companionUrl: cleanCompanion,
+      },
+    });
+
+    if (!runSyncTest) return;
+    setSyncingIntegration(true);
+    setIntegrationMessage(null);
+    let anySuccess = false;
+
+    if (cleanGh) {
+      const snap = await fetchGitHubSnapshot(cleanGh, true);
+      if (snap) {
+        setGitHubTelemetry(snap);
+        anySuccess = true;
+      }
+    }
+
+    const compOk = await pingCompanionBridge(cleanCompanion);
+    setCompanionConnected(compOk);
+    if (compOk) anySuccess = true;
+
+    setSyncingIntegration(false);
+    setIntegrationMessage({
+      type: anySuccess ? 'ok' : 'err',
+      text: anySuccess ? t.settings.syncSuccess : t.settings.syncFailed,
+    });
   };
 
   return (
@@ -357,6 +448,53 @@ export const SettingsModal: React.FC = () => {
                 </div>
               </section>
 
+              {/* Custom Background Wallpaper Image */}
+              <section className="p-3 border-2 border-black bg-[#1E2229] space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-label text-[11px] text-[#E09F3E]">
+                      {t.settings.customWallpaper}
+                    </h3>
+                    <p className="font-body text-[12px] text-[#9BA3B0]">
+                      {t.settings.wallpaperHint}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => wallpaperInputRef.current?.click()}
+                      className="pixel-bevel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[10px]"
+                    >
+                      <PixelImageIcon className="w-3.5 h-3.5" />
+                      <span>{t.settings.uploadWallpaper}</span>
+                    </button>
+                    {settings.customWallpaperDataUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateSettings({ customWallpaperDataUrl: undefined })}
+                        className="pixel-bevel-btn inline-flex items-center gap-1 px-2 py-1.5 bg-[#2F3642] text-[#E04F44] border-2 border-black font-label text-[10px]"
+                        title={t.settings.clearWallpaper}
+                      >
+                        <PixelTrashIcon className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    <input
+                      ref={wallpaperInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handleWallpaperUpload(e)}
+                      className="hidden"
+                    />
+                  </div>
+                </div>
+                {settings.customWallpaperDataUrl && (
+                  <div
+                    className="h-16 w-full border border-black bg-cover bg-center"
+                    style={{ backgroundImage: `url("${settings.customWallpaperDataUrl}")` }}
+                  />
+                )}
+              </section>
+
               {/* Callsign, Weather & Language */}
               <section className="grid sm:grid-cols-3 gap-3">
                 <div>
@@ -467,6 +605,21 @@ export const SettingsModal: React.FC = () => {
                   <span className="font-label text-[10px]">{t.settings.showSeconds}</span>
                   <span className="font-label text-[10px] text-[#E09F3E]">
                     {settings.showSeconds ? 'ON' : 'OFF'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="toggle-low-power"
+                  onClick={() => updateSettings({ lowPowerMode: !settings.lowPowerMode })}
+                  title={t.settings.lowPowerHint}
+                  className="flex items-center justify-between px-3 py-2 border-2 border-black bg-[#1E2229]"
+                >
+                  <span className="font-label text-[10px] text-left">
+                    {t.settings.lowPowerMode}
+                  </span>
+                  <span className="font-label text-[10px] text-[#E09F3E] shrink-0">
+                    {settings.lowPowerMode ? 'ON' : 'OFF'}
                   </span>
                 </button>
               </section>
@@ -702,13 +855,61 @@ export const SettingsModal: React.FC = () => {
 
                   <button
                     type="button"
-                    onClick={() => void restoreSampleData()}
+                    onClick={() => icsInputRef.current?.click()}
+                    className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#2F3642] text-[#E2E6EC] border-2 border-black font-label text-[10px]"
+                  >
+                    <PixelUploadIcon className="w-3.5 h-3.5 text-[#E09F3E]" />
+                    {t.settings.importIcs}
+                  </button>
+                  <input
+                    ref={icsInputRef}
+                    type="file"
+                    accept=".ics,text/calendar"
+                    onChange={(e) => void handleImportIcsFile(e)}
+                    className="hidden"
+                  />
+
+                  <button
+                    type="button"
+                    data-testid="backup-reset-sample-btn"
+                    onClick={() => setConfirmResetSample(true)}
                     className="pixel-bevel-btn inline-flex items-center gap-1.5 px-3 py-2 bg-[#2F3642] text-[#E2E6EC] border-2 border-black font-label text-[10px]"
                   >
                     <PixelResetIcon className="w-3.5 h-3.5" />
                     {t.settings.resetSampleData}
                   </button>
                 </div>
+
+                {confirmResetSample && (
+                  <div
+                    data-testid="confirm-reset-sample-box"
+                    className="p-3 bg-[#121417] border-2 border-[#D9531E] flex flex-wrap items-center justify-between gap-2"
+                  >
+                    <span className="font-body text-[13px] text-[#E2E6EC]">
+                      {t.settings.confirmResetSample}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmResetSample(false)}
+                        className="px-2.5 py-1 bg-[#2F3642] border border-black font-label text-[10px] text-[#E2E6EC]"
+                      >
+                        {t.settings.confirmCancel}
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="confirm-reset-sample-yes"
+                        onClick={() => {
+                          void restoreSampleData();
+                          setConfirmResetSample(false);
+                        }}
+                        className="pixel-bevel-btn px-2.5 py-1 bg-[#E04F44] border border-black font-label text-[10px] text-[#121417]"
+                      >
+                        {t.settings.confirmYes}
+                      </button>
+                    </div>
+                  </div>
+                )}
                 {backupMessage && (
                   <p
                     className={`font-label text-[10px] ${
@@ -766,22 +967,45 @@ export const SettingsModal: React.FC = () => {
                     className="pixel-inset w-full px-3 py-1.5 border-2 border-black bg-[#121417] font-body text-[13px] text-[#E2E6EC] outline-none"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateSettings({
-                      integrations: {
-                        ...settings.integrations,
-                        googleClientId: googleClientDraft.trim(),
-                        githubUsername: githubDraft.trim(),
-                        companionUrl: companionDraft.trim() || 'http://localhost:4820',
-                      },
-                    })
-                  }
-                  className="pixel-bevel-btn px-4 py-2 bg-[#4A5D23] text-[#F2F7E6] border-2 border-black font-label text-[10px]"
-                >
-                  {t.settings.connectDemo}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void saveAndSyncIntegrations(false)}
+                    className="pixel-bevel-btn px-4 py-2 bg-[#4A5D23] text-[#F2F7E6] border-2 border-black font-label text-[10px]"
+                  >
+                    {t.settings.connectDemo}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => void saveAndSyncIntegrations(true)}
+                    disabled={syncingIntegration}
+                    className="pixel-bevel-btn px-4 py-2 bg-[#2B4C7E] text-[#EEF4FF] border-2 border-black font-label text-[10px]"
+                  >
+                    {syncingIntegration ? '...' : t.settings.syncNow}
+                  </button>
+
+                  {googleClientDraft.trim() && (
+                    <a
+                      href={buildGoogleOAuthPkceUrl(googleClientDraft)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pixel-bevel-btn px-4 py-2 bg-[#2F3642] text-[#E2E6EC] border-2 border-black font-label text-[10px]"
+                    >
+                      {t.settings.launchGoogleOAuth}
+                    </a>
+                  )}
+                </div>
+
+                {integrationMessage && (
+                  <p
+                    className={`font-label text-[10px] ${
+                      integrationMessage.type === 'ok' ? 'text-[#6E9B3B]' : 'text-[#E04F44]'
+                    }`}
+                  >
+                    {integrationMessage.text}
+                  </p>
+                )}
               </div>
             </section>
           )}

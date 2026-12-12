@@ -4,6 +4,7 @@ import { useBoardStore } from '@/stores/useBoardStore';
 import { applyLivelyProperty, registerLivelyBridge } from '@/services/lively/livelyBridge';
 import { computeDefaultWidgets } from '@/utils/layout';
 import { createSampleNotes, createSampleStickers } from '@/services/storage/seed';
+import { parseIcsCalendar } from '@/services/sync/integrationService';
 
 async function resetDbAndStore() {
   await db.transaction(
@@ -55,6 +56,7 @@ describe('Board Store & IndexedDB Persistence', () => {
     const initialState = useBoardStore.getState();
     expect(initialState.hydrated).toBe(true);
     expect(initialState.settings.uiStyle).toBe('sci-fi-cockpit');
+    expect(initialState.settings.lowPowerMode).toBe(false);
     expect(initialState.settings.boardTheme).toBe('tactical-charcoal');
     expect(initialState.notes.length).toBeGreaterThanOrEqual(3);
     expect(initialState.todos.length).toBeGreaterThanOrEqual(3);
@@ -252,5 +254,29 @@ describe('Board Store & IndexedDB Persistence', () => {
 
     cleanup();
     expect(window.livelyPropertyListener).toBeUndefined();
+  });
+
+  it('parses ICS calendar data and deduplicates imported events', async () => {
+    await useBoardStore.getState().hydrate(1920, 1080);
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'BEGIN:VEVENT',
+      'SUMMARY:Cockpit Deploy Review',
+      'DTSTART:20261215T093000',
+      'DTEND:20261215T103000',
+      'DESCRIPTION:Review Lively HUD build',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\n');
+
+    const parsed = parseIcsCalendar(ics);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].date).toBe('2026-12-15');
+    expect(parsed[0].startTime).toBe('09:30');
+
+    const firstCount = useBoardStore.getState().importCalendarEvents(parsed);
+    const duplicateCount = useBoardStore.getState().importCalendarEvents(parsed);
+    expect(firstCount).toBe(1);
+    expect(duplicateCount).toBe(0);
   });
 });
