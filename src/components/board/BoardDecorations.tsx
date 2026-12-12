@@ -15,13 +15,37 @@ export const BoardDecorations: React.FC = () => {
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-[1]">
+      {settings.customWallpaperDataUrl && (
+        <>
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url("${settings.customWallpaperDataUrl}")` }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: isCockpit
+                ? 'radial-gradient(circle at center, rgba(5, 9, 17, 0.56) 0%, rgba(4, 7, 14, 0.78) 100%)'
+                : 'rgba(18, 20, 23, 0.62)',
+            }}
+          />
+        </>
+      )}
+
       {showVectors && (
         <>
           <svg
             viewBox="0 0 1600 900"
             preserveAspectRatio="xMidYMid slice"
-            className="absolute inset-0 w-full h-full opacity-[0.16]"
+            className="absolute inset-0 w-full h-full opacity-[0.17]"
           >
+            <defs>
+              <linearGradient id="cockpitSweepGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.38" />
+                <stop offset="100%" stopColor="#22D3EE" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
             {/* Central Cockpit Rangefinder & Orbital Compass Rings */}
             <circle
               cx="800"
@@ -41,6 +65,24 @@ export const BoardDecorations: React.FC = () => {
               strokeWidth="0.75"
               strokeDasharray="24 14 4 14"
             />
+            {/* Slow Radar Sweep Wedge */}
+            {!settings.lowPowerMode && (
+              <g className="cockpit-radar-sweep">
+                <path
+                  d="M 800 430 L 800 210 A 220 220 0 0 1 955 274 Z"
+                  fill="url(#cockpitSweepGrad)"
+                />
+                <line
+                  x1="800"
+                  y1="430"
+                  x2="800"
+                  y2="210"
+                  stroke="#22D3EE"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.65"
+                />
+              </g>
+            )}
             {/* Horizontal Pitch Line */}
             <line
               x1="460"
